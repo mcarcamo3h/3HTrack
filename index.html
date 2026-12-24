@@ -1258,10 +1258,13 @@
       adv.amountCLP = sumCLP;
       adv.enabled = true;
 
-      const base = getAdvanceBaseCLP(proj);
+      const assigned = Number(proj.assignedBudgetCLP) || 0;
+      const increases = (proj.budgetIncreases || []).reduce((acc, inc) => acc + (Number(inc.amountCLP) || 0), 0);
+      const base = assigned > 0 ? assigned : increases;
       if (base > 0) {
         adv.pct = Number(((sumCLP / base) * 100).toFixed(2));
       }
+
       const latestDate = installments
         .map(item => item.date || '')
         .filter(Boolean)
@@ -1302,7 +1305,6 @@
       if (adv.receiptUrl === undefined) adv.receiptUrl = '';
       if (!Array.isArray(adv.installments)) adv.installments = [];
 
-      // Retrocompatibilidad: si existía anticipo único sin cuotas, convertirlo en ABN-01
       if (adv.installments.length === 0 && (Number(adv.amountCLP) > 0 || adv.receiptPath || adv.receiptUrl)) {
         adv.installments = [{
           id: 'abn_legacy',
