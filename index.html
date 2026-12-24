@@ -217,7 +217,6 @@
     }
     .project-header h1 { margin: 0 0 4px; font-size: 21px; color: var(--navy); }
 
-    /* Separación visual Obra / Cliente / Personal a cargo (3H) */
     .obra-meta-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
@@ -253,11 +252,7 @@
       color: #8b691d;
       border-bottom-color: #efe3be;
     }
-    .meta-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+    .meta-row { display: flex; flex-direction: column; gap: 2px; }
     .meta-item strong { color: var(--navy); }
     .meta-wa-wrap { margin-top: 7px; }
 
@@ -379,6 +374,24 @@
     .b-bad { background: var(--bad-bg); color: var(--bad); border-color: #e6b8b8; }
 
     .row-advance td { background: #faf7ef; }
+
+    .receipt-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .receipt-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .receipt-link:hover { color: var(--gold); }
 
     .slider-row { display: flex; align-items: center; gap: 8px; }
     .slider-row input[type="range"] { flex: 1; accent-color: var(--navy); }
@@ -663,7 +676,6 @@
             <input type="tel" id="p-supervisor-phone" placeholder="+56 9 1234 5678" />
           </div>
         </div>
-
       </div>
       <div class="modal-actions">
         <button onclick="closeModal('project-modal')">Cancelar</button>
@@ -952,10 +964,10 @@
   </div>
 
   <script>
-    // Configuración Supabase de 3HTrack
     const SUPABASE_URL = 'https://inphpopygfznrjzckpyo.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_F1fwpJaerZwplMp5cO0zog_ESk0QUeT';
     const STATE_ROW_ID = 'main';
+    const RECEIPTS_BUCKET = 'payment-receipts';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     window.onerror = function(msg, src, line) {
@@ -1095,17 +1107,19 @@
       return currentProfile && currentProfile.role === 'client';
     }
 
+    function isAdminRole() {
+      return currentProfile && currentProfile.role === 'admin';
+    }
+
     function applyRoleRestrictions() {
       const clientMode = isClientRole();
 
-      // Ocultar pestañas de administración para clientes
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === 'obras' || btn.dataset.tab === 'clientes') {
           btn.style.display = clientMode ? 'none' : '';
         }
       });
 
-      // Ocultar acciones de administrador en el topbar
       document.querySelectorAll('.top-actions label').forEach(el => {
         if (el.textContent.includes('Cambiar logo') || el.textContent.includes('Importar JSON')) {
           el.style.display = clientMode ? 'none' : 'inline-flex';
@@ -1197,7 +1211,7 @@
       ensureProjectSupervisor(proj);
       if (!proj.finance) {
         proj.finance = {
-          advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '' },
+          advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' },
           paymentStates: []
         };
       }
@@ -1205,15 +1219,21 @@
       proj.finance.paymentStates.forEach(e => {
         if (!e.calcMode) e.calcMode = 'clp';
         if (e.pct === undefined) e.pct = 0;
+        if (e.receiptPath === undefined) e.receiptPath = '';
+        if (e.receiptName === undefined) e.receiptName = '';
+        if (e.receiptUrl === undefined) e.receiptUrl = '';
         e.advanceDeductionCLP = 0;
         e.retentionCLP = 0;
         e.netPayableCLP = Math.max(0, Number(e.grossAmountCLP) || 0);
       });
       if (!proj.finance.advance) {
-        proj.finance.advance = { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '' };
+        proj.finance.advance = { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' };
       }
       if (proj.finance.advance.pct === undefined) proj.finance.advance.pct = 0;
       if (!proj.finance.advance.inputMode) proj.finance.advance.inputMode = 'clp';
+      if (proj.finance.advance.receiptPath === undefined) proj.finance.advance.receiptPath = '';
+      if (proj.finance.advance.receiptName === undefined) proj.finance.advance.receiptName = '';
+      if (proj.finance.advance.receiptUrl === undefined) proj.finance.advance.receiptUrl = '';
     }
 
     function defaultState() {
@@ -1249,7 +1269,7 @@
             updatedAt: '2026-12-23',
             docs: { presupuesto: [], planos: [], tecnica: [] },
             finance: {
-              advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '' },
+              advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' },
               paymentStates: []
             },
             tasks: [
@@ -1413,6 +1433,194 @@
       };
       const item = map[status] || map.draft;
       return `<span class="badge ${item.cls}">${item.label}</span>`;
+    }
+
+    function isPdfFile(file) {
+      if (!file) return false;
+      return file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    }
+
+    async function uploadReceiptPdf(file, folderSegment) {
+      if (!isAdminRole()) {
+        alert('Solo el administrador puede subir comprobantes de depósito.');
+        return null;
+      }
+      if (!isPdfFile(file)) {
+        alert('Solo se permiten archivos en formato PDF.');
+        return null;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert('El PDF supera el límite de 10 MB.');
+        return null;
+      }
+
+      const proj = getActiveProject();
+      const safeName = String(file.name || 'comprobante.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${proj.id}/${folderSegment}/${Date.now()}_${safeName}`;
+
+      setSyncStatus('warn', 'Subiendo PDF...');
+      const { error } = await sb.storage
+        .from(RECEIPTS_BUCKET)
+        .upload(path, file, { contentType: 'application/pdf', upsert: true });
+
+      if (error) {
+        console.error('Error subiendo comprobante PDF:', error);
+        setSyncStatus('err', 'Error PDF');
+        alert('No se pudo subir el PDF: ' + error.message);
+        return null;
+      }
+
+      const { data: pub } = sb.storage.from(RECEIPTS_BUCKET).getPublicUrl(path);
+      setSyncStatus('ok', 'Nube OK');
+      return {
+        receiptPath: path,
+        receiptName: file.name || safeName,
+        receiptUrl: pub?.publicUrl || ''
+      };
+    }
+
+    async function openReceiptPdf(path, fallbackUrl) {
+      try {
+        if (path) {
+          const { data, error } = await sb.storage
+            .from(RECEIPTS_BUCKET)
+            .createSignedUrl(path, 300);
+          if (!error && data?.signedUrl) {
+            window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+            return;
+          }
+        }
+        if (fallbackUrl) {
+          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        alert('No se encontró el enlace del comprobante PDF.');
+      } catch (err) {
+        console.error('Error abriendo PDF:', err);
+        if (fallbackUrl) {
+          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+        } else {
+          alert('Error al abrir el comprobante PDF.');
+        }
+      }
+    }
+
+    async function uploadAdvanceReceipt(event) {
+      const file = (event.target.files || [])[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const uploaded = await uploadReceiptPdf(file, 'advance');
+      if (!uploaded) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      proj.finance.advance.receiptPath = uploaded.receiptPath;
+      proj.finance.advance.receiptName = uploaded.receiptName;
+      proj.finance.advance.receiptUrl = uploaded.receiptUrl;
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
+    async function deleteAdvanceReceipt() {
+      if (!isAdminRole()) return;
+      if (!confirm('¿Eliminar el respaldo PDF del anticipo?')) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const path = proj.finance.advance.receiptPath;
+
+      if (path) {
+        const { error } = await sb.storage.from(RECEIPTS_BUCKET).remove([path]);
+        if (error) console.error('Error eliminando PDF anticipo:', error);
+      }
+
+      proj.finance.advance.receiptPath = '';
+      proj.finance.advance.receiptName = '';
+      proj.finance.advance.receiptUrl = '';
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
+    async function uploadEdpReceipt(edpId, event) {
+      const file = (event.target.files || [])[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const uploaded = await uploadReceiptPdf(file, `edp/${edpId}`);
+      if (!uploaded) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const edp = proj.finance.paymentStates.find(x => x.id === edpId);
+      if (!edp) return;
+
+      edp.receiptPath = uploaded.receiptPath;
+      edp.receiptName = uploaded.receiptName;
+      edp.receiptUrl = uploaded.receiptUrl;
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
+    async function deleteEdpReceipt(edpId) {
+      if (!isAdminRole()) return;
+      if (!confirm('¿Eliminar el respaldo PDF de este Estado de Pago?')) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const edp = proj.finance.paymentStates.find(x => x.id === edpId);
+      if (!edp) return;
+
+      if (edp.receiptPath) {
+        const { error } = await sb.storage.from(RECEIPTS_BUCKET).remove([edp.receiptPath]);
+        if (error) console.error('Error eliminando PDF EDP:', error);
+      }
+
+      edp.receiptPath = '';
+      edp.receiptName = '';
+      edp.receiptUrl = '';
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
+    function renderReceiptControls(item, isPortal, kind, edpId = '') {
+      const hasPdf = !!(item.receiptPath || item.receiptUrl);
+      const canManage = !isPortal && isAdminRole();
+      const uploadFn = kind === 'advance'
+        ? 'uploadAdvanceReceipt(event)'
+        : `uploadEdpReceipt('${edpId}', event)`;
+      const deleteFn = kind === 'advance'
+        ? 'deleteAdvanceReceipt()'
+        : `deleteEdpReceipt('${edpId}')`;
+
+      return `
+        <div class="receipt-meta">
+          ${hasPdf ? `
+            <button type="button" class="receipt-link" title="${escapeAttr(item.receiptName || 'Comprobante PDF')}" onclick="openReceiptPdf('${escapeAttr(item.receiptPath || '')}', '${escapeAttr(item.receiptUrl || '')}')">
+              Ver PDF
+            </button>
+          ` : `<span style="font-size:11px;color:var(--muted);">Sin PDF</span>`}
+          ${canManage ? `
+            <label class="btn btn-sm no-print" style="padding:2px 6px;font-size:11px;">
+              ${hasPdf ? 'Cambiar PDF' : '+ PDF'}
+              <input type="file" accept="application/pdf,.pdf" style="display:none;" onchange="${uploadFn}" />
+            </label>
+            ${hasPdf ? `<button type="button" class="btn-sm btn-danger no-print" style="padding:2px 6px;font-size:11px;" onclick="${deleteFn}">✕ PDF</button>` : ''}
+          ` : ''}
+        </div>
+      `;
     }
 
     function buildMapsUrls(proj) {
@@ -1674,7 +1882,7 @@
                   <tr>
                     <th>Código</th>
                     <th>Fecha</th>
-                    <th>Hito / Partida</th>
+                    <th>Hito / Respaldo PDF</th>
                     <th>Bruto</th>
                     <th>Líquido a pagar</th>
                     <th>Estado</th>
@@ -1689,6 +1897,7 @@
                       <td>
                         <strong>Anticipo de obra</strong>
                         ${pctLabel ? `<div style="font-size:11.5px;color:var(--muted);">Corresponde a${escapeHtml(pctLabel)}</div>` : ''}
+                        ${renderReceiptControls(adv, isPortal, 'advance')}
                       </td>
                       <td style="white-space:nowrap;">${formatCLP(fin.advanceTotal)}</td>
                       <td style="white-space:nowrap;"><strong>${formatCLP(fin.advanceTotal)}</strong></td>
@@ -1712,6 +1921,7 @@
                       <td>
                         ${escapeHtml(e.milestoneLabel)}
                         ${e.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(e.notes)}</div>` : ''}
+                        ${renderReceiptControls(e, isPortal, 'edp', e.id)}
                       </td>
                       <td style="white-space:nowrap;">${formatCLP(gross)}${pctTag}</td>
                       <td style="white-space:nowrap;"><strong>${formatCLP(gross)}</strong></td>
@@ -1971,7 +2181,6 @@
 
       if (!name || !location) return alert('Completa el nombre y la ubicación de la obra.');
 
-      // Control: no bajar el presupuesto asignado por debajo de lo comprometido en partidas
       if (editingProjectId && assignedBudgetCLP !== null) {
         const proj = state.projects.find(p => p.id === editingProjectId);
         if (proj) {
@@ -2010,7 +2219,7 @@
           updatedAt: today,
           docs: { presupuesto: [], planos: [], tecnica: [] },
           finance: {
-            advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '' },
+            advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' },
             paymentStates: []
           },
           tasks: []
@@ -2335,7 +2544,6 @@
       const proj = getActiveProject();
       const m = calcProjectMetrics(proj);
 
-      // Control: la suma de partidas no puede superar (Presupuesto asignado + Aumentos)
       if (cost !== null && m.hasTotalBudget) {
         const prevCost = editingTaskId
           ? (Number(proj.tasks.find(x => x.id === editingTaskId)?.cost) || 0)
@@ -2621,12 +2829,19 @@
         ? Math.round(base * (pct / 100))
         : Math.max(0, Number(document.getElementById('adv-amount').value) || 0);
 
+      const prevReceipt = {
+        receiptPath: proj.finance.advance.receiptPath || '',
+        receiptName: proj.finance.advance.receiptName || '',
+        receiptUrl: proj.finance.advance.receiptUrl || ''
+      };
+
       proj.finance.advance = {
         enabled: document.getElementById('adv-enabled').checked,
         inputMode,
         pct: base > 0 ? Number(((amountCLP / base) * 100).toFixed(2)) : pct,
         amountCLP,
-        date: document.getElementById('adv-date').value || ''
+        date: document.getElementById('adv-date').value || '',
+        ...prevReceipt
       };
       proj.updatedAt = new Date().toISOString().slice(0, 10);
 
@@ -2732,7 +2947,14 @@
         const idx = proj.finance.paymentStates.findIndex(x => x.id === editingEdpId);
         if (idx >= 0) proj.finance.paymentStates[idx] = { ...proj.finance.paymentStates[idx], ...payload };
       } else {
-        proj.finance.paymentStates.push({ id: 'edp_' + Date.now(), taskIds: [], ...payload });
+        proj.finance.paymentStates.push({
+          id: 'edp_' + Date.now(),
+          taskIds: [],
+          receiptPath: '',
+          receiptName: '',
+          receiptUrl: '',
+          ...payload
+        });
       }
 
       proj.updatedAt = new Date().toISOString().slice(0, 10);
@@ -2756,6 +2978,10 @@
       if (!confirm('¿Eliminar este Estado de Pago?')) return;
       const proj = getActiveProject();
       ensureProjectFinance(proj);
+      const edp = proj.finance.paymentStates.find(x => x.id === id);
+      if (edp?.receiptPath && isAdminRole()) {
+        sb.storage.from(RECEIPTS_BUCKET).remove([edp.receiptPath]).catch(err => console.error(err));
+      }
       proj.finance.paymentStates = proj.finance.paymentStates.filter(x => x.id !== id);
       proj.updatedAt = new Date().toISOString().slice(0, 10);
       saveState();
