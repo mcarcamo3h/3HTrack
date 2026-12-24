@@ -374,6 +374,19 @@
     .b-bad { background: var(--bad-bg); color: var(--bad); border-color: #e6b8b8; }
 
     .row-advance td { background: #faf7ef; }
+    .installments-panel {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid #e6d5a3;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .installments-panel table {
+      font-size: 12px;
+    }
+    .installments-panel th, .installments-panel td {
+      padding: 6px;
+    }
 
     .receipt-meta {
       display: inline-flex;
@@ -855,7 +868,7 @@
         </label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div class="form-row">
-            <label>Definir anticipo por</label>
+            <label>Definir meta por</label>
             <select id="adv-input-mode" onchange="syncAdvanceInputs('mode')">
               <option value="clp">Monto fijo (CLP)</option>
               <option value="percent">% del presupuesto asignado</option>
@@ -869,11 +882,11 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div class="form-row">
             <label>Porcentaje del presupuesto asignado (%)</label>
-            <input type="number" id="adv-percent" min="0" max="100" step="0.5" placeholder="Ej: 20" oninput="syncAdvanceInputs('percent')" />
+            <input type="number" id="adv-percent" min="0" max="100" step="0.5" placeholder="Ej: 40" oninput="syncAdvanceInputs('percent')" />
           </div>
           <div class="form-row">
-            <label>Monto anticipo (CLP)</label>
-            <input type="number" id="adv-amount" min="0" placeholder="Ej: 1500000" oninput="syncAdvanceInputs('clp')" />
+            <label>Meta / monto anticipo (CLP)</label>
+            <input type="number" id="adv-amount" min="0" placeholder="Ej: 756000" oninput="syncAdvanceInputs('clp')" />
           </div>
         </div>
         <div class="val-note" id="adv-base-note">
@@ -883,6 +896,37 @@
       <div class="modal-actions">
         <button onclick="closeModal('advance-modal')">Cancelar</button>
         <button class="btn-primary" onclick="saveAdvanceConfig()">Guardar anticipo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Agregar / Editar Abono de Anticipo -->
+  <div class="modal-backdrop" id="installment-modal">
+    <div class="modal">
+      <h2 id="installment-modal-title">Registrar abono de anticipo</h2>
+      <div class="form-grid">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-row">
+            <label>Código *</label>
+            <input type="text" id="inst-code" placeholder="Ej: ABN-01" />
+          </div>
+          <div class="form-row">
+            <label>Fecha transferencia *</label>
+            <input type="date" id="inst-date" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Monto transferencia (CLP) *</label>
+          <input type="number" id="inst-amount" min="1" placeholder="Ej: 250000" />
+        </div>
+        <div class="form-row">
+          <label>Detalle / Referencia bancaria</label>
+          <input type="text" id="inst-note" placeholder="Ej: Transferencia parcial 1 de 3" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal('installment-modal')">Cancelar</button>
+        <button class="btn-gold" onclick="saveInstallmentModal()">Guardar abono</button>
       </div>
     </div>
   </div>
@@ -1205,13 +1249,34 @@
       proj.supervisor.phone = proj.supervisor.phone || '';
     }
 
+    function syncAdvanceFromInstallments(proj) {
+      const adv = proj.finance.advance;
+      const installments = Array.isArray(adv.installments) ? adv.installments : [];
+      if (!installments.length) return;
+
+      const sumCLP = installments.reduce((acc, item) => acc + Math.max(0, Number(item.amountCLP) || 0), 0);
+      adv.amountCLP = sumCLP;
+      adv.enabled = true;
+
+      const base = getAdvanceBaseCLP(proj);
+      if (base > 0) {
+        adv.pct = Number(((sumCLP / base) * 100).toFixed(2));
+      }
+      const latestDate = installments
+        .map(item => item.date || '')
+        .filter(Boolean)
+        .sort()
+        .pop();
+      if (latestDate) adv.date = latestDate;
+    }
+
     function ensureProjectFinance(proj) {
       if (proj.assignedBudgetCLP === undefined) proj.assignedBudgetCLP = null;
       if (!Array.isArray(proj.budgetIncreases)) proj.budgetIncreases = [];
       ensureProjectSupervisor(proj);
       if (!proj.finance) {
         proj.finance = {
-          advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' },
+          advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '', installments: [] },
           paymentStates: []
         };
       }
@@ -1227,13 +1292,31 @@
         e.netPayableCLP = Math.max(0, Number(e.grossAmountCLP) || 0);
       });
       if (!proj.finance.advance) {
-        proj.finance.advance = { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' };
+        proj.finance.advance = { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '', installments: [] };
       }
-      if (proj.finance.advance.pct === undefined) proj.finance.advance.pct = 0;
-      if (!proj.finance.advance.inputMode) proj.finance.advance.inputMode = 'clp';
-      if (proj.finance.advance.receiptPath === undefined) proj.finance.advance.receiptPath = '';
-      if (proj.finance.advance.receiptName === undefined) proj.finance.advance.receiptName = '';
-      if (proj.finance.advance.receiptUrl === undefined) proj.finance.advance.receiptUrl = '';
+      const adv = proj.finance.advance;
+      if (adv.pct === undefined) adv.pct = 0;
+      if (!adv.inputMode) adv.inputMode = 'clp';
+      if (adv.receiptPath === undefined) adv.receiptPath = '';
+      if (adv.receiptName === undefined) adv.receiptName = '';
+      if (adv.receiptUrl === undefined) adv.receiptUrl = '';
+      if (!Array.isArray(adv.installments)) adv.installments = [];
+
+      // Retrocompatibilidad: si existía anticipo único sin cuotas, convertirlo en ABN-01
+      if (adv.installments.length === 0 && (Number(adv.amountCLP) > 0 || adv.receiptPath || adv.receiptUrl)) {
+        adv.installments = [{
+          id: 'abn_legacy',
+          code: 'ABN-01',
+          date: adv.date || '',
+          amountCLP: Math.max(0, Number(adv.amountCLP) || 0),
+          note: 'Abono inicial',
+          receiptPath: adv.receiptPath || '',
+          receiptName: adv.receiptName || '',
+          receiptUrl: adv.receiptUrl || ''
+        }];
+      } else if (adv.installments.length > 0) {
+        syncAdvanceFromInstallments(proj);
+      }
     }
 
     function defaultState() {
@@ -1269,7 +1352,7 @@
             updatedAt: '2026-12-23',
             docs: { presupuesto: [], planos: [], tecnica: [] },
             finance: {
-              advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' },
+              advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '', installments: [] },
               paymentStates: []
             },
             tasks: [
@@ -1321,6 +1404,7 @@
     let validatingTaskId = null;
     let editingEdpId = null;
     let editingIncreaseId = null;
+    let editingInstallmentId = null;
 
     function saveState() {
       safeWriteStorage(state);
@@ -1505,6 +1589,145 @@
       }
     }
 
+    function openInstallmentModal(installmentId = null) {
+      if (!isAdminRole()) return;
+      editingInstallmentId = installmentId;
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const list = proj.finance.advance.installments;
+      const inst = installmentId ? list.find(x => x.id === installmentId) : null;
+      const nextNum = list.length + 1;
+
+      document.getElementById('installment-modal-title').textContent = inst
+        ? `Editar abono ${inst.code}`
+        : 'Registrar abono de anticipo';
+      document.getElementById('inst-code').value = inst ? inst.code : `ABN-${String(nextNum).padStart(2, '0')}`;
+      document.getElementById('inst-date').value = inst ? (inst.date || '') : new Date().toISOString().slice(0, 10);
+      document.getElementById('inst-amount').value = inst ? (inst.amountCLP || '') : '';
+      document.getElementById('inst-note').value = inst ? (inst.note || '') : `Transferencia parcial ${nextNum}`;
+      document.getElementById('installment-modal').classList.add('open');
+    }
+
+    function saveInstallmentModal() {
+      if (!isAdminRole()) return;
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const adv = proj.finance.advance;
+
+      const code = document.getElementById('inst-code').value.trim();
+      const date = document.getElementById('inst-date').value || new Date().toISOString().slice(0, 10);
+      const amountCLP = Math.max(0, Number(document.getElementById('inst-amount').value) || 0);
+      const note = document.getElementById('inst-note').value.trim();
+
+      if (!code || amountCLP <= 0) {
+        return alert('Completa el código y un monto mayor a 0.');
+      }
+
+      if (editingInstallmentId) {
+        const idx = adv.installments.findIndex(x => x.id === editingInstallmentId);
+        if (idx >= 0) {
+          adv.installments[idx] = { ...adv.installments[idx], code, date, amountCLP, note };
+        }
+      } else {
+        adv.installments.push({
+          id: 'abn_' + Date.now(),
+          code,
+          date,
+          amountCLP,
+          note,
+          receiptPath: '',
+          receiptName: '',
+          receiptUrl: ''
+        });
+      }
+
+      syncAdvanceFromInstallments(proj);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      closeModal('installment-modal');
+      render();
+    }
+
+    async function deleteInstallment(installmentId) {
+      if (!isAdminRole()) return;
+      if (!confirm('¿Eliminar este abono de anticipo?')) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const adv = proj.finance.advance;
+      const inst = adv.installments.find(x => x.id === installmentId);
+      if (!inst) return;
+
+      if (inst.receiptPath) {
+        const { error } = await sb.storage.from(RECEIPTS_BUCKET).remove([inst.receiptPath]);
+        if (error) console.error('Error eliminando PDF abono:', error);
+      }
+
+      adv.installments = adv.installments.filter(x => x.id !== installmentId);
+      if (adv.installments.length > 0) {
+        syncAdvanceFromInstallments(proj);
+      } else {
+        adv.amountCLP = 0;
+        adv.pct = 0;
+        adv.receiptPath = '';
+        adv.receiptName = '';
+        adv.receiptUrl = '';
+      }
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
+    async function uploadInstallmentReceipt(installmentId, event) {
+      const file = (event.target.files || [])[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const uploaded = await uploadReceiptPdf(file, `advance/${installmentId}`);
+      if (!uploaded) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const inst = proj.finance.advance.installments.find(x => x.id === installmentId);
+      if (!inst) return;
+
+      inst.receiptPath = uploaded.receiptPath;
+      inst.receiptName = uploaded.receiptName;
+      inst.receiptUrl = uploaded.receiptUrl;
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
+    async function deleteInstallmentReceipt(installmentId) {
+      if (!isAdminRole()) return;
+      if (!confirm('¿Eliminar el respaldo PDF de este abono?')) return;
+
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const inst = proj.finance.advance.installments.find(x => x.id === installmentId);
+      if (!inst) return;
+
+      if (inst.receiptPath) {
+        const { error } = await sb.storage.from(RECEIPTS_BUCKET).remove([inst.receiptPath]);
+        if (error) console.error('Error eliminando PDF abono:', error);
+      }
+
+      inst.receiptPath = '';
+      inst.receiptName = '';
+      inst.receiptUrl = '';
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+
+      saveState();
+      await pushToCloud();
+      render();
+    }
+
     async function uploadAdvanceReceipt(event) {
       const file = (event.target.files || [])[0];
       event.target.value = '';
@@ -1595,15 +1818,18 @@
       render();
     }
 
-    function renderReceiptControls(item, isPortal, kind, edpId = '') {
+    function renderReceiptControls(item, isPortal, kind, itemId = '') {
       const hasPdf = !!(item.receiptPath || item.receiptUrl);
       const canManage = !isPortal && isAdminRole();
-      const uploadFn = kind === 'advance'
-        ? 'uploadAdvanceReceipt(event)'
-        : `uploadEdpReceipt('${edpId}', event)`;
-      const deleteFn = kind === 'advance'
-        ? 'deleteAdvanceReceipt()'
-        : `deleteEdpReceipt('${edpId}')`;
+      let uploadFn = `uploadEdpReceipt('${itemId}', event)`;
+      let deleteFn = `deleteEdpReceipt('${itemId}')`;
+      if (kind === 'advance') {
+        uploadFn = 'uploadAdvanceReceipt(event)';
+        deleteFn = 'deleteAdvanceReceipt()';
+      } else if (kind === 'installment') {
+        uploadFn = `uploadInstallmentReceipt('${itemId}', event)`;
+        deleteFn = `deleteInstallmentReceipt('${itemId}')`;
+      }
 
       return `
         <div class="receipt-meta">
@@ -1619,6 +1845,45 @@
             </label>
             ${hasPdf ? `<button type="button" class="btn-sm btn-danger no-print" style="padding:2px 6px;font-size:11px;" onclick="${deleteFn}">✕ PDF</button>` : ''}
           ` : ''}
+        </div>
+      `;
+    }
+
+    function renderAdvanceInstallmentsPanel(adv, isPortal) {
+      const installments = Array.isArray(adv.installments) ? adv.installments : [];
+      if (!installments.length) return '';
+
+      return `
+        <div class="installments-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Fecha</th>
+                <th>Detalle</th>
+                <th>Monto</th>
+                <th>Respaldo PDF</th>
+                ${!isPortal && isAdminRole() ? '<th class="no-print">Acciones</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${installments.map(inst => `
+                <tr>
+                  <td><strong>${escapeHtml(inst.code)}</strong></td>
+                  <td style="white-space:nowrap;">${escapeHtml(formatDateCL(inst.date) || '—')}</td>
+                  <td>${escapeHtml(inst.note || 'Transferencia')}</td>
+                  <td style="white-space:nowrap;"><strong>${formatCLP(inst.amountCLP)}</strong></td>
+                  <td>${renderReceiptControls(inst, isPortal, 'installment', inst.id)}</td>
+                  ${!isPortal && isAdminRole() ? `
+                    <td class="no-print" style="white-space:nowrap;">
+                      <button class="btn-sm" onclick="openInstallmentModal('${inst.id}')">Editar</button>
+                      <button class="btn-sm btn-danger" onclick="deleteInstallment('${inst.id}')">✕</button>
+                    </td>
+                  ` : ''}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>
       `;
     }
@@ -1705,7 +1970,10 @@
       const budget = m.hasTotalBudget ? m.totalBudget : (m.budget || 0);
 
       const adv = proj.finance.advance;
-      const advanceTotal = adv.enabled ? Math.max(0, Number(adv.amountCLP) || 0) : 0;
+      const installmentsTotal = (adv.installments || []).reduce((acc, item) => acc + (Number(item.amountCLP) || 0), 0);
+      const advanceTotal = adv.enabled
+        ? Math.max(0, installmentsTotal > 0 ? installmentsTotal : (Number(adv.amountCLP) || 0))
+        : 0;
 
       const edps = proj.finance.paymentStates;
       const grossPaidOrApproved = edps
@@ -1853,7 +2121,8 @@
       const fin = calcProjectFinance(proj);
       const edps = proj.finance.paymentStates;
       const adv = proj.finance.advance;
-      const hasAdvanceRow = adv.enabled && fin.advanceTotal > 0;
+      const installments = Array.isArray(adv.installments) ? adv.installments : [];
+      const hasAdvanceRow = adv.enabled && (fin.advanceTotal > 0 || installments.length > 0);
       const pctLabel = hasAdvanceRow && adv.pct ? ` (${adv.pct}% del asignado)` : '';
 
       return `
@@ -1870,6 +2139,7 @@
             ${!isPortal ? `
               <div class="toolbar-group no-print">
                 <button class="btn-sm" onclick="openAdvanceModal()">Configurar anticipo</button>
+                <button class="btn-sm" onclick="openInstallmentModal()">+ Abono anticipo</button>
                 <button class="btn-gold btn-sm" onclick="openEdpModal()">+ Nuevo EDP</button>
               </div>
             ` : ''}
@@ -1896,15 +2166,18 @@
                       <td style="white-space:nowrap;">${escapeHtml(formatDateCL(adv.date) || '—')}</td>
                       <td>
                         <strong>Anticipo de obra</strong>
-                        ${pctLabel ? `<div style="font-size:11.5px;color:var(--muted);">Corresponde a${escapeHtml(pctLabel)}</div>` : ''}
-                        ${renderReceiptControls(adv, isPortal, 'advance')}
+                        ${pctLabel ? `<div style="font-size:11.5px;color:var(--muted);">Corresponde a${escapeHtml(pctLabel)} · ${installments.length} transferencia(s)</div>` : ''}
+                        ${installments.length > 0
+                          ? renderAdvanceInstallmentsPanel(adv, isPortal)
+                          : renderReceiptControls(adv, isPortal, 'advance')}
                       </td>
                       <td style="white-space:nowrap;">${formatCLP(fin.advanceTotal)}</td>
                       <td style="white-space:nowrap;"><strong>${formatCLP(fin.advanceTotal)}</strong></td>
                       <td><span class="badge b-done">Recibido</span></td>
                       ${!isPortal ? `
                         <td class="no-print" style="white-space:nowrap;">
-                          <button class="btn-sm" onclick="openAdvanceModal()">Editar</button>
+                          <button class="btn-sm" onclick="openInstallmentModal()">+ Abono</button>
+                          <button class="btn-sm" onclick="openAdvanceModal()">Meta</button>
                         </td>
                       ` : ''}
                     </tr>
@@ -2219,7 +2492,7 @@
           updatedAt: today,
           docs: { presupuesto: [], planos: [], tecnica: [] },
           finance: {
-            advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '' },
+            advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', receiptPath: '', receiptName: '', receiptUrl: '', installments: [] },
             paymentStates: []
           },
           tasks: []
@@ -2802,7 +3075,7 @@
       const finalAmt = Math.max(0, Number(amtEl.value) || 0);
       const finalPct = base > 0 ? ((finalAmt / base) * 100).toFixed(1) : '0.0';
       noteEl.innerHTML =
-        `Presupuesto asignado (base anticipo): <strong>${formatCLP(base)}</strong> · Anticipo resultante: <strong>${formatCLP(finalAmt)}</strong> (${finalPct}%)`;
+        `Presupuesto asignado (base anticipo): <strong>${formatCLP(base)}</strong> · Meta anticipo: <strong>${formatCLP(finalAmt)}</strong> (${finalPct}%)`;
     }
 
     function openAdvanceModal() {
@@ -2829,19 +3102,21 @@
         ? Math.round(base * (pct / 100))
         : Math.max(0, Number(document.getElementById('adv-amount').value) || 0);
 
-      const prevReceipt = {
-        receiptPath: proj.finance.advance.receiptPath || '',
-        receiptName: proj.finance.advance.receiptName || '',
-        receiptUrl: proj.finance.advance.receiptUrl || ''
-      };
+      const prevAdv = proj.finance.advance;
+      const installments = Array.isArray(prevAdv.installments) ? prevAdv.installments : [];
+      const installmentsSum = installments.reduce((acc, item) => acc + (Number(item.amountCLP) || 0), 0);
+      const effectiveAmount = installments.length > 0 ? installmentsSum : amountCLP;
 
       proj.finance.advance = {
         enabled: document.getElementById('adv-enabled').checked,
         inputMode,
-        pct: base > 0 ? Number(((amountCLP / base) * 100).toFixed(2)) : pct,
-        amountCLP,
-        date: document.getElementById('adv-date').value || '',
-        ...prevReceipt
+        pct: base > 0 ? Number(((effectiveAmount / base) * 100).toFixed(2)) : pct,
+        amountCLP: effectiveAmount,
+        date: document.getElementById('adv-date').value || prevAdv.date || '',
+        receiptPath: prevAdv.receiptPath || '',
+        receiptName: prevAdv.receiptName || '',
+        receiptUrl: prevAdv.receiptUrl || '',
+        installments
       };
       proj.updatedAt = new Date().toISOString().slice(0, 10);
 
