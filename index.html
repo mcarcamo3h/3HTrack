@@ -639,13 +639,14 @@
       <div class="form-grid">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div class="form-row"><label>Código *</label><input type="text" id="edp-code" /></div>
-          <div class="form-row"><label>Fecha *</label><input type="date" id="edp-date" /></div>
+          <div class="form-row"><label id="edp-date-label">Fecha (opcional)</label><input type="date" id="edp-date" /></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div class="form-row">
             <label>Cuándo se genera / vence</label>
             <select id="edp-trigger-type" onchange="syncEdpTriggerUI()">
               <option value="custom">Hito libre / personalizado</option>
+              <option value="date">Por fecha fijada</option>
               <option value="task">Al término de una partida</option>
               <option value="project_end">Al término de obra (100%)</option>
             </select>
@@ -1885,7 +1886,7 @@
 
       document.getElementById('edp-modal-title').textContent = edp ? `Editar ${edp.code}` : 'Nuevo Estado de Pago (EDP)';
       document.getElementById('edp-code').value = edp ? edp.code : `EDP-${String(nextNum).padStart(2, '0')}`;
-      document.getElementById('edp-date').value = edp ? (edp.date || '') : new Date().toISOString().slice(0, 10);
+      document.getElementById('edp-date').value = edp ? (edp.date || '') : '';
       const trigSelect = document.getElementById('edp-trigger-type');
       const taskSelect = document.getElementById('edp-trigger-task');
       const tasksList = Array.isArray(proj.tasks) ? proj.tasks : [];
@@ -1913,7 +1914,9 @@
       const taskWrap = document.getElementById('edp-task-wrap');
       const taskSel = document.getElementById('edp-trigger-task');
       const mileEl = document.getElementById('edp-milestone');
+      const dateLabel = document.getElementById('edp-date-label');
       taskWrap.style.display = trig === 'task' ? 'flex' : 'none';
+      if (dateLabel) dateLabel.textContent = trig === 'date' ? 'Fecha *' : 'Fecha (opcional)';
       if (!autoFill) return;
       if (trig === 'project_end') {
         mileEl.value = 'Al término de obra (100%)';
@@ -1948,6 +1951,8 @@
       const triggerType = document.getElementById('edp-trigger-type').value || 'custom';
       const triggerTaskId = triggerType === 'task' ? (document.getElementById('edp-trigger-task').value || null) : null;
       if (triggerType === 'task' && !triggerTaskId) return alert('Selecciona la partida vinculada al Estado de Pago.');
+      const dateVal = document.getElementById('edp-date').value.trim();
+      if (triggerType === 'date' && !dateVal) return alert('Ingresa una fecha para este Estado de Pago fijado por fecha.');
       const milestoneLabel = document.getElementById('edp-milestone').value.trim();
       const calcMode = document.getElementById('edp-calc-mode').value || 'clp';
       const pctInput = Math.max(0, Math.min(100, Number(document.getElementById('edp-percent').value) || 0));
@@ -1962,7 +1967,7 @@
       if (file) receiptPdf = await uploadPdfReceipt(file, 'edp', recId);
 
       const payload = {
-        code, date: document.getElementById('edp-date').value || new Date().toISOString().slice(0, 10),
+        code, date: dateVal,
         milestoneLabel, triggerType, triggerTaskId, calcMode, pct: base > 0 ? Number(((grossAmountCLP / base) * 100).toFixed(2)) : pctInput,
         grossAmountCLP, advanceDeductionCLP: 0, retentionCLP: 0, netPayableCLP: grossAmountCLP,
         status: document.getElementById('edp-status').value, notes: document.getElementById('edp-notes').value.trim(),
