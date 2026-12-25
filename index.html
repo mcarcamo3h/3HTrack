@@ -641,7 +641,21 @@
           <div class="form-row"><label>Código *</label><input type="text" id="edp-code" /></div>
           <div class="form-row"><label>Fecha *</label><input type="date" id="edp-date" /></div>
         </div>
-        <div class="form-row"><label>Hito / Partida asociada *</label><input type="text" id="edp-milestone" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-row">
+            <label>Cuándo se genera / vence</label>
+            <select id="edp-trigger-type" onchange="syncEdpTriggerUI()">
+              <option value="custom">Hito libre / personalizado</option>
+              <option value="task">Al término de una partida</option>
+              <option value="project_end">Al término de obra (100%)</option>
+            </select>
+          </div>
+          <div class="form-row" id="edp-task-wrap" style="display:none;">
+            <label>Partida vinculada</label>
+            <select id="edp-trigger-task" onchange="syncEdpTriggerUI(true)"></select>
+          </div>
+        </div>
+        <div class="form-row"><label>Hito / Descripción del EDP *</label><input type="text" id="edp-milestone" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div class="form-row">
             <label>Calcular bruto por</label>
@@ -890,6 +904,8 @@
         if (!e.calcMode) e.calcMode = 'clp';
         if (e.pct === undefined) e.pct = 0;
         if (e.receiptPdf === undefined) e.receiptPdf = null;
+        if (!e.triggerType) e.triggerType = 'custom';
+        if (e.triggerTaskId === undefined) e.triggerTaskId = null;
         e.advanceDeductionCLP = 0;
         e.retentionCLP = 0;
         e.netPayableCLP = Math.max(0, Number(e.grossAmountCLP) || 0);
@@ -977,6 +993,23 @@
       if (v.status === 'observations') return '<span class="badge b-warn">Con observaciones</span>';
       return '<span class="badge b-bad">Rechazada</span>';
     }
+    function renderEdpTriggerBadge(proj, e) {
+      if (!e.triggerType || e.triggerType === 'custom') return '';
+      if (e.triggerType === 'project_end') {
+        const m = calcProjectMetrics(proj);
+        const ready = m.total > 0 && m.overall >= 100;
+        return `<div style="margin-top:3px;"><span class="badge ${ready ? 'b-done' : 'b-warn'}">${ready ? 'Listo: término de obra' : `Condición: término de obra (${m.overall}%)`}</span></div>`;
+      }
+      if (e.triggerType === 'task' && e.triggerTaskId) {
+        const t = (proj.tasks || []).find(x => x.id === e.triggerTaskId);
+        if (!t) return `<div style="margin-top:3px;"><span class="badge b-pend">Partida eliminada</span></div>`;
+        const p = Number(t.progress) || 0;
+        const ready = p >= 100;
+        return `<div style="margin-top:3px;"><span class="badge ${ready ? 'b-done' : 'b-prog'}">${ready ? `Listo: ${escapeHtml(t.name)}` : `Al 100% de: ${escapeHtml(t.name)} (${p}%)`}</span></div>`;
+      }
+      return '';
+    }
+
     function edpStatusBadge(status) {
       const map = {
         draft: { label: 'Borrador', cls: 'b-pend' },
@@ -1249,7 +1282,7 @@
                       <tr>
                         <td><strong>${escapeHtml(e.code)}</strong></td>
                         <td>${escapeHtml(formatDateCL(e.date) || '—')}</td>
-                        <td>${escapeHtml(e.milestoneLabel)}</td>
+                        <td>${escapeHtml(e.milestoneLabel)}${renderEdpTriggerBadge(proj, e)}</td>
                         <td><strong>${formatCLP(e.grossAmountCLP)}</strong></td>
                         <td>${edpStatusBadge(e.status)}</td>
                         <td>${registerPdfButton(e.receiptPdf, `${e.code} — Comprobante`)}</td>
@@ -1853,7 +1886,13 @@
       document.getElementById('edp-modal-title').textContent = edp ? `Editar ${edp.code}` : 'Nuevo Estado de Pago (EDP)';
       document.getElementById('edp-code').value = edp ? edp.code : `EDP-${String(nextNum).padStart(2, '0')}`;
       document.getElementById('edp-date').value = edp ? (edp.date || '') : new Date().toISOString().slice(0, 10);
+      const trigSelect = document.getElementById('edp-trigger-type');
+      const taskSelect = document.getElementById('edp-trigger-task');
+      const tasksList = Array.isArray(proj.tasks) ? proj.tasks : [];
+      taskSelect.innerHTML = '<option value="">Selecciona una partida...</option>' + tasksList.map(t => `<option value="${t.id}" ${edp && edp.triggerTaskId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (${Number(t.progress)||0}%)</option>`).join('');
+      trigSelect.value = edp ? (edp.triggerType || 'custom') : 'custom';
       document.getElementById('edp-milestone').value = edp ? edp.milestoneLabel : '';
+      syncEdpTriggerUI(false);
       document.getElementById('edp-calc-mode').value = edp ? (edp.calcMode || 'clp') : 'clp';
       document.getElementById('edp-status').value = edp ? edp.status : 'draft';
       const grossVal = edp ? (edp.grossAmountCLP || 0) : '';
@@ -1867,6 +1906,22 @@
 
       syncEdpInputs('init');
       document.getElementById('edp-modal').classList.add('open');
+    }
+
+    function syncEdpTriggerUI(autoFill = true) {
+      const trig = document.getElementById('edp-trigger-type').value;
+      const taskWrap = document.getElementById('edp-task-wrap');
+      const taskSel = document.getElementById('edp-trigger-task');
+      const mileEl = document.getElementById('edp-milestone');
+      taskWrap.style.display = trig === 'task' ? 'flex' : 'none';
+      if (!autoFill) return;
+      if (trig === 'project_end') {
+        mileEl.value = 'Al término de obra (100%)';
+      } else if (trig === 'task' && taskSel.value) {
+        const proj = getActiveProject();
+        const t = (proj.tasks || []).find(x => x.id === taskSel.value);
+        if (t) mileEl.value = `Al término de partida: ${t.name}`;
+      }
     }
 
     function syncEdpInputs(source) {
@@ -1890,6 +1945,9 @@
       ensureProjectFinance(proj);
       const base = getAdvanceBaseCLP(proj);
       const code = document.getElementById('edp-code').value.trim();
+      const triggerType = document.getElementById('edp-trigger-type').value || 'custom';
+      const triggerTaskId = triggerType === 'task' ? (document.getElementById('edp-trigger-task').value || null) : null;
+      if (triggerType === 'task' && !triggerTaskId) return alert('Selecciona la partida vinculada al Estado de Pago.');
       const milestoneLabel = document.getElementById('edp-milestone').value.trim();
       const calcMode = document.getElementById('edp-calc-mode').value || 'clp';
       const pctInput = Math.max(0, Math.min(100, Number(document.getElementById('edp-percent').value) || 0));
@@ -1905,7 +1963,7 @@
 
       const payload = {
         code, date: document.getElementById('edp-date').value || new Date().toISOString().slice(0, 10),
-        milestoneLabel, calcMode, pct: base > 0 ? Number(((grossAmountCLP / base) * 100).toFixed(2)) : pctInput,
+        milestoneLabel, triggerType, triggerTaskId, calcMode, pct: base > 0 ? Number(((grossAmountCLP / base) * 100).toFixed(2)) : pctInput,
         grossAmountCLP, advanceDeductionCLP: 0, retentionCLP: 0, netPayableCLP: grossAmountCLP,
         status: document.getElementById('edp-status').value, notes: document.getElementById('edp-notes').value.trim(),
         receiptPdf
