@@ -869,6 +869,7 @@
     function ensureProjectFinance(proj) {
       if (proj.assignedBudgetCLP === undefined) proj.assignedBudgetCLP = null;
       if (!Array.isArray(proj.budgetIncreases)) proj.budgetIncreases = [];
+      if (!Array.isArray(proj.tasks)) proj.tasks = [];
       if (!proj.docs) proj.docs = { presupuesto: [], planos: [], tecnica: [] };
       ensureProjectSupervisor(proj);
       if (!proj.finance) {
@@ -1616,7 +1617,39 @@
       saveState(); render();
     }
     function openTaskModal(id = null) { editingTaskId = id; const t = id ? getActiveProject().tasks.find(x => x.id === id) : null; document.getElementById('task-modal-title').textContent = t ? 'Editar partida' : 'Nueva partida'; document.getElementById('t-name').value = t ? t.name : ''; document.getElementById('t-cost').value = t && t.cost !== null ? t.cost : ''; document.getElementById('t-progress').value = t ? t.progress : 0; document.getElementById('t-notes').value = t ? (t.notes || '') : ''; document.getElementById('task-modal').classList.add('open'); }
-    function saveTask() { const p = getActiveProject(), name = document.getElementById('t-name').value.trim(); if (!name) return; const costRaw = document.getElementById('t-cost').value.trim(); const cost = costRaw === '' ? null : Number(costRaw); const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0)); const notes = document.getElementById('t-notes').value.trim(); if (editingTaskId) Object.assign(p.tasks.find(x => x.id === editingTaskId), { name, cost, progress, notes }); else p.tasks.push({ id: 't' + Date.now(), order: p.tasks.length + 1, name, cost, progress, notes, photos: [], validation: null, validationHistory: [] }); saveState(); closeModal('task-modal'); render(); }
+    function saveTask() {
+      const p = getActiveProject();
+      const name = document.getElementById('t-name').value.trim();
+      if (!name) return alert('Ingresa un nombre para la partida.');
+      if (!Array.isArray(p.tasks)) p.tasks = [];
+
+      const costRaw = document.getElementById('t-cost').value.trim();
+      const cost = costRaw === '' ? null : Number(costRaw);
+      const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0));
+      const notes = document.getElementById('t-notes').value.trim();
+
+      if (editingTaskId) {
+        const target = p.tasks.find(x => x.id === editingTaskId);
+        if (target) Object.assign(target, { name, cost, progress, notes });
+      } else {
+        p.tasks.push({
+          id: 't' + Date.now(),
+          order: p.tasks.length + 1,
+          name,
+          cost,
+          progress,
+          notes,
+          photos: [],
+          validation: null,
+          validationHistory: []
+        });
+      }
+
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      closeModal('task-modal');
+      render();
+    }
     function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
     function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; saveState(); render(); }
     function uploadPhotos(id, e) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { t.photos.push(ev.target.result); saveState(); render(); }; r.readAsDataURL(f); }); }
