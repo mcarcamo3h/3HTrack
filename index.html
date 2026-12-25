@@ -1481,7 +1481,7 @@
                   <td style="white-space:nowrap;">
                     <button class="btn-gold btn-sm" onclick="switchTab('portal')">Ver como cliente</button>
                     <button class="btn-sm" onclick="openClientModal('${c.id}')">Editar</button>
-                    <button class="btn-sm" onclick="toggleClientActive('${c.id}')">${c.active ? 'Suspender' : 'Activar'}</button>
+                    <button class="btn-sm" onclick="toggleClientActive('${c.id}')">${c.active ? 'Suspender' : 'Activar'}</button> <button class="btn-sm btn-danger" onclick="deleteClient('${c.id}')">Eliminar</button>
                   </td>
                 </tr>`).join('')}
               </tbody>
@@ -1703,6 +1703,20 @@
       saveState(); closeModal('client-modal'); render();
     }
     function toggleClientActive(id) { const c = getClient(id); if (c) c.active = !c.active; saveState(); render(); }
+    function deleteClient(id) {
+      const c = getClient(id);
+      if (!c) return;
+      const assignedProjects = state.projects.filter(p => p.clientId === id);
+      if (assignedProjects.length > 0) {
+        const names = assignedProjects.map(p => p.name).join(', ');
+        alert(`No se puede eliminar a "${c.name}" porque está asignado a: ${names}.\n\nSi quieres quitarle acceso, usa "Suspender" o desasígnalo primero de esas obras.`);
+        return;
+      }
+      if (!confirm(`¿Eliminar definitivamente al cliente "${c.name}"? Esta acción no se puede deshacer.`)) return;
+      state.clients = state.clients.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
 
     function renderValidationHistory(task) {
       const box = document.getElementById('val-history-list');
