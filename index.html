@@ -93,7 +93,7 @@
     .muted { color: var(--slate); font-size: 13px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--navy); }
-    input[type="text"], input[type="email"], input[type="tel"] {
+    input[type="text"], input[type="email"], input[type="tel"], input[type="password"] {
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -222,6 +222,7 @@
     </section>
   </main>
 
+  <!-- Modal: Enviar Bienvenida por separado (WhatsApp / Correo / Copiar) -->
   <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
     <div class="modal">
       <h3 id="welcomeModalTitle">Enviar bienvenida al cliente</h3>
@@ -240,6 +241,7 @@
     </div>
   </div>
 
+  <!-- Modal: Crear Nueva Obra -->
   <div id="newProjectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newProjectTitle">
     <div class="modal">
       <h3 id="newProjectTitle">Crear nueva obra</h3>
@@ -268,13 +270,35 @@
     </div>
   </div>
 
+  <!-- Modal: Inicio de sesión -->
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal" style="max-width:400px;">
+      <h3 id="loginModalTitle">Iniciar sesión · 3HTrack</h3>
+      <p class="muted" style="margin:0 0 12px 0;">
+        Ingresa con tu correo y contraseña para acceder a las obras.
+      </p>
+      <div style="display:grid; gap:10px;">
+        <label class="field">
+          Correo
+          <input id="loginEmail" type="email" placeholder="tu@correo.com" />
+        </label>
+        <label class="field">
+          Contraseña
+          <input id="loginPassword" type="password" placeholder="••••••••" />
+        </label>
+        <div id="loginError" class="error-banner" style="padding:8px 10px;"></div>
+        <button id="btnLoginSubmit" class="primary" type="button">Entrar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Configura aquí tu proyecto Supabase y bucket de documentación
-    const SUPABASE_URL = window.TH_SUPABASE_URL || 'https://inphpopygfznrjzckpyo.supabase.co';
-    const SUPABASE_ANON_KEY = window.TH_SUPABASE_ANON_KEY || 'sb_publishable_F1fwpJaerZwplMp5cO0zog_ESk0QUeT';
+    const SUPABASE_URL = window.TH_SUPABASE_URL || 'https://TU-PROYECTO.supabase.co';
+    const SUPABASE_ANON_KEY = window.TH_SUPABASE_ANON_KEY || 'TU-ANON-KEY';
     const STATE_ROW_ID = 'main';
     const RECEIPTS_BUCKET = 'payment-receipts';
-    const DOCS_BUCKET = 'project-docs'; // Cambia a 'payment-receipts' si usas un solo bucket
+    const DOCS_BUCKET = 'project-docs';
     const PORTAL_URL = 'https://3htrack.mcarcamo-3h.workers.dev';
 
     document.getElementById('bucketLabel').textContent = DOCS_BUCKET;
@@ -338,7 +362,6 @@
       return name.replace(/[^a-zA-Z0-9._-]/g, '_');
     }
 
-    // Evita que base64 heredado en docs o logos rompa el upsert de app_state
     function buildCompactStateForCloud(rawState) {
       const copy = structuredClone(rawState);
       delete copy.logoDataUrl;
@@ -403,7 +426,6 @@
       }
     }
 
-    // --- Bienvenida por separado (WhatsApp / Correo / Copiar) ---
     function normalizeWhatsAppNumber(phone) {
       const digits = String(phone || '').replace(/\\D/g, '');
       if (!digits) return '';
@@ -726,7 +748,34 @@
       location.reload();
     });
 
-    pullFromCloud();
+    async function initApp() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        setSyncStatus('warn', 'Sin sesión');
+        clearErrorBanner();
+        document.getElementById('loginModal').classList.add('open');
+        return;
+      }
+      document.getElementById('loginModal').classList.remove('open');
+      await pullFromCloud();
+    }
+
+    document.getElementById('btnLoginSubmit').addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.style.display = 'block';
+        errEl.textContent = `No se pudo iniciar sesión: ${error.message}`;
+        return;
+      }
+      await initApp();
+    });
+
+    initApp();
   </script>
 </body>
 </html>
