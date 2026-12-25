@@ -8,6 +8,7 @@
   <style>
     :root {
       --navy: #0f233c;
+      --navy-2: #1b3658;
       --gold: #b68d40;
       --slate: #475569;
       --bg: #f4f6f9;
@@ -36,7 +37,20 @@
       justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { height: 40px; border-radius: 6px; background: #fff; padding: 3px; }
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(182, 141, 64, 0.55);
+      flex-shrink: 0;
+    }
+    .brand-logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .brand-fallback { font-weight: 800; color: var(--navy); font-size: 15px; letter-spacing: -0.02em; }
     .badge {
       padding: 4px 10px;
       border-radius: 999px;
@@ -48,7 +62,39 @@
     .badge.ok { background: var(--ok); }
     .badge.warn { background: var(--warn); }
     .badge.err { background: var(--err); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; background: #e2e8f0; align-items: center; }
+
+    .tabs-bar {
+      background: var(--navy-2);
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .tab-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: var(--gold);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 20px;
+      background: #e2e8f0;
+      align-items: center;
+    }
     button {
       border: 1px solid var(--border);
       background: #fff;
@@ -63,7 +109,10 @@
     button.primary { background: var(--gold); color: #fff; border-color: var(--gold); }
     button.wa { background: var(--wa); color: #fff; border-color: var(--wa); }
     button.danger { color: var(--err); }
-    main { max-width: 1120px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
+
+    main { max-width: 1140px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
+    .tab-panel { display: none; gap: 16px; }
+    .tab-panel.active { display: grid; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -92,14 +141,26 @@
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .muted { color: var(--slate); font-size: 13px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi strong { font-size: 20px; color: var(--navy); display: block; margin-top: 4px; }
     label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--navy); }
-    input[type="text"], input[type="email"], input[type="tel"], input[type="password"] {
+    input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], textarea, select {
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 14px;
       font-family: inherit;
+      background: #fff;
     }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .photo-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: #f8fafc; }
+    .photo-item img { width: 100%; height: 140px; object-fit: cover; border-radius: 6px; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -131,32 +192,45 @@
       max-height: 220px;
       overflow-y: auto;
     }
+    .client-mode .admin-only { display: none !important; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img id="brandLogo" alt="3H Logo" style="display:none;" />
+      <div class="brand-logo-wrap">
+        <img id="brandLogo" alt="3H Ingeniería y Construcción" />
+        <span id="brandFallback" class="brand-fallback">3H</span>
+      </div>
       <div>
         <strong>3HTrack</strong>
         <div class="muted" style="color:#cbd5e1;">3H Ingeniería y Construcción</div>
       </div>
       <span id="syncBadge" class="badge warn">Conectando...</span>
+      <span id="roleBadge" class="badge" style="background:#1e293b;">Admin</span>
     </div>
     <div class="row-actions">
-      <button id="btnNewProject" class="primary">+ Nueva Obra</button>
-      <button id="btnPortal">Portal Cliente</button>
+      <select id="projectSelect" title="Seleccionar obra activa"></select>
+      <button id="btnNewProject" class="primary admin-only">+ Nueva Obra</button>
+      <button id="btnTogglePortal">Portal Cliente</button>
       <button id="btnLogout">Salir</button>
     </div>
   </header>
 
-  <div class="toolbar">
+  <nav class="tabs-bar" aria-label="Secciones de 3HTrack">
+    <button class="tab-btn active" data-tab="resumen">Resumen / Obra</button>
+    <button class="tab-btn" data-tab="avances">Avances y Fotos</button>
+    <button class="tab-btn" data-tab="finanzas">Presupuesto y Pagos</button>
+    <button class="tab-btn" data-tab="documentos">Documentación</button>
+  </nav>
+
+  <div class="toolbar admin-only">
     <button id="btnRefresh">Actualizar</button>
     <button id="btnExport">Exportar JSON</button>
-    <label class="button">
-      <button type="button" onclick="document.getElementById('importFile').click()">Importar JSON</button>
-      <input id="importFile" type="file" accept="application/json" hidden />
-    </label>
+    <button type="button" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+    <input id="importFile" type="file" accept="application/json" hidden />
+    <button type="button" onclick="document.getElementById('logoFileInput').click()">Logo 3H</button>
+    <input id="logoFileInput" type="file" accept="image/*" hidden />
     <button class="primary" id="btnAddDoc">+ Subir PDF de obra</button>
     <input id="docFileInput" type="file" accept="application/pdf" hidden />
   </div>
@@ -164,70 +238,171 @@
   <main>
     <div id="error-banner" class="error-banner"></div>
 
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 style="margin:0;">Obra y Cliente Asignado</h2>
-          <div class="muted" id="projectSubtitle">Cargando...</div>
+    <!-- Pestaña 1: Resumen / Obra -->
+    <section id="tab-resumen" class="tab-panel active">
+      <div class="grid-3">
+        <div class="kpi">
+          <span class="muted">Avance general</span>
+          <strong id="kpiProgress">0%</strong>
         </div>
-        <div class="row-actions">
-          <button id="btnOpenWelcome" class="primary">Invitar / Enviar Bienvenida</button>
+        <div class="kpi">
+          <span class="muted">Presupuesto base</span>
+          <strong id="kpiBudget">$0</strong>
+        </div>
+        <div class="kpi">
+          <span class="muted">Anticipo (ANT-00)</span>
+          <strong id="kpiAdvance">$0</strong>
         </div>
       </div>
-      <div class="grid-2">
-        <label class="field">
-          Nombre de la obra
-          <input id="projectNameInput" type="text" placeholder="Ej: Casa Pilluco" />
-        </label>
-        <label class="field">
-          Nombre del cliente
-          <input id="clientNameInput" type="text" placeholder="Ej: Juan Pérez" />
-        </label>
-        <label class="field">
-          WhatsApp del cliente (+569...)
-          <input id="clientPhoneInput" type="tel" placeholder="+56912345678" />
-        </label>
-        <label class="field">
-          Correo del cliente
-          <input id="clientEmailInput" type="email" placeholder="cliente@correo.com" />
-        </label>
-      </div>
-      <div class="row-actions" style="margin-top:12px;">
-        <button id="btnSaveClientInfo" class="primary">Guardar datos</button>
-        <span class="muted" style="align-self:center;">Guarda los cambios para habilitar los canales de bienvenida correspondientes.</span>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 style="margin:0;">Obra y Cliente Asignado</h2>
+            <div class="muted" id="projectSubtitle">Cargando...</div>
+          </div>
+          <div class="row-actions admin-only">
+            <button id="btnOpenWelcome" class="primary">Invitar / Enviar Bienvenida</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            Nombre de la obra
+            <input id="projectNameInput" type="text" placeholder="Ej: Casa Pilluco" />
+          </label>
+          <label class="field">
+            Nombre del cliente
+            <input id="clientNameInput" type="text" placeholder="Ej: Juan Pérez" />
+          </label>
+          <label class="field">
+            WhatsApp del cliente (+569...)
+            <input id="clientPhoneInput" type="tel" placeholder="+56912345678" />
+          </label>
+          <label class="field">
+            Correo del cliente
+            <input id="clientEmailInput" type="email" placeholder="cliente@correo.com" />
+          </label>
+        </div>
+        <div class="row-actions admin-only" style="margin-top:12px;">
+          <button id="btnSaveClientInfo" class="primary">Guardar datos</button>
+          <span class="muted" style="align-self:center;">Guarda los cambios para habilitar los canales de bienvenida.</span>
+        </div>
       </div>
     </section>
 
-    <section class="card">
-      <h2 style="margin-top:0;">Documentación de la obra (Supabase Storage)</h2>
-      <p class="muted">
-        Los PDFs se almacenan en el bucket <code id="bucketLabel"></code> y en el estado solo se guarda su ruta/URL para mantener liviano el guardado.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Documento</th>
-            <th>Archivo</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="docsBody"></tbody>
-      </table>
+    <!-- Pestaña 2: Avances y Fotos -->
+    <section id="tab-avances" class="tab-panel">
+      <div class="card admin-only">
+        <h2 style="margin-top:0;">Registrar partida / avance</h2>
+        <div class="grid-3">
+          <label class="field">
+            Partida o hito
+            <input id="milestoneTitle" type="text" placeholder="Ej: Radier y fundaciones" />
+          </label>
+          <label class="field">
+            Avance (%)
+            <input id="milestonePct" type="number" min="0" max="100" value="0" />
+          </label>
+          <label class="field">
+            Nota
+            <input id="milestoneNote" type="text" placeholder="Observación breve" />
+          </label>
+        </div>
+        <div class="row-actions" style="margin-top:10px;">
+          <button id="btnAddMilestone" class="primary">Agregar avance</button>
+          <label class="button" style="margin:0;">
+            <button type="button" onclick="document.getElementById('photoInput').click()">+ Subir foto</button>
+            <input id="photoInput" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Partidas</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Partida</th>
+              <th>Avance</th>
+              <th>Nota</th>
+              <th class="admin-only">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="milestonesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Galería de obra</h3>
+        <div id="photosGrid" class="photo-grid"></div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2 style="margin-top:0;">Anticipo (ANT-00)</h2>
-      <div id="advanceSummary" class="muted"></div>
+    <!-- Pestaña 3: Presupuesto y Pagos -->
+    <section id="tab-finanzas" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top:0;">Anticipo (ANT-00) y Estados de Pago</h2>
+        <div id="advanceSummary" class="muted" style="margin-bottom:12px;"></div>
+        <div class="grid-3 admin-only" style="margin-bottom:12px;">
+          <label class="field">
+            Presupuesto total CLP
+            <input id="budgetInput" type="number" min="0" step="1000" />
+          </label>
+          <label class="field">
+            Concepto transferencia / EP
+            <input id="paymentDesc" type="text" placeholder="Ej: Anticipo ANT-00" />
+          </label>
+          <label class="field">
+            Monto CLP
+            <input id="paymentAmount" type="number" min="0" step="1000" />
+          </label>
+        </div>
+        <div class="row-actions admin-only">
+          <button id="btnSaveBudget" class="primary">Guardar presupuesto</button>
+          <button id="btnAddPayment">Registrar abono / EP</button>
+        </div>
+        <table style="margin-top:14px;">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+              <th class="admin-only">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pestaña 4: Documentación -->
+    <section id="tab-documentos" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top:0;">Documentación de la obra (Supabase Storage)</h2>
+        <p class="muted">
+          Los PDFs se almacenan en el bucket <code id="bucketLabel"></code> y en el estado solo se guarda su ruta/URL para mantener liviano el guardado.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Archivo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="docsBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
-  <!-- Modal: Enviar Bienvenida por separado (WhatsApp / Correo / Copiar) -->
+  <!-- Modal: Bienvenida -->
   <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
     <div class="modal">
       <h3 id="welcomeModalTitle">Enviar bienvenida al cliente</h3>
       <p class="muted" style="margin:0;">
-        Envía la invitación por separado según los datos del cliente. Si no tiene teléfono o correo, ese botón se desactiva automáticamente.
+        Envía la invitación por separado según los datos del cliente.
       </p>
       <div id="welcomePreview" class="preview-box"></div>
       <div class="row-actions" style="justify-content:space-between; margin-top:12px;">
@@ -241,7 +416,7 @@
     </div>
   </div>
 
-  <!-- Modal: Crear Nueva Obra -->
+  <!-- Modal: Nueva Obra -->
   <div id="newProjectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newProjectTitle">
     <div class="modal">
       <h3 id="newProjectTitle">Crear nueva obra</h3>
@@ -270,7 +445,7 @@
     </div>
   </div>
 
-  <!-- Modal: Inicio de sesión -->
+  <!-- Modal: Login -->
   <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal" style="max-width:400px;">
       <h3 id="loginModalTitle">Iniciar sesión · 3HTrack</h3>
@@ -293,16 +468,14 @@
   </div>
 
   <script>
-    // Configura aquí tu proyecto Supabase y bucket de documentación
-    const SUPABASE_URL = window.TH_SUPABASE_URL || 'https://inphpopygfznrjzckpyo.supabase.co';
-    const SUPABASE_ANON_KEY = window.TH_SUPABASE_ANON_KEY || 'sb_publishable_F1fwpJaerZwplMp5cO0zog_ESk0QUeT';
+    const SUPABASE_URL = window.TH_SUPABASE_URL || 'https://TU-PROYECTO.supabase.co';
+    const SUPABASE_ANON_KEY = window.TH_SUPABASE_ANON_KEY || 'TU-ANON-KEY';
     const STATE_ROW_ID = 'main';
-    const RECEIPTS_BUCKET = 'payment-receipts';
     const DOCS_BUCKET = 'project-docs';
+    const DEFAULT_LOGO_URL = window.TH_LOGO_URL || '/logo-3h.png';
     const PORTAL_URL = 'https://3htrack.mcarcamo-3h.workers.dev';
 
     document.getElementById('bucketLabel').textContent = DOCS_BUCKET;
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DOC_SLOTS = [
@@ -313,67 +486,130 @@
 
     let state = {
       activeProjectId: 'obra-1',
+      logoDataUrl: '',
       projects: [
         {
           id: 'obra-1',
           name: 'Obra Principal',
+          budget: 0,
           client: { name: '', phone: '', email: '' },
           docs: {},
-          finance: {
-            advance: {
-              code: 'ANT-00',
-              installments: []
-            }
-          }
+          milestones: [],
+          photos: [],
+          payments: [],
+          finance: { advance: { code: 'ANT-00', installments: [] } }
         }
       ]
     };
 
     let pendingDocKey = null;
     let currentUserRole = 'admin';
+    let portalPreviewMode = false;
+
+    function applyBrandLogo() {
+      const img = document.getElementById('brandLogo');
+      const fallback = document.getElementById('brandFallback');
+      const cached = localStorage.getItem('th_logo_data_url') || state.logoDataUrl || '';
+      const src = cached || DEFAULT_LOGO_URL;
+      img.onload = () => {
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+      };
+      img.onerror = () => {
+        if (src !== DEFAULT_LOGO_URL) {
+          img.src = DEFAULT_LOGO_URL;
+          return;
+        }
+        img.style.display = 'none';
+        fallback.style.display = 'inline';
+      };
+      img.src = src;
+    }
+
+    function normalizeImportedState(parsed) {
+      const copy = structuredClone(parsed && typeof parsed === 'object' ? parsed : {});
+      if (typeof copy.logoDataUrl === 'string' && copy.logoDataUrl.startsWith('data:image/')) {
+        localStorage.setItem('th_logo_data_url', copy.logoDataUrl);
+      }
+      const projects = Array.isArray(copy.projects) && copy.projects.length ? copy.projects : state.projects;
+      copy.projects = projects.map((proj, idx) => {
+        const p = proj && typeof proj === 'object' ? proj : {};
+        const cleanDocs = {};
+        const rawDocs = p.docs && typeof p.docs === 'object' ? p.docs : {};
+        for (const [key, doc] of Object.entries(rawDocs)) {
+          if (!doc || typeof doc !== 'object') continue;
+          const path = doc.path || doc.storagePath || '';
+          const hasDataUrl = typeof doc.dataUrl === 'string' && doc.dataUrl.startsWith('data:');
+          if (!path && !hasDataUrl && !doc.name && !doc.fileName && !doc.filename) continue;
+          const fromPath = path ? path.split('/').pop()?.replace(/^\d+_/, '') : '';
+          const cleanName =
+            (typeof doc.name === 'string' && doc.name.trim() && doc.name !== 'undefined' ? doc.name.trim() : '') ||
+            (typeof doc.fileName === 'string' && doc.fileName.trim() ? doc.fileName.trim() : '') ||
+            (typeof doc.filename === 'string' && doc.filename.trim() ? doc.filename.trim() : '') ||
+            fromPath ||
+            `${key}.pdf`;
+          const entry = { ...doc, name: cleanName };
+          if (path) {
+            entry.path = path;
+            entry.bucket = doc.bucket || DOCS_BUCKET;
+            delete entry.dataUrl;
+          }
+          cleanDocs[key] = entry;
+        }
+        return {
+          id: p.id || `obra-${idx + 1}`,
+          name: p.name || `Obra ${idx + 1}`,
+          budget: Number(p.budget || 0),
+          client: {
+            name: p.client?.name || '',
+            phone: p.client?.phone || '',
+            email: p.client?.email || ''
+          },
+          docs: cleanDocs,
+          milestones: Array.isArray(p.milestones) ? p.milestones : [],
+          photos: Array.isArray(p.photos) ? p.photos : [],
+          payments: Array.isArray(p.payments) ? p.payments : [],
+          finance: p.finance?.advance ? p.finance : { advance: { code: 'ANT-00', installments: [] } }
+        };
+      });
+      copy.activeProjectId = copy.projects.some(p => p.id === copy.activeProjectId)
+        ? copy.activeProjectId
+        : copy.projects[0].id;
+      return copy;
+    }
 
     function setSyncStatus(type, text) {
       const el = document.getElementById('syncBadge');
       el.className = `badge ${type}`;
       el.textContent = text;
     }
-
     function showErrorBanner(msg) {
       const b = document.getElementById('error-banner');
       b.style.display = 'block';
       b.textContent = msg;
     }
-
     function clearErrorBanner() {
       const b = document.getElementById('error-banner');
       b.style.display = 'none';
       b.textContent = '';
     }
-
     function isClientRole() {
-      return currentUserRole === 'client';
+      return currentUserRole === 'client' || portalPreviewMode;
     }
-
     function getActiveProject() {
       return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
     }
-
     function sanitizeFileName(name) {
       return name.replace(/[^a-zA-Z0-9._-]/g, '_');
     }
 
     function buildCompactStateForCloud(rawState) {
-      const copy = structuredClone(rawState);
+      const copy = normalizeImportedState(rawState);
       delete copy.logoDataUrl;
-      for (const proj of copy.projects || []) {
-        if (!proj.docs) continue;
-        for (const [key, doc] of Object.entries(proj.docs)) {
-          if (doc && typeof doc === 'object') {
-            if (doc.dataUrl && (doc.storagePath || doc.path)) {
-              delete doc.dataUrl;
-            }
-            proj.docs[key] = doc;
-          }
+      for (const proj of copy.projects) {
+        for (const [key, doc] of Object.entries(proj.docs || {})) {
+          if (doc.dataUrl && doc.path) delete doc.dataUrl;
+          proj.docs[key] = doc;
         }
       }
       return copy;
@@ -384,42 +620,30 @@
       try {
         setSyncStatus('warn', 'Guardando...');
         const payloadState = buildCompactStateForCloud(state);
-        const { error } = await sb
-          .from('app_state')
-          .upsert({
-            id: STATE_ROW_ID,
-            data: payloadState,
-            updated_at: new Date().toISOString()
-          });
+        const { error } = await sb.from('app_state').upsert({
+          id: STATE_ROW_ID,
+          data: payloadState,
+          updated_at: new Date().toISOString()
+        });
         if (error) throw error;
         clearErrorBanner();
         setSyncStatus('ok', 'Nube OK');
       } catch (e) {
-        console.error('Error guardando en Supabase:', e);
         setSyncStatus('err', 'Error nube');
-        showErrorBanner(
-          `No se pudo guardar en la nube (${e.code || 'ERROR'}): ${e.message || e}`
-        );
+        showErrorBanner(`No se pudo guardar en la nube (${e.code || 'ERROR'}): ${e.message || e}`);
       }
     }
 
     async function pullFromCloud() {
       try {
         setSyncStatus('warn', 'Sincronizando...');
-        const { data, error } = await sb
-          .from('app_state')
-          .select('data')
-          .eq('id', STATE_ROW_ID)
-          .maybeSingle();
+        const { data, error } = await sb.from('app_state').select('data').eq('id', STATE_ROW_ID).maybeSingle();
         if (error) throw error;
-        if (data && data.data) {
-          state = data.data;
-        }
+        if (data && data.data) state = normalizeImportedState(data.data);
         clearErrorBanner();
         setSyncStatus('ok', 'Nube OK');
         render();
       } catch (e) {
-        console.error('Error leyendo Supabase:', e);
         setSyncStatus('err', 'Error nube');
         showErrorBanner(`Error al cargar desde Supabase: ${e.message || e}`);
         render();
@@ -427,7 +651,7 @@
     }
 
     function normalizeWhatsAppNumber(phone) {
-      const digits = String(phone || '').replace(/\\D/g, '');
+      const digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '';
       if (digits.startsWith('56') && digits.length >= 11) return digits;
       if (digits.length === 9 && digits.startsWith('9')) return '56' + digits;
@@ -438,8 +662,7 @@
       const name = (client?.name || 'Cliente').trim();
       const projectName = (project?.name || 'tu obra').trim();
       const email = (client?.email || '').trim();
-      const emailLine = email ? `\\n👤 *Tu correo:* ${email}` : '';
-
+      const emailLine = email ? `\n👤 *Tu correo:* ${email}` : '';
       return [
         `¡Hola ${name}! Bienvenido(a) a *3H Ingeniería y Construcción*.`,
         ``,
@@ -449,191 +672,131 @@
         `🔑 *Cómo entrar:* Ingresa al link, selecciona "Portal Cliente" y accede con tus datos.`,
         ``,
         `Cualquier duda, quedo atento. ¡Seguimos avanzando!`
-      ].join('\\n');
+      ].join('\n');
     }
 
     function openWelcomeModal() {
       const proj = getActiveProject();
       const client = proj.client || {};
       const msg = buildWelcomeMessage(client, proj);
-      document.getElementById('welcomePreview').textContent = msg.replace(/\\*/g, '');
-
-      const hasPhone = Boolean(normalizeWhatsAppNumber(client.phone));
-      const hasEmail = Boolean((client.email || '').trim());
-
-      const btnWA = document.getElementById('btnSendWA');
-      const btnEmail = document.getElementById('btnSendEmail');
-
-      btnWA.disabled = !hasPhone;
-      btnWA.title = hasPhone ? 'Abrir WhatsApp con el mensaje listo' : 'Este cliente no tiene WhatsApp registrado';
-
-      btnEmail.disabled = !hasEmail;
-      btnEmail.title = hasEmail ? 'Abrir correo con el mensaje listo' : 'Este cliente no tiene correo registrado';
-
+      document.getElementById('welcomePreview').textContent = msg.replace(/\*/g, '');
+      document.getElementById('btnSendWA').disabled = !normalizeWhatsAppNumber(client.phone);
+      document.getElementById('btnSendEmail').disabled = !(client.email || '').trim();
       document.getElementById('welcomeModal').classList.add('open');
     }
 
-    function closeWelcomeModal() {
-      document.getElementById('welcomeModal').classList.remove('open');
-    }
+    function render() {
+      document.body.classList.toggle('client-mode', isClientRole());
+      document.getElementById('roleBadge').textContent = isClientRole() ? 'Portal Cliente' : 'Admin';
+      document.getElementById('btnTogglePortal').textContent = portalPreviewMode ? 'Volver a Admin' : 'Portal Cliente';
 
-    function sendWelcomeWhatsApp() {
-      const proj = getActiveProject();
-      const phone = normalizeWhatsAppNumber(proj.client?.phone);
-      if (!phone) return;
-      const msg = encodeURIComponent(buildWelcomeMessage(proj.client, proj));
-      window.open(`https://wa.me/${phone}?text=${msg}`, '_blank', 'noopener');
-    }
-
-    function sendWelcomeEmail() {
-      const proj = getActiveProject();
-      const email = (proj.client?.email || '').trim();
-      if (!email) return;
-      const subject = encodeURIComponent(`Bienvenido(a) a 3HTrack · Seguimiento de ${proj.name || 'tu obra'}`);
-      const body = encodeURIComponent(buildWelcomeMessage(proj.client, proj).replace(/\\*/g, ''));
-      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-    }
-
-    async function copyWelcomeMessage() {
-      const proj = getActiveProject();
-      const text = buildWelcomeMessage(proj.client, proj).replace(/\\*/g, '');
-      try {
-        await navigator.clipboard.writeText(text);
-        alert('Mensaje copiado al portapapeles.');
-      } catch {
-        prompt('Copia el mensaje manualmente:', text);
-      }
-    }
-
-    async function uploadProjectDoc(docKey, file) {
-      if (isClientRole()) return;
-      if (!file || file.type !== 'application/pdf') {
-        showErrorBanner('Selecciona un archivo PDF válido.');
-        return;
-      }
-      const proj = getActiveProject();
-      const safeName = sanitizeFileName(file.name);
-      const storagePath = `projects/${proj.id}/docs/${docKey}/${Date.now()}_${safeName}`;
-
-      setSyncStatus('warn', 'Subiendo PDF...');
-      const { error: uploadError } = await sb.storage
-        .from(DOCS_BUCKET)
-        .upload(storagePath, file, {
-          contentType: 'application/pdf',
-          upsert: true
-        });
-
-      if (uploadError) {
-        console.error('Error subiendo PDF a Storage:', uploadError);
-        setSyncStatus('err', 'Error nube');
-        showErrorBanner(`Error al subir PDF a Storage: ${uploadError.message}`);
-        return;
+      const sel = document.getElementById('projectSelect');
+      sel.innerHTML = '';
+      for (const p of state.projects) {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        if (p.id === state.activeProjectId) opt.selected = true;
+        sel.appendChild(opt);
       }
 
-      proj.docs = proj.docs || {};
-      proj.docs[docKey] = {
-        name: file.name,
-        bucket: DOCS_BUCKET,
-        path: storagePath,
-        size: file.size,
-        uploadedAt: new Date().toISOString()
-      };
-
-      render();
-      await pushToCloud();
-    }
-
-    async function openProjectDoc(docKey) {
-      const proj = getActiveProject();
-      const doc = proj.docs?.[docKey];
-      if (!doc) return;
-
-      if (doc.dataUrl && !doc.path) {
-        window.open(doc.dataUrl, '_blank', 'noopener');
-        return;
-      }
-
-      const bucket = doc.bucket || DOCS_BUCKET;
-      const { data, error } = await sb.storage
-        .from(bucket)
-        .createSignedUrl(doc.path, 120);
-
-      if (error || !data?.signedUrl) {
-        showErrorBanner(`No se pudo generar el enlace del PDF: ${error?.message || 'sin URL'}`);
-        return;
-      }
-      window.open(data.signedUrl, '_blank', 'noopener');
-    }
-
-    async function deleteProjectDoc(docKey) {
-      if (isClientRole()) return;
-      const proj = getActiveProject();
-      const doc = proj.docs?.[docKey];
-      if (!doc) return;
-
-      if (doc.path) {
-        const bucket = doc.bucket || DOCS_BUCKET;
-        const { error } = await sb.storage.from(bucket).remove([doc.path]);
-        if (error) {
-          console.warn('No se pudo borrar de Storage:', error.message);
-        }
-      }
-      delete proj.docs[docKey];
-      render();
-      await pushToCloud();
-    }
-
-    function renderProjectClient() {
       const proj = getActiveProject();
       const client = proj.client || {};
-      document.getElementById('projectSubtitle').textContent =
-        `${proj.name || 'Sin nombre'} · ${client.name || 'Sin cliente asignado'}`;
+      document.getElementById('projectSubtitle').textContent = `${proj.name || 'Sin nombre'} · ${client.name || 'Sin cliente asignado'}`;
       document.getElementById('projectNameInput').value = proj.name || '';
       document.getElementById('clientNameInput').value = client.name || '';
       document.getElementById('clientPhoneInput').value = client.phone || '';
       document.getElementById('clientEmailInput').value = client.email || '';
-    }
+      document.getElementById('budgetInput').value = proj.budget || 0;
 
-    function renderDocs() {
-      const proj = getActiveProject();
-      const tbody = document.getElementById('docsBody');
-      tbody.innerHTML = '';
+      const milestones = proj.milestones || [];
+      const avg = milestones.length
+        ? Math.round(milestones.reduce((s, m) => s + Number(m.pct || 0), 0) / milestones.length)
+        : 0;
+      const payments = proj.payments || [];
+      const advInstallments = proj.finance?.advance?.installments || [];
+      const advTotal = advInstallments.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const payTotal = payments.reduce((s, i) => s + Number(i.amount || 0), 0);
 
+      document.getElementById('kpiProgress').textContent = `${avg}%`;
+      document.getElementById('kpiBudget').textContent = `$${Number(proj.budget || 0).toLocaleString('es-CL')}`;
+      document.getElementById('kpiAdvance').textContent = `$${advTotal.toLocaleString('es-CL')}`;
+      document.getElementById('advanceSummary').textContent =
+        `Anticipo ANT-00: $${advTotal.toLocaleString('es-CL')} · Total abonos/EP registrados: $${payTotal.toLocaleString('es-CL')}`;
+
+      const mBody = document.getElementById('milestonesBody');
+      mBody.innerHTML = milestones.length ? '' : '<tr><td colspan="4" class="muted">Sin partidas registradas.</td></tr>';
+      milestones.forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${m.title}</td><td>${m.pct}%</td><td>${m.note || '—'}</td><td class="admin-only"><button class="danger" data-del-m="${idx}">Quitar</button></td>`;
+        mBody.appendChild(tr);
+      });
+
+      const pGrid = document.getElementById('photosGrid');
+      pGrid.innerHTML = (proj.photos || []).length ? '' : '<div class="muted">Sin fotos cargadas.</div>';
+      (proj.photos || []).forEach((ph, idx) => {
+        const div = document.createElement('div');
+        div.className = 'photo-item';
+        div.innerHTML = `<img src="${ph.dataUrl}" alt="${ph.name || 'Foto'}" /><div class="muted" style="margin-top:6px;">${ph.name || 'Foto'}</div><button class="danger admin-only" style="margin-top:6px;" data-del-p="${idx}">Quitar</button>`;
+        pGrid.appendChild(div);
+      });
+
+      const payBody = document.getElementById('paymentsBody');
+      payBody.innerHTML = payments.length ? '' : '<tr><td colspan="4" class="muted">Sin registros de pago.</td></tr>';
+      payments.forEach((pay, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${pay.date || '—'}</td><td>${pay.desc}</td><td>$${Number(pay.amount || 0).toLocaleString('es-CL')}</td><td class="admin-only"><button class="danger" data-del-pay="${idx}">Quitar</button></td>`;
+        payBody.appendChild(tr);
+      });
+
+      const dBody = document.getElementById('docsBody');
+      dBody.innerHTML = '';
       for (const slot of DOC_SLOTS) {
         const doc = proj.docs?.[slot.key];
+        const status = doc ? (doc.path ? 'En Storage' : 'Respaldo local (migrar)') : 'Sin archivo';
         const tr = document.createElement('tr');
-        const statusText = doc
-          ? (doc.path ? 'En Storage' : 'Respaldo local (migrar)')
-          : 'Sin archivo';
-
         tr.innerHTML = `
           <td><strong>${slot.label}</strong></td>
-          <td>${doc ? doc.name : '<span class="muted">—</span>'}</td>
-          <td>${statusText}</td>
+          <td>${doc?.name ? doc.name : '<span class="muted">—</span>'}</td>
+          <td>${status}</td>
           <td class="row-actions">
-            <button data-act="upload" data-key="${slot.key}">${doc ? 'Cambiar PDF' : 'Subir PDF'}</button>
+            <button class="admin-only" data-act="upload" data-key="${slot.key}">${doc ? 'Cambiar PDF' : 'Subir PDF'}</button>
             ${doc ? `<button data-act="open" data-key="${slot.key}">Ver PDF</button>` : ''}
-            ${doc ? `<button class="danger" data-act="del" data-key="${slot.key}">Quitar</button>` : ''}
-          </td>
-        `;
-        tbody.appendChild(tr);
+            ${doc ? `<button class="danger admin-only" data-act="del" data-key="${slot.key}">Quitar</button>` : ''}
+          </td>`;
+        dBody.appendChild(tr);
       }
     }
 
-    function renderAdvance() {
-      const proj = getActiveProject();
-      const adv = proj.finance?.advance || { installments: [] };
-      const list = adv.installments || [];
-      const total = list.reduce((acc, item) => acc + Number(item.amount || 0), 0);
-      document.getElementById('advanceSummary').textContent =
-        `${adv.code || 'ANT-00'} · ${list.length} transferencia(s) · Total $${total.toLocaleString('es-CL')}`;
-    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
 
-    function render() {
-      renderProjectClient();
-      renderDocs();
-      renderAdvance();
-    }
+    document.getElementById('projectSelect').addEventListener('change', (e) => {
+      state.activeProjectId = e.target.value;
+      render();
+    });
+    document.getElementById('btnTogglePortal').addEventListener('click', () => {
+      portalPreviewMode = !portalPreviewMode;
+      render();
+    });
+
+    document.getElementById('logoFileInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem('th_logo_data_url', reader.result);
+        applyBrandLogo();
+      };
+      reader.readAsDataURL(f);
+    });
 
     document.getElementById('btnSaveClientInfo').addEventListener('click', async () => {
       const proj = getActiveProject();
@@ -647,45 +810,125 @@
       await pushToCloud();
     });
 
+    document.getElementById('btnAddMilestone').addEventListener('click', async () => {
+      const title = document.getElementById('milestoneTitle').value.trim();
+      if (!title) return;
+      const proj = getActiveProject();
+      proj.milestones = proj.milestones || [];
+      proj.milestones.push({
+        title,
+        pct: Math.max(0, Math.min(100, Number(document.getElementById('milestonePct').value || 0))),
+        note: document.getElementById('milestoneNote').value.trim()
+      });
+      document.getElementById('milestoneTitle').value = '';
+      document.getElementById('milestoneNote').value = '';
+      render();
+      await pushToCloud();
+    });
+
+    document.getElementById('milestonesBody').addEventListener('click', async (e) => {
+      const idx = e.target.dataset.delM;
+      if (idx === undefined) return;
+      getActiveProject().milestones.splice(Number(idx), 1);
+      render();
+      await pushToCloud();
+    });
+
+    document.getElementById('photoInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const proj = getActiveProject();
+        proj.photos = proj.photos || [];
+        proj.photos.push({ name: f.name, dataUrl: reader.result });
+        render();
+        await pushToCloud();
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById('photosGrid').addEventListener('click', async (e) => {
+      const idx = e.target.dataset.delP;
+      if (idx === undefined) return;
+      getActiveProject().photos.splice(Number(idx), 1);
+      render();
+      await pushToCloud();
+    });
+
+    document.getElementById('btnSaveBudget').addEventListener('click', async () => {
+      getActiveProject().budget = Number(document.getElementById('budgetInput').value || 0);
+      render();
+      await pushToCloud();
+    });
+
+    document.getElementById('btnAddPayment').addEventListener('click', async () => {
+      const desc = document.getElementById('paymentDesc').value.trim();
+      const amount = Number(document.getElementById('paymentAmount').value || 0);
+      if (!desc || amount <= 0) return;
+      const proj = getActiveProject();
+      proj.payments = proj.payments || [];
+      proj.payments.push({ date: new Date().toISOString().slice(0, 10), desc, amount });
+      document.getElementById('paymentDesc').value = '';
+      document.getElementById('paymentAmount').value = '';
+      render();
+      await pushToCloud();
+    });
+
+    document.getElementById('paymentsBody').addEventListener('click', async (e) => {
+      const idx = e.target.dataset.delPay;
+      if (idx === undefined) return;
+      getActiveProject().payments.splice(Number(idx), 1);
+      render();
+      await pushToCloud();
+    });
+
     document.getElementById('btnOpenWelcome').addEventListener('click', openWelcomeModal);
-    document.getElementById('btnCloseWelcome').addEventListener('click', closeWelcomeModal);
-    document.getElementById('btnSendWA').addEventListener('click', sendWelcomeWhatsApp);
-    document.getElementById('btnSendEmail').addEventListener('click', sendWelcomeEmail);
-    document.getElementById('btnCopyWelcome').addEventListener('click', copyWelcomeMessage);
+    document.getElementById('btnCloseWelcome').addEventListener('click', () => document.getElementById('welcomeModal').classList.remove('open'));
+    document.getElementById('btnSendWA').addEventListener('click', () => {
+      const proj = getActiveProject();
+      const phone = normalizeWhatsAppNumber(proj.client?.phone);
+      if (phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildWelcomeMessage(proj.client, proj))}`, '_blank', 'noopener');
+    });
+    document.getElementById('btnSendEmail').addEventListener('click', () => {
+      const proj = getActiveProject();
+      const email = (proj.client?.email || '').trim();
+      if (email) {
+        const subject = encodeURIComponent(`Bienvenido(a) a 3HTrack · Seguimiento de ${proj.name || 'tu obra'}`);
+        const body = encodeURIComponent(buildWelcomeMessage(proj.client, proj).replace(/\*/g, ''));
+        window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+      }
+    });
+    document.getElementById('btnCopyWelcome').addEventListener('click', async () => {
+      const proj = getActiveProject();
+      const text = buildWelcomeMessage(proj.client, proj).replace(/\*/g, '');
+      try { await navigator.clipboard.writeText(text); alert('Mensaje copiado al portapapeles.'); }
+      catch { prompt('Copia el mensaje manualmente:', text); }
+    });
 
     document.getElementById('btnNewProject').addEventListener('click', () => {
-      document.getElementById('npName').value = '';
-      document.getElementById('npClientName').value = '';
-      document.getElementById('npClientPhone').value = '';
-      document.getElementById('npClientEmail').value = '';
+      ['npName', 'npClientName', 'npClientPhone', 'npClientEmail'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('newProjectModal').classList.add('open');
     });
-
-    document.getElementById('btnCancelNewProject').addEventListener('click', () => {
-      document.getElementById('newProjectModal').classList.remove('open');
-    });
-
+    document.getElementById('btnCancelNewProject').addEventListener('click', () => document.getElementById('newProjectModal').classList.remove('open'));
     document.getElementById('btnCreateProject').addEventListener('click', async () => {
       const name = document.getElementById('npName').value.trim();
-      if (!name) {
-        alert('Ingresa el nombre de la obra.');
-        return;
-      }
+      if (!name) return alert('Ingresa el nombre de la obra.');
       const newProj = {
         id: 'obra-' + Date.now(),
         name,
+        budget: 0,
         client: {
           name: document.getElementById('npClientName').value.trim(),
           phone: document.getElementById('npClientPhone').value.trim(),
           email: document.getElementById('npClientEmail').value.trim()
         },
         docs: {},
-        finance: {
-          advance: {
-            code: 'ANT-00',
-            installments: []
-          }
-        }
+        milestones: [],
+        photos: [],
+        payments: [],
+        finance: { advance: { code: 'ANT-00', installments: [] } }
       };
       state.projects.push(newProj);
       state.activeProjectId = newProj.id;
@@ -695,17 +938,27 @@
       openWelcomeModal();
     });
 
-    document.getElementById('docsBody').addEventListener('click', (e) => {
+    document.getElementById('docsBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-act]');
       if (!btn) return;
       const { act, key } = btn.dataset;
+      const proj = getActiveProject();
       if (act === 'upload') {
         pendingDocKey = key;
         document.getElementById('docFileInput').click();
       } else if (act === 'open') {
-        openProjectDoc(key);
+        const doc = proj.docs?.[key];
+        if (!doc) return;
+        if (doc.dataUrl && !doc.path) return window.open(doc.dataUrl, '_blank', 'noopener');
+        const { data, error } = await sb.storage.from(doc.bucket || DOCS_BUCKET).createSignedUrl(doc.path, 120);
+        if (error || !data?.signedUrl) return showErrorBanner(`No se pudo abrir el PDF: ${error?.message || 'sin URL'}`);
+        window.open(data.signedUrl, '_blank', 'noopener');
       } else if (act === 'del') {
-        deleteProjectDoc(key);
+        const doc = proj.docs?.[key];
+        if (doc?.path) await sb.storage.from(doc.bucket || DOCS_BUCKET).remove([doc.path]);
+        delete proj.docs[key];
+        render();
+        await pushToCloud();
       }
     });
 
@@ -713,7 +966,16 @@
       const file = e.target.files?.[0];
       const key = pendingDocKey || 'presupuesto';
       e.target.value = '';
-      if (file) await uploadProjectDoc(key, file);
+      if (!file || file.type !== 'application/pdf') return;
+      const proj = getActiveProject();
+      const path = `projects/${proj.id}/docs/${key}/${Date.now()}_${sanitizeFileName(file.name)}`;
+      setSyncStatus('warn', 'Subiendo PDF...');
+      const { error } = await sb.storage.from(DOCS_BUCKET).upload(path, file, { contentType: 'application/pdf', upsert: true });
+      if (error) { setSyncStatus('err', 'Error nube'); return showErrorBanner(`Error al subir PDF: ${error.message}`); }
+      proj.docs = proj.docs || {};
+      proj.docs[key] = { name: file.name, bucket: DOCS_BUCKET, path, size: file.size, uploadedAt: new Date().toISOString() };
+      render();
+      await pushToCloud();
     });
 
     document.getElementById('btnAddDoc').addEventListener('click', () => {
@@ -722,9 +984,8 @@
     });
 
     document.getElementById('btnRefresh').addEventListener('click', pullFromCloud);
-
     document.getElementById('btnExport').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(normalizeImportedState(state), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -737,8 +998,8 @@
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
-      const parsed = JSON.parse(await file.text());
-      state = parsed;
+      state = normalizeImportedState(JSON.parse(await file.text()));
+      applyBrandLogo();
       render();
       await pushToCloud();
     });
@@ -749,6 +1010,7 @@
     });
 
     async function initApp() {
+      applyBrandLogo();
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
         setSyncStatus('warn', 'Sin sesión');
@@ -765,7 +1027,6 @@
       const password = document.getElementById('loginPassword').value;
       const errEl = document.getElementById('loginError');
       errEl.style.display = 'none';
-
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
         errEl.style.display = 'block';
