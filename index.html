@@ -741,6 +741,8 @@
       } catch (e) {
         console.error('Error guardando en Supabase:', e);
         setSyncStatus('err', 'Error nube');
+        const b = document.getElementById('error-banner');
+        if (b) { b.style.display = 'block'; b.textContent = 'Error guardando en Supabase: ' + (e.message || e); }
       }
     }
 
@@ -754,6 +756,7 @@
           state.projects.forEach(p => {
             ensureProjectFinance(p);
             (p.tasks || []).forEach(t => {
+              if (!Array.isArray(t.photos)) t.photos = [];
               if (!Array.isArray(t.validationHistory)) {
                 t.validationHistory = t.validation ? [{ id: 'vh_prev', ...t.validation, by: t.validation.by || 'Registro previo' }] : [];
               }
@@ -1652,8 +1655,37 @@
     }
     function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
     function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; saveState(); render(); }
-    function uploadPhotos(id, e) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { t.photos.push(ev.target.result); saveState(); render(); }; r.readAsDataURL(f); }); }
-    function uploadPDF(category, event) { const file = (event.target.files || [])[0]; if (!file) return; const r = new FileReader(); r.onload = e => { const p = getActiveProject(); p.docs[category].push({ id: 'd' + Date.now(), name: file.name, dataUrl: e.target.result }); saveState(); render(); }; r.readAsDataURL(file); }
+    function uploadPhotos(id, e) {
+      const p = getActiveProject();
+      if (!Array.isArray(p.tasks)) p.tasks = [];
+      const t = p.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (!Array.isArray(t.photos)) t.photos = [];
+      Array.from(e.target.files || []).forEach(f => {
+        const r = new FileReader();
+        r.onload = ev => {
+          if (!Array.isArray(t.photos)) t.photos = [];
+          t.photos.push(ev.target.result);
+          saveState();
+          render();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+    function uploadPDF(category, event) {
+      const file = (event.target.files || [])[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const p = getActiveProject();
+        if (!p.docs || typeof p.docs !== 'object') p.docs = { presupuesto: [], planos: [], tecnica: [] };
+        if (!Array.isArray(p.docs[category])) p.docs[category] = [];
+        p.docs[category].push({ id: 'd' + Date.now(), name: file.name, dataUrl: e.target.result });
+        saveState();
+        render();
+      };
+      r.readAsDataURL(file);
+    }
     function deletePDF(category, docId) { const p = getActiveProject(); p.docs[category] = p.docs[category].filter(d => d.id !== docId); saveState(); render(); }
 
     function openClientModal(id = null) { editingClientId = id; const c = id ? getClient(id) : null; document.getElementById('client-modal-title').textContent = c ? 'Editar cliente' : 'Nuevo cliente'; document.getElementById('c-name').value = c ? c.name : ''; document.getElementById('c-email').value = c ? c.email : ''; document.getElementById('c-phone').value = c ? (c.phone || '') : ''; document.getElementById('c-pass').value = ''; document.getElementById('c-notes').value = c ? (c.notes || '') : ''; document.getElementById('client-modal').classList.add('open'); }
