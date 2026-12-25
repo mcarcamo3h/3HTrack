@@ -312,6 +312,8 @@
     .b-bad { background: var(--bad-bg); color: var(--bad); border-color: #e6b8b8; }
 
     .row-advance td { background: #faf7ef; }
+    .row-increase td { background: #fffbf0; border-bottom-color: #ebd9a7; }
+    .row-increase td:first-child { border-left: 3px solid var(--gold); }
     .subpanel {
       margin-top: 14px;
       padding: 12px 14px;
@@ -1472,9 +1474,9 @@
                   const st = taskStatus(t);
                   const histCount = Array.isArray(t.validationHistory) ? t.validationHistory.length : 0;
                   const photos = t.photos || [];
-                  return `<tr>
+                  return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
                     ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
-                    <td><strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
+                    <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
                     <td><span class="badge ${st.cls}">${st.label}</span></td>
                     <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
                     <td>${formatCLP(t.cost)}</td>
@@ -1625,19 +1627,57 @@
       const amountCLP = Math.max(0, Number(document.getElementById('inc-amount').value) || 0);
       const date = document.getElementById('inc-date').value || new Date().toISOString().slice(0, 10);
       if (!code || !description || amountCLP <= 0) return alert('Completa los campos obligatorios.');
+      if (!Array.isArray(proj.tasks)) proj.tasks = [];
       if (editingIncreaseId) {
         const idx = proj.budgetIncreases.findIndex(x => x.id === editingIncreaseId);
-        if (idx >= 0) proj.budgetIncreases[idx] = { ...proj.budgetIncreases[idx], code, date, description, amountCLP };
+        if (idx >= 0) {
+          proj.budgetIncreases[idx] = { ...proj.budgetIncreases[idx], code, date, description, amountCLP };
+          const linked = proj.tasks.find(t => t.increaseId === editingIncreaseId);
+          if (linked) {
+            linked.name = `${code} — ${description}`;
+            linked.cost = amountCLP;
+            linked.isIncrease = true;
+          } else {
+            proj.tasks.push({
+              id: 't_aum_' + Date.now(),
+              order: proj.tasks.length + 1,
+              name: `${code} — ${description}`,
+              cost: amountCLP,
+              progress: 0,
+              notes: `Aumento de obra (${formatDateCL(date)})`,
+              photos: [],
+              validation: null,
+              validationHistory: [],
+              isIncrease: true,
+              increaseId: editingIncreaseId
+            });
+          }
+        }
       } else {
-        proj.budgetIncreases.push({ id: 'aum_' + Date.now(), code, date, description, amountCLP });
+        const newIncId = 'aum_' + Date.now();
+        proj.budgetIncreases.push({ id: newIncId, code, date, description, amountCLP });
+        proj.tasks.push({
+          id: 't_aum_' + Date.now(),
+          order: proj.tasks.length + 1,
+          name: `${code} — ${description}`,
+          cost: amountCLP,
+          progress: 0,
+          notes: `Aumento de obra (${formatDateCL(date)})`,
+          photos: [],
+          validation: null,
+          validationHistory: [],
+          isIncrease: true,
+          increaseId: newIncId
+        });
       }
       proj.updatedAt = new Date().toISOString().slice(0, 10);
       saveState(); closeModal('increase-modal'); render();
     }
     function deleteIncrease(id) {
-      if (!confirm('¿Eliminar este aumento?')) return;
+      if (!confirm('¿Eliminar este aumento y su partida asociada?')) return;
       const proj = getActiveProject();
       proj.budgetIncreases = proj.budgetIncreases.filter(x => x.id !== id);
+      proj.tasks = (proj.tasks || []).filter(t => t.increaseId !== id);
       saveState(); render();
     }
 
