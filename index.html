@@ -769,7 +769,7 @@
       pushPending = false;
       try {
         setSyncStatus('warn', 'Guardando...');
-        const payload = state;
+        const payload = sanitizeStateForExport(state, 'light');
         const approxMB = (JSON.stringify(payload).length / (1024 * 1024));
         const { error } = await sb.from('app_state').upsert({ id: STATE_ROW_ID, data: payload, updated_at: new Date().toISOString() });
         if (error) throw error;
@@ -1136,13 +1136,21 @@
       return `<button class="btn-sm" onclick="openPdfByToken('${token}')">Ver PDF</button>`;
     }
 
-    async function resolvePdfSrc(pdfObj) {
+    const DOCS_STORAGE_BUCKET = 'project-docs';
+
+    async function resolvePdfSrc(pdfObj, defaultBucket = STORAGE_BUCKET) {
       if (!pdfObj) return '';
       if (pdfObj.dataUrl) return pdfObj.dataUrl;
       if (pdfObj.url) return pdfObj.url;
       if (pdfObj.storagePath) {
-        const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(pdfObj.storagePath, 3600);
-        if (data && data.signedUrl) return data.signedUrl;
+        const primaryBucket = pdfObj.bucket || defaultBucket;
+        const { data, error } = await sb.storage.from(primaryBucket).createSignedUrl(pdfObj.storagePath, 3600);
+        if (!error && data && data.signedUrl) return data.signedUrl;
+        if (primaryBucket !== DOCS_STORAGE_BUCKET) {
+          const fallback = await sb.storage.from(DOCS_STORAGE_BUCKET).createSignedUrl(pdfObj.storagePath, 3600);
+          if (!fallback.error && fallback.data && fallback.data.signedUrl) return fallback.data.signedUrl;
+        }
+        if (error) console.warn('No se pudo firmar URL en Storage:', primaryBucket, pdfObj.storagePath, error);
       }
       return '';
     }
@@ -1151,7 +1159,7 @@
       const entry = pdfRegistry.get(token);
       if (!entry) return;
       const { pdfObj, title } = entry;
-      const src = await resolvePdfSrc(pdfObj);
+      const src = await resolvePdfSrc(pdfObj, STORAGE_BUCKET);
       if (!src) return alert('No se pudo abrir el comprobante PDF (sin archivo local ni enlace en nube).');
       document.getElementById('pdf-modal-title').textContent = title || pdfObj.name || 'Comprobante PDF';
       document.getElementById('pdf-frame').src = src;
@@ -1165,8 +1173,8 @@
       const p = getActiveProject();
       const doc = ((p.docs && p.docs[category]) || []).find(d => d.id === docId);
       if (!doc) return;
-      const src = await resolvePdfSrc(doc);
-      if (!src) return alert('Este respaldo ligero omitió el PDF embebido y no tiene URL en Storage.');
+      const src = await resolvePdfSrc(doc, DOCS_STORAGE_BUCKET);
+      if (!src) return alert('No se pudo abrir el PDF desde Storage (verifica que exista en project-docs o tenga permisos de lectura).');
       const a = document.createElement('a');
       a.href = src;
       a.download = doc.name || 'documento.pdf';
