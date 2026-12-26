@@ -446,7 +446,8 @@
           </label>
           <button class="btn-outline-light btn-sm" id="reset-logo-btn" style="display:none;" onclick="resetBrandLogo()">Restaurar logo</button>
           <button class="btn-outline-light btn-sm" onclick="reloadFromCloud()">Actualizar</button>
-          <button class="btn-outline-light btn-sm" onclick="exportJSON()">Exportar JSON</button>
+          <button class="btn-outline-light btn-sm" data-export-btn="light" onclick="exportJSON()">Exportar JSON</button>
+          <button class="btn-outline-light btn-sm" data-export-btn="full" onclick="exportJSONFull()">JSON completo</button>
           <label class="btn btn-outline-light btn-sm" style="display:inline-flex;align-items:center;">
             Importar JSON
             <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
@@ -866,9 +867,9 @@
       });
       const importBtn = document.querySelector('.top-actions input[accept=".json"]');
       if (importBtn && importBtn.parentElement && clientMode) importBtn.parentElement.style.display = 'none';
-      Array.from(document.querySelectorAll('.top-actions button'))
-        .filter(b => b.textContent.includes('Exportar JSON'))
-        .forEach(b => b.style.display = clientMode ? 'none' : '');
+      document.querySelectorAll('[data-export-btn]').forEach(b => {
+        b.style.display = clientMode ? 'none' : '';
+      });
 
       if (clientMode) {
         state.tab = 'portal';
@@ -966,9 +967,7 @@
     let editingProjectId = null, editingTaskId = null, editingClientId = null, validatingTaskId = null;
     let editingEdpId = null, editingIncreaseId = null, editingInstallmentId = null;
 
-    function saveLocalOnly() {
-      safeWriteStorage(state);
-    }
+    function saveLocalOnly() { safeWriteStorage(state); }
 
     function saveState() {
       safeWriteStorage(state);
@@ -1137,22 +1136,45 @@
       return `<button class="btn-sm" onclick="openPdfByToken('${token}')">Ver PDF</button>`;
     }
 
+    async function resolvePdfSrc(pdfObj) {
+      if (!pdfObj) return '';
+      if (pdfObj.dataUrl) return pdfObj.dataUrl;
+      if (pdfObj.url) return pdfObj.url;
+      if (pdfObj.storagePath) {
+        const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(pdfObj.storagePath, 3600);
+        if (data && data.signedUrl) return data.signedUrl;
+      }
+      return '';
+    }
+
     async function openPdfByToken(token) {
       const entry = pdfRegistry.get(token);
       if (!entry) return;
       const { pdfObj, title } = entry;
-      let src = pdfObj.dataUrl || pdfObj.url || '';
-      if (pdfObj.storagePath && !src) {
-        const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(pdfObj.storagePath, 3600);
-        if (data && data.signedUrl) src = data.signedUrl;
-      }
-      if (!src) return alert('No se pudo abrir el comprobante PDF.');
+      const src = await resolvePdfSrc(pdfObj);
+      if (!src) return alert('No se pudo abrir el comprobante PDF (sin archivo local ni enlace en nube).');
       document.getElementById('pdf-modal-title').textContent = title || pdfObj.name || 'Comprobante PDF';
       document.getElementById('pdf-frame').src = src;
       const dl = document.getElementById('pdf-download-link');
       dl.href = src;
       dl.download = pdfObj.name || 'comprobante.pdf';
       document.getElementById('pdf-modal').classList.add('open');
+    }
+
+    async function openDocFile(category, docId) {
+      const p = getActiveProject();
+      const doc = ((p.docs && p.docs[category]) || []).find(d => d.id === docId);
+      if (!doc) return;
+      const src = await resolvePdfSrc(doc);
+      if (!src) return alert('Este respaldo ligero omitió el PDF embebido y no tiene URL en Storage.');
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = doc.name || 'documento.pdf';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     async function uploadPdfReceipt(file, folder, recordId) {
@@ -1383,14 +1405,19 @@
             <span>${title}</span>
             ${!isPortal ? `<label class="btn btn-sm no-print">+ PDF<input type="file" accept="application/pdf" style="display:none;" onchange="uploadPDF('${category}', event)" /></label>` : ''}
           </h3>
-          ${items.length ? items.map(d => `
+          ${items.length ? items.map(d => {
+            const hasSrc = Boolean(d.dataUrl || d.url || d.storagePath);
+            return `
             <div class="doc-item">
-              <span>📄 ${escapeHtml(d.name)}</span>
+              <span>📄 ${escapeHtml(d.name)}${!hasSrc ? ' <small style="color:var(--muted);">(sin binario)</small>' : ''}</span>
               <div style="display:flex;gap:4px;">
-                <a class="btn btn-sm" href="${d.dataUrl}" download="${escapeAttr(d.name)}" style="text-decoration:none;">Descargar</a>
+                ${hasSrc
+                  ? `<button type="button" class="btn btn-sm" onclick="openDocFile('${category}', '${d.id}')">Descargar</button>`
+                  : `<span class="badge b-pend">Omitido</span>`}
                 ${!isPortal ? `<button class="btn-sm btn-danger no-print" onclick="deletePDF('${category}', '${d.id}')">✕</button>` : ''}
               </div>
-            </div>`).join('') : '<p class="empty-msg" style="margin:4px 0;">Sin archivos cargados.</p>'}
+            </div>`;
+          }).join('') : '<p class="empty-msg" style="margin:4px 0;">Sin archivos cargados.</p>'}
         </div>
       `;
     }
@@ -1510,6 +1537,7 @@
                   const st = taskStatus(t);
                   const histCount = Array.isArray(t.validationHistory) ? t.validationHistory.length : 0;
                   const photos = t.photos || [];
+                  const omittedCount = Number(t.photosOmitidasCount) || 0;
                   return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
                     ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
                     <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
@@ -1517,7 +1545,7 @@
                     <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
                     <td>${formatCLP(t.cost)}</td>
                     <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
-                    <td style="white-space:nowrap;">${photos.length ? `<img class="thumb" src="${photos[0]}" onclick="openLightbox('${photos[0]}', '${escapeAttr(t.name)}')" />` : ''} ${photos.length} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
+                    <td style="white-space:nowrap;">${photos.length ? `<img class="thumb" src="${photos[0]}" onclick="openLightbox('${photos[0]}', '${escapeAttr(t.name)}')" />` : ''} ${photos.length || omittedCount}${omittedCount ? ` <small style="color:var(--muted);">(omit.)</small>` : ''} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
                     <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
                   </tr>`;
                 }).join('')}
@@ -1577,7 +1605,80 @@
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(s) { return escapeHtml(s).replace(/`/g, '&#96;'); }
-    function exportJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '3htrack_3h_respaldo.json'; a.click(); }
+
+    function sanitizePdfRef(pdfObj, mode) {
+      if (!pdfObj || typeof pdfObj !== 'object') return pdfObj;
+      const copy = { ...pdfObj };
+      if (mode === 'light' && copy.dataUrl) {
+        copy.dataUrl = null;
+        copy.base64Omitido = true;
+      }
+      return copy;
+    }
+
+    function sanitizeStateForExport(sourceState, mode = 'light') {
+      const copy = JSON.parse(JSON.stringify(sourceState));
+      if (mode === 'light') {
+        if (typeof copy.logoDataUrl === 'string' && copy.logoDataUrl.startsWith('data:')) {
+          copy.logoDataUrl = null;
+          copy.logoBase64Omitido = true;
+        }
+        (copy.projects || []).forEach(p => {
+          if (p.docs && typeof p.docs === 'object') {
+            ['presupuesto', 'planos', 'tecnica'].forEach(cat => {
+              if (Array.isArray(p.docs[cat])) {
+                p.docs[cat] = p.docs[cat].map(d => sanitizePdfRef(d, 'light'));
+              }
+            });
+          }
+          if (p.finance && p.finance.advance && Array.isArray(p.finance.advance.installments)) {
+            p.finance.advance.installments = p.finance.advance.installments.map(it => ({
+              ...it,
+              pdf: sanitizePdfRef(it.pdf, 'light')
+            }));
+          }
+          if (p.finance && Array.isArray(p.finance.paymentStates)) {
+            p.finance.paymentStates = p.finance.paymentStates.map(e => ({
+              ...e,
+              receiptPdf: sanitizePdfRef(e.receiptPdf, 'light')
+            }));
+          }
+          if (Array.isArray(p.tasks)) {
+            p.tasks = p.tasks.map(t => {
+              const photos = Array.isArray(t.photos) ? t.photos : [];
+              const hasBase64Photos = photos.some(ph => typeof ph === 'string' && ph.startsWith('data:'));
+              if (!hasBase64Photos) return t;
+              return {
+                ...t,
+                photos: [],
+                photosOmitidasCount: (Number(t.photosOmitidasCount) || 0) + photos.length,
+                base64Omitido: true
+              };
+            });
+          }
+        });
+      }
+      return copy;
+    }
+
+    function downloadBackup(mode = 'light') {
+      const payload = sanitizeStateForExport(state, mode);
+      const stamp = new Date().toISOString().slice(0, 10);
+      const suffix = mode === 'full' ? `completo_${stamp}` : `ligero_${stamp}`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `3htrack_3h_respaldo_${suffix}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() { downloadBackup('light'); }
+    function exportJSONFull() { downloadBackup('full'); }
+
     function importJSON(event) {
       const file = (event.target.files || [])[0];
       if (!file) return;
@@ -1588,9 +1689,18 @@
           if (!parsed.projects || !parsed.clients) throw new Error('Estructura inválida');
           state = parsed;
           if (!state.activeProjectId && state.projects.length) state.activeProjectId = state.projects[0].id;
-          state.projects.forEach(p => { ensureProjectFinance(p); });
+          state.projects.forEach(p => {
+            ensureProjectFinance(p);
+            (p.tasks || []).forEach(t => {
+              if (!Array.isArray(t.photos)) t.photos = [];
+              if (!Array.isArray(t.validationHistory)) {
+                t.validationHistory = t.validation ? [{ id: 'vh_prev', ...t.validation, by: t.validation.by || 'Registro previo' }] : [];
+              }
+            });
+          });
           saveState(); render();
         } catch (err) { alert('No se pudo importar el JSON: ' + err.message); }
+        event.target.value = '';
       };
       reader.readAsText(file);
     }
