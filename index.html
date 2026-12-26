@@ -1612,6 +1612,47 @@
                         </tr>`;
                       }).join('')}
                     </tbody>
+                    ${(() => {
+                      const allTasks = Array.isArray(proj.tasks) ? proj.tasks : [];
+                      const valuedCount = allTasks.filter(t => t.cost !== null && t.cost !== undefined && t.cost !== '' && !isNaN(Number(t.cost))).length;
+                      const allSum = allTasks.reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+                      const baseSum = allTasks.filter(t => !t.isIncrease).reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+                      const orderColOffset = (!isPortal && state.sortMode === 'manual') ? 1 : 0;
+                      const colSpanBeforeValor = 3 + orderColOffset;
+                      const colSpanAfterValor = 3;
+                      const hasAssigned = m.assignedBudget !== null && m.assignedBudget > 0;
+                      const hasTotal = m.hasTotalBudget && m.totalBudget > 0;
+                      const diffTotal = allSum - (m.totalBudget || 0);
+                      const diffBase = baseSum - (m.assignedBudget || 0);
+
+                      let statusBadge = '<span class="badge b-pend">Sin presupuesto</span>';
+                      if (valuedCount === 0) {
+                        statusBadge = '<span class="badge b-pend">Sin valorizar</span>';
+                      } else if (hasTotal && Math.abs(diffTotal) < 1) {
+                        statusBadge = '<span class="badge b-done">Cuadra con presupuesto</span>';
+                      } else if (hasAssigned && m.increasesTotal === 0 && Math.abs(diffBase) < 1) {
+                        statusBadge = '<span class="badge b-done">Cuadra con asignado</span>';
+                      } else if (hasTotal) {
+                        statusBadge = `<span class="badge b-warn">Dif. total: ${diffTotal > 0 ? '+' : ''}${formatCLP(diffTotal)}</span>`;
+                      }
+
+                      const detailLine = hasTotal
+                        ? `Asignado: ${formatCLP(m.assignedBudget)} · Aumentos: +${formatCLP(m.increasesTotal)} · Total: ${formatCLP(m.totalBudget)} · Base partidas: ${formatCLP(baseSum)}`
+                        : `Partidas valorizadas: ${valuedCount} de ${allTasks.length}`;
+
+                      return `
+                        <tfoot>
+                          <tr style="background:#f4f6f8;border-top:2px solid var(--navy);">
+                            <td colspan="${colSpanBeforeValor}" style="font-weight:700;color:var(--navy);">
+                              Total partidas valorizadas (${valuedCount}/${allTasks.length})
+                              <div style="font-size:11.5px;font-weight:400;color:var(--gray-arch);">${detailLine}</div>
+                            </td>
+                            <td style="font-weight:800;color:var(--navy);white-space:nowrap;">${formatCLP(allSum)}</td>
+                            <td colspan="${colSpanAfterValor}">${statusBadge}</td>
+                          </tr>
+                        </tfoot>
+                      `;
+                    })()}
                   </table>
                 </div>
               </section>
