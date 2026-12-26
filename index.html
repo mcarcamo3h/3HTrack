@@ -1632,7 +1632,7 @@
                       const isValuedProject = proj.tasksValued !== false;
                       let statusBadge = '<span class="badge b-pend">Sin presupuesto</span>';
                       if (!isValuedProject) {
-                        statusBadge = '<span class="badge b-pend">Partidas sin valorizar</span>';
+                        statusBadge = '';
                       } else if (valuedCount === 0) {
                         statusBadge = '<span class="badge b-pend">Sin valorizar</span>';
                       } else if (hasTotal && Math.abs(diffTotal) < 1) {
@@ -1651,7 +1651,7 @@
                         ? `Suma partidas (${valuedCount}/${allTasks.length})`
                         : `Suma aumentos / valorizadas (${valuedCount}/${allTasks.length})`;
                       const totalHighlight = hasTotal
-                        ? `<div style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:6px;background:var(--navy);color:#fff;border-left:3px solid var(--gold);font-size:12px;">
+                        ? `<div style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:var(--navy);color:#fff;border-left:3px solid var(--gold);font-size:12px;">
                              <span style="color:var(--gold-light);font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">Presupuesto Total</span>
                              <strong style="font-size:13.5px;">${formatCLP(m.totalBudget)}</strong>
                            </div>`
@@ -1659,16 +1659,16 @@
                       return `
                         <tfoot>
                           <tr style="background:#f4f6f8;border-top:2px solid var(--navy);">
-                            <td colspan="${colSpanBeforeValor}" style="font-weight:700;color:var(--navy);">
+                            <td colspan="${colSpanBeforeValor}" style="font-weight:700;color:var(--navy);vertical-align:middle;">
                               ${sumLabel}
                               <div style="font-size:11.5px;font-weight:400;color:var(--gray-arch);">${detailLine}</div>
                             </td>
-                            <td style="white-space:nowrap;">
+                            <td style="white-space:nowrap;vertical-align:middle;">
                               <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);font-weight:700;">Suma partidas</div>
                               <div style="font-weight:800;color:var(--navy);font-size:14px;">${formatCLP(allSum)}</div>
                             </td>
-                            <td colspan="${colSpanAfterValor}">
-                              <div>${statusBadge}</div>
+                            <td colspan="${colSpanAfterValor}" style="vertical-align:middle;">
+                              ${statusBadge ? `<div style="margin-bottom:${totalHighlight ? '6px' : '0'};">${statusBadge}</div>` : ''}
                               ${totalHighlight}
                             </td>
                           </tr>
