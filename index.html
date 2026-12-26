@@ -1920,9 +1920,26 @@
       if (!Array.isArray(p.tasks)) p.tasks = [];
 
       const costRaw = document.getElementById('t-cost').value.trim();
-      const cost = costRaw === '' ? null : Number(costRaw);
+      const cost = costRaw === '' ? null : Math.max(0, Number(costRaw) || 0);
       const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0));
       const notes = document.getElementById('t-notes').value.trim();
+
+      const targetTask = editingTaskId ? p.tasks.find(x => x.id === editingTaskId) : null;
+      const isIncreaseTask = Boolean(targetTask && targetTask.isIncrease);
+      const assignedBudget = (p.assignedBudgetCLP !== null && p.assignedBudgetCLP !== undefined) ? Number(p.assignedBudgetCLP) : null;
+      if (!isIncreaseTask && cost !== null && assignedBudget !== null && assignedBudget > 0) {
+        const baseTasksSum = p.tasks
+          .filter(t => !t.isIncrease && t.id !== editingTaskId)
+          .reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+        if (baseTasksSum + cost > assignedBudget) {
+          const available = Math.max(0, assignedBudget - baseTasksSum);
+          return alert(
+            `La suma de partidas valorizadas (${formatCLP(baseTasksSum + cost)}) supera el presupuesto asignado (${formatCLP(assignedBudget)}).\n` +
+            `Saldo disponible en partidas base: ${formatCLP(available)}.\n` +
+            `Si corresponde a alcance adicional, regístralo en "Aumentos de obra".`
+          );
+        }
+      }
 
       if (editingTaskId) {
         const target = p.tasks.find(x => x.id === editingTaskId);
