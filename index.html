@@ -1186,34 +1186,23 @@
     }
 
     async function uploadPdfReceipt(file, folder, recordId) {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${getActiveProject().id}/${folder}/${recordId}_${Date.now()}_${safeName}`;
 
-      try {
-        const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, {
-          contentType: 'application/pdf',
-          upsert: true
-        });
-        if (error) throw error;
-        const { data: signed } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path, 60 * 60 * 24 * 30);
-        return {
-          name: file.name,
-          storagePath: path,
-          url: signed && signed.signedUrl ? signed.signedUrl : null,
-          dataUrl: file.size <= 1.2 * 1024 * 1024 ? dataUrl : null,
-          uploadedAt: new Date().toISOString().slice(0, 10)
-        };
-      } catch (err) {
-        console.warn('Storage no disponible, guardando respaldo base64:', err);
-        return { name: file.name, storagePath: null, url: null, dataUrl, uploadedAt: new Date().toISOString().slice(0, 10) };
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, {
+        contentType: file.type || 'application/pdf',
+        upsert: true
+      });
+      if (error) {
+        alert('No se pudo subir el comprobante PDF a Supabase Storage: ' + (error.message || error));
+        throw error;
       }
+      return {
+        name: file.name,
+        bucket: STORAGE_BUCKET,
+        storagePath: path,
+        uploadedAt: new Date().toISOString().slice(0, 10)
+      };
     }
 
     function getSortedFilteredTasks(proj) {
@@ -1553,7 +1542,9 @@
                     <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
                     <td>${formatCLP(t.cost)}</td>
                     <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
-                    <td style="white-space:nowrap;">${photos.length ? `<img class="thumb" src="${photos[0]}" onclick="openLightbox('${photos[0]}', '${escapeAttr(t.name)}')" />` : ''} ${photos.length || omittedCount}${omittedCount ? ` <small style="color:var(--muted);">(omit.)</small>` : ''} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
+                    <td style="white-space:nowrap;">${photos.length ? (typeof photos[0] === 'string'
+                      ? `<img class="thumb" src="${photos[0]}" onclick="openLightbox('${photos[0]}', '${escapeAttr(t.name)}')" />`
+                      : `<img class="thumb" data-photo-bucket="${escapeAttr(photos[0].bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(photos[0].storagePath || '')}" onclick="openPhotoLightbox('${t.id}')" />`) : ''} ${photos.length || omittedCount}${omittedCount ? ` <small style="color:var(--muted);">(omit.)</small>` : ''} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
                     <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
                   </tr>`;
                 }).join('')}
@@ -1603,7 +1594,7 @@
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === state.tab));
       const app = document.getElementById('app');
       app.innerHTML = state.tab === 'clientes' ? renderClientes() : renderObras(state.tab === 'portal');
-      if (state.tab !== 'clientes') renderHeaderMap(getActiveProject());
+      if (state.tab !== 'clientes') { renderHeaderMap(getActiveProject()); hydratePhotoThumbs(); }
       applyBrandLogo();
     }
 
@@ -1904,6 +1895,54 @@
       });
     }
 
+    const photoUrlCache = new Map();
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, b64] = dataUrl.split(',');
+      const mime = (header.match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function resolvePhotoSrc(photo) {
+      if (!photo) return '';
+      if (typeof photo === 'string') return photo;
+      if (photo.dataUrl) return photo.dataUrl;
+      if (photo.url) return photo.url;
+      if (photo.storagePath) {
+        const bucket = photo.bucket || DOCS_STORAGE_BUCKET;
+        const key = bucket + ':' + photo.storagePath;
+        if (photoUrlCache.has(key)) return photoUrlCache.get(key);
+        const { data, error } = await sb.storage.from(bucket).createSignedUrl(photo.storagePath, 3600);
+        if (!error && data && data.signedUrl) {
+          photoUrlCache.set(key, data.signedUrl);
+          return data.signedUrl;
+        }
+      }
+      return '';
+    }
+
+    async function hydratePhotoThumbs() {
+      const imgs = document.querySelectorAll('img[data-photo-path]');
+      for (const img of imgs) {
+        const path = img.getAttribute('data-photo-path');
+        const bucket = img.getAttribute('data-photo-bucket') || DOCS_STORAGE_BUCKET;
+        if (!path) continue;
+        const src = await resolvePhotoSrc({ storagePath: path, bucket });
+        if (src) img.src = src;
+      }
+    }
+
+    async function openPhotoLightbox(taskId) {
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.photos) || !t.photos.length) return;
+      const src = await resolvePhotoSrc(t.photos[0]);
+      if (src) openLightbox(src, t.name || 'Evidencia fotográfica');
+    }
+
     async function uploadPhotos(id, e) {
       const p = getActiveProject();
       if (!Array.isArray(p.tasks)) p.tasks = [];
@@ -1911,29 +1950,96 @@
       if (!t) return;
       if (!Array.isArray(t.photos)) t.photos = [];
       const files = Array.from(e.target.files || []);
-      for (const f of files) {
-        const compressed = await compressImageFile(f, 1280, 0.72);
-        t.photos.push(compressed);
+      if (!files.length) return;
+
+      setSyncStatus('warn', 'Subiendo fotos...');
+      try {
+        for (const f of files) {
+          const compressedDataUrl = await compressImageFile(f, 1280, 0.72);
+          const blob = dataUrlToBlob(compressedDataUrl);
+          const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '') + '.jpg';
+          const photoId = 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const storagePath = `${p.id}/fotos/${t.id}/${photoId}_${safeName}`;
+          const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, blob, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
+          if (error) throw error;
+          t.photos.push({
+            id: photoId,
+            name: f.name,
+            bucket: DOCS_STORAGE_BUCKET,
+            storagePath,
+            uploadedAt: new Date().toISOString().slice(0, 10)
+          });
+        }
+        p.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        render();
+        setSyncStatus('ok', 'Nube OK');
+      } catch (err) {
+        console.error('Error subiendo foto a Storage:', err);
+        setSyncStatus('err', 'Error foto');
+        alert('No se pudo subir la foto a Supabase Storage (project-docs): ' + (err.message || err));
+      } finally {
+        e.target.value = '';
       }
-      e.target.value = '';
+    }
+    async function uploadPDF(category, event) {
+      const file = (event.target.files || [])[0];
+      if (!file) return;
+      const p = getActiveProject();
+      if (!p.docs || typeof p.docs !== 'object') p.docs = { presupuesto: [], planos: [], tecnica: [] };
+      if (!Array.isArray(p.docs[category])) p.docs[category] = [];
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const docId = 'd' + Date.now();
+      const storagePath = `${p.id}/${category}/${docId}_${safeName}`;
+
+      setSyncStatus('warn', 'Subiendo PDF...');
+      try {
+        const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, file, {
+          contentType: file.type || 'application/pdf',
+          upsert: true
+        });
+        if (error) throw error;
+        p.docs[category].push({
+          id: docId,
+          name: file.name,
+          bucket: DOCS_STORAGE_BUCKET,
+          storagePath,
+          size: file.size,
+          uploadedAt: new Date().toISOString().slice(0, 10)
+        });
+        p.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        render();
+        setSyncStatus('ok', 'Nube OK');
+      } catch (err) {
+        console.error('Error subiendo PDF a Storage:', err);
+        setSyncStatus('err', 'Error subida');
+        alert('No se pudo subir el PDF a Supabase Storage (project-docs): ' + (err.message || err));
+      } finally {
+        event.target.value = '';
+      }
+    }
+    async function deletePDF(category, docId) {
+      const p = getActiveProject();
+      const list = (p.docs && p.docs[category]) || [];
+      const doc = list.find(d => d.id === docId);
+      if (doc && doc.storagePath) {
+        const bucket = doc.bucket || DOCS_STORAGE_BUCKET;
+        try {
+          await sb.storage.from(bucket).remove([doc.storagePath]);
+        } catch (err) {
+          console.warn('No se pudo eliminar archivo en Storage:', err);
+        }
+      }
+      p.docs[category] = list.filter(d => d.id !== docId);
+      p.updatedAt = new Date().toISOString().slice(0, 10);
       saveState();
       render();
     }
-    function uploadPDF(category, event) {
-      const file = (event.target.files || [])[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = e => {
-        const p = getActiveProject();
-        if (!p.docs || typeof p.docs !== 'object') p.docs = { presupuesto: [], planos: [], tecnica: [] };
-        if (!Array.isArray(p.docs[category])) p.docs[category] = [];
-        p.docs[category].push({ id: 'd' + Date.now(), name: file.name, dataUrl: e.target.result });
-        saveState();
-        render();
-      };
-      r.readAsDataURL(file);
-    }
-    function deletePDF(category, docId) { const p = getActiveProject(); p.docs[category] = p.docs[category].filter(d => d.id !== docId); saveState(); render(); }
 
     function openClientModal(id = null) { editingClientId = id; const c = id ? getClient(id) : null; document.getElementById('client-modal-title').textContent = c ? 'Editar cliente' : 'Nuevo cliente'; document.getElementById('c-name').value = c ? c.name : ''; document.getElementById('c-email').value = c ? c.email : ''; document.getElementById('c-phone').value = c ? (c.phone || '') : ''; document.getElementById('c-pass').value = ''; document.getElementById('c-notes').value = c ? (c.notes || '') : ''; document.getElementById('client-modal').classList.add('open'); }
     function generatePassword() { document.getElementById('c-pass').value = Math.random().toString(36).slice(2, 10) + '!'; }
