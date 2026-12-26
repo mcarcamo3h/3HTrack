@@ -597,10 +597,9 @@
       <div class="form-grid">
         <div class="form-row">
           <label>Estado de validación *</label>
-          <div class="status-choice">
+          <div class="status-choice" style="grid-template-columns:repeat(2, 1fr);">
             <label><input type="radio" name="v-status" value="approved" checked /> Aprobada</label>
             <label><input type="radio" name="v-status" value="observations" /> Con obs.</label>
-            <label><input type="radio" name="v-status" value="rejected" /> Rechazada</label>
           </div>
         </div>
         <div class="form-row"><label>Observaciones</label><textarea id="v-obs" rows="2"></textarea></div>
@@ -2212,7 +2211,8 @@
       const p = getActiveProject(), t = p.tasks.find(x => x.id === id), c = getClient(p.clientId);
       document.getElementById('val-meta').textContent = `${p.name} — ${t.name} (${c ? c.name : '—'})`;
       const v = t.validation;
-      document.querySelectorAll('input[name="v-status"]').forEach(r => r.checked = r.value === (v ? v.status : 'approved'));
+      const selectedStatus = (v && v.status === 'observations') ? 'observations' : 'approved';
+      document.querySelectorAll('input[name="v-status"]').forEach(r => r.checked = r.value === selectedStatus);
       document.getElementById('v-obs').value = v ? (v.obs || '') : '';
       document.getElementById('v-due').value = v ? (v.due || '') : '';
       document.getElementById('v-confirm').checked = !!v;
