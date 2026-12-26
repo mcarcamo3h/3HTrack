@@ -1626,7 +1626,7 @@
     }
 
     function renderDocBox(proj, category, title, isPortal) {
-      const items = (proj.docs && p.docs[category]) || [];
+      const items = (proj.docs && proj.docs[category]) || [];
       return `
         <div class="doc-box">
           <h3>
