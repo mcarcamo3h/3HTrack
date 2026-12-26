@@ -730,6 +730,7 @@
     const DEFAULT_LOGO_SRC = '3H_logo_compacto_encabezado_excel.png';
     const STORAGE_KEY = 'obratrack_3h_final_v14';
     let memFallback = null, saveTimer = null, currentProfile = null;
+    let isPushing = false, pushPending = false, cloudPaused = false;
     const pdfRegistry = new Map();
 
     function setSyncStatus(mode, text) {
@@ -748,18 +749,48 @@
       try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
     }
 
+    function showErrorBanner(msg) {
+      const b = document.getElementById('error-banner');
+      if (b) { b.style.display = 'block'; b.textContent = msg; }
+    }
+    function hideErrorBanner() {
+      const b = document.getElementById('error-banner');
+      if (b) { b.style.display = 'none'; b.textContent = ''; }
+    }
+
     async function pushToCloud() {
-      if (isClientRole()) return;
+      if (isClientRole() || cloudPaused) return;
+      if (isPushing) {
+        pushPending = true;
+        return;
+      }
+      isPushing = true;
+      pushPending = false;
       try {
         setSyncStatus('warn', 'Guardando...');
-        const { error } = await sb.from('app_state').upsert({ id: STATE_ROW_ID, data: state, updated_at: new Date().toISOString() });
+        const payload = state;
+        const approxMB = (JSON.stringify(payload).length / (1024 * 1024));
+        const { error } = await sb.from('app_state').upsert({ id: STATE_ROW_ID, data: payload, updated_at: new Date().toISOString() });
         if (error) throw error;
-        setSyncStatus('ok', 'Nube OK');
+        hideErrorBanner();
+        setSyncStatus('ok', approxMB > 2 ? `Nube OK (${approxMB.toFixed(1)} MB)` : 'Nube OK');
       } catch (e) {
         console.error('Error guardando en Supabase:', e);
-        setSyncStatus('err', 'Error nube');
-        const b = document.getElementById('error-banner');
-        if (b) { b.style.display = 'block'; b.textContent = 'Error guardando en Supabase: ' + (e.message || e); }
+        const status = e && (e.status || e.code);
+        if (String(status) === '500' || String(e.message || '').includes('500')) {
+          cloudPaused = true;
+          setSyncStatus('err', 'Nube pausada (500)');
+          showErrorBanner('Supabase devolvió HTTP 500 al guardar. El autoguardado se pausó para evitar lentitud. Tus cambios siguen seguros en localStorage; usa "Exportar JSON" o pulsa "Actualizar" para reintentar.');
+        } else {
+          setSyncStatus('err', 'Error nube');
+          showErrorBanner('Error guardando en Supabase: ' + (e.message || e));
+        }
+      } finally {
+        isPushing = false;
+        if (pushPending && !cloudPaused) {
+          pushPending = false;
+          saveTimer = setTimeout(pushToCloud, 800);
+        }
       }
     }
 
@@ -790,7 +821,7 @@
       }
     }
 
-    async function reloadFromCloud() { await loadFromCloud(); render(); }
+    async function reloadFromCloud() { cloudPaused = false; hideErrorBanner(); await loadFromCloud(); render(); }
 
     async function handleLogin(e) {
       e.preventDefault();
@@ -935,10 +966,15 @@
     let editingProjectId = null, editingTaskId = null, editingClientId = null, validatingTaskId = null;
     let editingEdpId = null, editingIncreaseId = null, editingInstallmentId = null;
 
+    function saveLocalOnly() {
+      safeWriteStorage(state);
+    }
+
     function saveState() {
       safeWriteStorage(state);
+      if (isClientRole() || cloudPaused) return;
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(pushToCloud, 350);
+      saveTimer = setTimeout(pushToCloud, 1200);
     }
 
     function getActiveProject() {
@@ -1444,13 +1480,13 @@
         <section class="card">
           <div class="toolbar no-print">
             <div class="toolbar-group">
-              <select onchange="state.filterStatus=this.value;saveState();render()">
+              <select onchange="state.filterStatus=this.value;saveLocalOnly();render()">
                 <option value="all" ${state.filterStatus==='all'?'selected':''}>Estado: Todas</option>
                 <option value="pending" ${state.filterStatus==='pending'?'selected':''}>Pendientes</option>
                 <option value="progress" ${state.filterStatus==='progress'?'selected':''}>En ejecución</option>
                 <option value="done" ${state.filterStatus==='done'?'selected':''}>Completadas</option>
               </select>
-              <select onchange="state.sortMode=this.value;saveState();render()">
+              <select onchange="state.sortMode=this.value;saveLocalOnly();render()">
                 <option value="manual" ${state.sortMode==='manual'?'selected':''}>Orden manual</option>
                 <option value="progress_asc" ${state.sortMode==='progress_asc'?'selected':''}>Avance: menor a mayor</option>
                 <option value="progress_desc" ${state.sortMode==='progress_desc'?'selected':''}>Avance: mayor a menor</option>
@@ -1535,8 +1571,8 @@
       applyBrandLogo();
     }
 
-    function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveState(); render(); }
-    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; saveState(); render(); }
+    function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveLocalOnly(); render(); }
+    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; saveLocalOnly(); render(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -1729,22 +1765,41 @@
     }
     function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
     function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; saveState(); render(); }
-    function uploadPhotos(id, e) {
+    function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPhotos(id, e) {
       const p = getActiveProject();
       if (!Array.isArray(p.tasks)) p.tasks = [];
       const t = p.tasks.find(x => x.id === id);
       if (!t) return;
       if (!Array.isArray(t.photos)) t.photos = [];
-      Array.from(e.target.files || []).forEach(f => {
-        const r = new FileReader();
-        r.onload = ev => {
-          if (!Array.isArray(t.photos)) t.photos = [];
-          t.photos.push(ev.target.result);
-          saveState();
-          render();
-        };
-        r.readAsDataURL(f);
-      });
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        const compressed = await compressImageFile(f, 1280, 0.72);
+        t.photos.push(compressed);
+      }
+      e.target.value = '';
+      saveState();
+      render();
     }
     function uploadPDF(category, event) {
       const file = (event.target.files || [])[0];
