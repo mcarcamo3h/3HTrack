@@ -1592,7 +1592,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      ${tasks.map(t => {
+                      ${(() => { const isValuedProject = proj.tasksValued !== false; return tasks.map(t => {
                         const st = taskStatus(t);
                         const histCount = Array.isArray(t.validationHistory) ? t.validationHistory.length : 0;
                         const photos = t.photos || [];
@@ -1602,7 +1602,7 @@
                           <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
                           <td><span class="badge ${st.cls}">${st.label}</span></td>
                           <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
-                          <td>${formatCLP(t.cost)}</td>
+                          <td>${(!isValuedProject && !t.isIncrease) ? '' : formatCLP(t.cost)}</td>
                           <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
                           <td style="white-space:nowrap;">${photos.length ? (() => {
                             const p0 = photos[0];
@@ -1614,7 +1614,7 @@
                           })() : ''} ${photos.length ? `<button type="button" class="btn-sm" onclick="openPhotosModal('${t.id}', ${isPortal})">Ver (${photos.length})</button>` : (omittedCount ? `${omittedCount} <small style="color:var(--muted);">(omit.)</small>` : '0')} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
                           <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
                         </tr>`;
-                      }).join('')}
+                      }).join(''); })()}
                     </tbody>
                     ${(() => {
                       const allTasks = Array.isArray(proj.tasks) ? proj.tasks : [];
@@ -1647,15 +1647,30 @@
                         ? `Asignado: ${formatCLP(m.assignedBudget)} · Aumentos: +${formatCLP(m.increasesTotal)} · Total: ${formatCLP(m.totalBudget)} · Base partidas: ${formatCLP(baseSum)}`
                         : `Partidas valorizadas: ${valuedCount} de ${allTasks.length}`;
 
+                      const sumLabel = isValuedProject
+                        ? `Suma partidas (${valuedCount}/${allTasks.length})`
+                        : `Suma aumentos / valorizadas (${valuedCount}/${allTasks.length})`;
+                      const totalHighlight = hasTotal
+                        ? `<div style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:6px;background:var(--navy);color:#fff;border-left:3px solid var(--gold);font-size:12px;">
+                             <span style="color:var(--gold-light);font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">Presupuesto Total</span>
+                             <strong style="font-size:13.5px;">${formatCLP(m.totalBudget)}</strong>
+                           </div>`
+                        : '';
                       return `
                         <tfoot>
                           <tr style="background:#f4f6f8;border-top:2px solid var(--navy);">
                             <td colspan="${colSpanBeforeValor}" style="font-weight:700;color:var(--navy);">
-                              Total partidas valorizadas (${valuedCount}/${allTasks.length})
+                              ${sumLabel}
                               <div style="font-size:11.5px;font-weight:400;color:var(--gray-arch);">${detailLine}</div>
                             </td>
-                            <td style="font-weight:800;color:var(--navy);white-space:nowrap;">${formatCLP(allSum)}</td>
-                            <td colspan="${colSpanAfterValor}">${statusBadge}</td>
+                            <td style="white-space:nowrap;">
+                              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);font-weight:700;">Suma partidas</div>
+                              <div style="font-weight:800;color:var(--navy);font-size:14px;">${formatCLP(allSum)}</div>
+                            </td>
+                            <td colspan="${colSpanAfterValor}">
+                              <div>${statusBadge}</div>
+                              ${totalHighlight}
+                            </td>
                           </tr>
                         </tfoot>
                       `;
