@@ -362,7 +362,7 @@
     .form-grid { display: grid; gap: 10px; }
     .form-row { display: flex; flex-direction: column; gap: 4px; }
     .form-row label { font-size: 12px; font-weight: 700; color: var(--gray-arch); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
     .status-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .status-choice label {
@@ -513,6 +513,36 @@
   </div>
 
   <!-- Modales -->
+  <div class="modal-backdrop" id="welcome-modal">
+    <div class="modal">
+      <h2>Mensaje de bienvenida para cliente</h2>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Cliente</label>
+          <select id="w-client" onchange="refreshWelcomePreview()"></select>
+        </div>
+        <div class="form-row">
+          <label>Obra</label>
+          <select id="w-project" onchange="refreshWelcomePreview()"></select>
+        </div>
+        <div class="form-row">
+          <label>Contraseña inicial</label>
+          <input type="text" id="w-temp-pass" value="3hobra" oninput="refreshWelcomePreview()" />
+        </div>
+        <div class="form-row">
+          <label>Mensaje listo para enviar</label>
+          <textarea id="w-preview" rows="8" readonly></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button onclick="copyWelcomeText()">Copiar texto</button>
+        <a id="w-wa-link" class="btn btn-gold" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp</a>
+        <a id="w-mail-link" class="btn btn-primary" style="text-decoration:none;">Correo</a>
+        <button onclick="closeModal('welcome-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="project-modal">
     <div class="modal">
       <h2 id="project-modal-title">Nueva obra</h2>
@@ -789,6 +819,8 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_F1fwpJaerZwplMp5cO0zog_ESk0QUeT';
     const STORAGE_BUCKET = 'comprobantes-pago';
     const STATE_ROW_ID = 'main';
+    const PRODUCTION_APP_URL = 'https://3htrack.mcarcamo-3h.workers.dev';
+    const DEFAULT_INITIAL_PASSWORD = '3hobra';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     window.onerror = function(msg, src, line) {
@@ -966,10 +998,19 @@
       try {
         const { error } = await sb.auth.updateUser({ password });
         if (error) throw error;
+
+        const { data: { user } } = await sb.auth.getUser();
+        if (user) {
+          const { error: profErr } = await sb.from('profiles')
+            .update({ must_change_password: false })
+            .eq('user_id', user.id);
+          if (profErr) throw profErr;
+        }
+
         document.getElementById('recovery-form').style.display = 'none';
         document.getElementById('login-form').style.display = 'block';
         document.getElementById('recovery-password').value = '';
-        showAuthNotice('Contraseña actualizada. Ya puedes iniciar sesión.');
+        await initAuthenticatedApp();
       } catch (err) {
         errBox.textContent = 'No se pudo actualizar la contraseña: ' + (err.message || err);
         errBox.style.display = 'block';
@@ -1017,19 +1058,75 @@
       try {
         const { data: { user } } = await sb.auth.getUser();
         if (!user) return null;
-        const { data, error } = await sb.from('profiles').select('role, client_id, full_name').eq('user_id', user.id).maybeSingle();
+        const { data, error } = await sb
+          .from('profiles')
+          .select('role, client_id, full_name, must_change_password')
+          .eq('user_id', user.id)
+          .maybeSingle();
         if (error) return null;
         return data;
       } catch (e) { return null; }
     }
 
     async function initAuthenticatedApp() {
+      currentProfile = await loadUserProfile();
+
+      if (currentProfile && currentProfile.must_change_password) {
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('app-shell').style.display = 'none';
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('recovery-form').style.display = 'block';
+        showAuthNotice('Por seguridad, crea una nueva contraseña personal antes de ingresar.');
+        return;
+      }
+
       document.getElementById('auth-screen').style.display = 'none';
       document.getElementById('app-shell').style.display = 'block';
-      currentProfile = await loadUserProfile();
       await loadFromCloud();
       applyRoleRestrictions();
       render();
+    }
+
+    function openWelcomeModal(clientId = null) {
+      const proj = getActiveProject();
+      const clientSel = document.getElementById('w-client');
+      const projSel = document.getElementById('w-project');
+      clientSel.innerHTML = state.clients.map(c => `<option value="${c.id}" ${c.id === (clientId || proj.clientId) ? 'selected' : ''}>${escapeHtml(c.name)} (${escapeHtml(c.email)})</option>`).join('');
+      projSel.innerHTML = state.projects.map(p => `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+      document.getElementById('w-temp-pass').value = DEFAULT_INITIAL_PASSWORD;
+      refreshWelcomePreview();
+      document.getElementById('welcome-modal').classList.add('open');
+    }
+
+    function refreshWelcomePreview() {
+      const client = getClient(document.getElementById('w-client').value) || { name: 'Cliente', email: '', phone: '' };
+      const proj = state.projects.find(p => p.id === document.getElementById('w-project').value) || getActiveProject();
+      const tempPass = (document.getElementById('w-temp-pass').value || DEFAULT_INITIAL_PASSWORD).trim();
+      const passLine = `3. Usa tu clave inicial: *${tempPass}* (al ingresar por primera vez, el sistema te pedirá crear tu propia contraseña).`;
+      const text = [
+        `Hola ${client.name}, te damos la bienvenida a *3HTrack* (3H Ingeniería y Construcción).`,
+        `Obra: *${proj.name}* (${proj.location || 'sin ubicación'}).`,
+        '',
+        `1. Ingresa a: ${PRODUCTION_APP_URL}`,
+        `2. Usa tu correo: ${client.email}`,
+        passLine
+      ].join('\n');
+
+      document.getElementById('w-preview').value = text;
+      const waUrl = buildWhatsAppUrl(client.phone, text);
+      const waLink = document.getElementById('w-wa-link');
+      if (waUrl) { waLink.href = waUrl; waLink.style.pointerEvents = 'auto'; waLink.style.opacity = '1'; }
+      else { waLink.removeAttribute('href'); waLink.style.pointerEvents = 'none'; waLink.style.opacity = '0.5'; }
+
+      const mailSubject = encodeURIComponent(`Acceso a 3HTrack — ${proj.name}`);
+      const mailBody = encodeURIComponent(text.replace(/\*/g, ''));
+      document.getElementById('w-mail-link').href = `mailto:${encodeURIComponent(client.email || '')}?subject=${mailSubject}&body=${mailBody}`;
+    }
+
+    async function copyWelcomeText() {
+      const text = document.getElementById('w-preview').value;
+      try { await navigator.clipboard.writeText(text); alert('Mensaje copiado al portapapeles.'); }
+      catch (e) { alert('No se pudo copiar automáticamente.'); }
     }
 
     function syncHash(str) {
@@ -1529,7 +1626,7 @@
     }
 
     function renderDocBox(proj, category, title, isPortal) {
-      const items = (proj.docs && proj.docs[category]) || [];
+      const items = (proj.docs && p.docs[category]) || [];
       return `
         <div class="doc-box">
           <h3>
@@ -1597,11 +1694,11 @@
                 <select onchange="switchProject(this.value)">${state.projects.map(p => `<option value="${p.id}" ${p.id===proj.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select>
               </div>
               <div class="toolbar-group">
+                <button class="btn-sm" onclick="openWelcomeModal('${proj.clientId || ''}')">Bienvenida cliente</button>
                 <button class="btn-sm" onclick="openProjectModal('${proj.id}')">Editar obra</button>
                 ${state.projects.length > 1 ? `<button class="btn-danger btn-sm" onclick="deleteProject('${proj.id}')">Eliminar obra</button>` : ''}
                 <button class="btn-gold btn-sm" onclick="openProjectModal(null)">+ Nueva obra</button>
-                
-            </div>
+              </div>
             </div>` : ''}
           <div class="project-header">
             <div>
@@ -1797,6 +1894,7 @@
                   <td>${escapeHtml(c.phone || '—')}</td>
                   <td><span class="badge ${c.active ? 'b-done' : 'b-bad'}">${c.active ? 'Activo' : 'Suspendido'}</span></td>
                   <td style="white-space:nowrap;">
+                    <button class="btn-sm" onclick="openWelcomeModal('${c.id}')">Bienvenida</button>
                     <button class="btn-gold btn-sm" onclick="switchTab('portal')">Ver como cliente</button>
                     <button class="btn-sm" onclick="openClientModal('${c.id}')">Editar</button>
                     <button class="btn-sm" onclick="toggleClientActive('${c.id}')">${c.active ? 'Suspender' : 'Activar'}</button> <button class="btn-sm btn-danger" onclick="deleteClient('${c.id}')">Eliminar</button>
@@ -2338,7 +2436,7 @@
       render();
     }
 
-    function openClientModal(id = null) { editingClientId = id; const c = id ? getClient(id) : null; document.getElementById('client-modal-title').textContent = c ? 'Editar cliente' : 'Nuevo cliente'; document.getElementById('c-name').value = c ? c.name : ''; document.getElementById('c-email').value = c ? c.email : ''; document.getElementById('c-phone').value = c ? (c.phone || '') : ''; document.getElementById('c-pass').value = ''; document.getElementById('c-notes').value = c ? (c.notes || '') : ''; document.getElementById('client-modal').classList.add('open'); }
+    function openClientModal(id = null) { editingClientId = id; const c = id ? getClient(id) : null; document.getElementById('client-modal-title').textContent = c ? 'Editar cliente' : 'Nuevo cliente'; document.getElementById('c-name').value = c ? c.name : ''; document.getElementById('c-email').value = c ? c.email : ''; document.getElementById('c-phone').value = c ? (c.phone || '') : ''; document.getElementById('c-pass').value = c ? '' : DEFAULT_INITIAL_PASSWORD; document.getElementById('c-notes').value = c ? (c.notes || '') : ''; document.getElementById('client-modal').classList.add('open'); }
     function generatePassword() { document.getElementById('c-pass').value = Math.random().toString(36).slice(2, 10) + '!'; }
     function saveClient() {
       const name = document.getElementById('c-name').value.trim(), email = document.getElementById('c-email').value.trim();
@@ -2348,7 +2446,7 @@
         const c = getClient(editingClientId);
         if (c) { c.name = name; c.email = email; c.phone = phone; c.notes = notes; if (pass) { c.salt = 's3h'; c.passHash = syncHash('s3h:' + pass); } }
       } else {
-        state.clients.push({ id: 'c' + Date.now(), name, email, phone, notes, active: true, salt: 's3h', passHash: syncHash('s3h:' + (pass || 'Obra3H!')) });
+        state.clients.push({ id: 'c' + Date.now(), name, email, phone, notes, active: true, salt: 's3h', passHash: syncHash('s3h:' + (pass || DEFAULT_INITIAL_PASSWORD)) });
       }
       saveState(); closeModal('client-modal'); render();
     }
