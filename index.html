@@ -372,6 +372,14 @@
 
     .val-note { font-size: 12px; background: #f6f8fa; border-left: 3px solid var(--gray-arch); padding: 7px 9px; border-radius: 4px; color: var(--text); }
     .lightbox-img { max-width: 100%; max-height: 75vh; border-radius: 8px; display: block; margin: 0 auto; }
+    .photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-top: 12px; }
+    .photo-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fafbfc; display: flex; flex-direction: column; }
+    .photo-card img { width: 100%; height: 125px; object-fit: cover; cursor: pointer; display: block; background: #eef2f5; }
+    .photo-card-meta { padding: 8px; font-size: 11.5px; color: var(--gray-arch); display: flex; flex-direction: column; gap: 5px; }
+    .photo-card-date { font-weight: 700; color: var(--navy); font-size: 11.5px; }
+    .photo-card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+    .thumb-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; vertical-align: middle; margin-right: 4px; }
+    .thumb-date { font-size: 10px; color: var(--muted); font-weight: 600; line-height: 1; }
     .empty-msg { color: var(--muted); font-size: 13px; font-style: italic; padding: 10px 0; }
 
     @media print {
@@ -703,6 +711,18 @@
       <div class="modal-actions">
         <a id="pdf-download-link" class="btn btn-primary" style="text-decoration:none;" download>Descargar PDF</a>
         <button onclick="closeModal('pdf-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Galería de Fotos de Partida -->
+  <div class="modal-backdrop" id="photos-modal" onclick="closeModal('photos-modal')">
+    <div class="modal" style="max-width:780px;" onclick="event.stopPropagation()">
+      <h2 id="photos-modal-title">Fotografías de la partida</h2>
+      <div id="photos-modal-sub" style="font-size:12.5px;color:var(--muted);margin-top:-6px;"></div>
+      <div id="photos-modal-grid" class="photos-grid"></div>
+      <div class="modal-actions">
+        <button onclick="closeModal('photos-modal')">Cerrar</button>
       </div>
     </div>
   </div>
@@ -1542,9 +1562,14 @@
                     <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
                     <td>${formatCLP(t.cost)}</td>
                     <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
-                    <td style="white-space:nowrap;">${photos.length ? (typeof photos[0] === 'string'
-                      ? `<img class="thumb" src="${photos[0]}" onclick="openLightbox('${photos[0]}', '${escapeAttr(t.name)}')" />`
-                      : `<img class="thumb" data-photo-bucket="${escapeAttr(photos[0].bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(photos[0].storagePath || '')}" onclick="openPhotoLightbox('${t.id}')" />`) : ''} ${photos.length || omittedCount}${omittedCount ? ` <small style="color:var(--muted);">(omit.)</small>` : ''} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
+                    <td style="white-space:nowrap;">${photos.length ? (() => {
+                      const p0 = photos[0];
+                      const p0Date = (p0 && typeof p0 === 'object' && p0.uploadedAt) ? formatDateCL(p0.uploadedAt) : '';
+                      const imgHtml = typeof p0 === 'string'
+                        ? `<img class="thumb" src="${p0}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`
+                        : `<img class="thumb" data-photo-bucket="${escapeAttr(p0.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(p0.storagePath || '')}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`;
+                      return `<span class="thumb-wrap">${imgHtml}${p0Date ? `<span class="thumb-date">${escapeHtml(p0Date)}</span>` : ''}</span>`;
+                    })() : ''} ${photos.length ? `<button type="button" class="btn-sm" onclick="openPhotosModal('${t.id}', ${isPortal})">Ver (${photos.length})</button>` : (omittedCount ? `${omittedCount} <small style="color:var(--muted);">(omit.)</small>` : '0')} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
                     <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
                   </tr>`;
                 }).join('')}
@@ -1935,12 +1960,68 @@
       }
     }
 
-    async function openPhotoLightbox(taskId) {
+    async function openPhotoLightbox(taskId, photoIdx = 0) {
       const p = getActiveProject();
       const t = (p.tasks || []).find(x => x.id === taskId);
-      if (!t || !Array.isArray(t.photos) || !t.photos.length) return;
-      const src = await resolvePhotoSrc(t.photos[0]);
-      if (src) openLightbox(src, t.name || 'Evidencia fotográfica');
+      if (!t || !Array.isArray(t.photos) || !t.photos[photoIdx]) return;
+      const photo = t.photos[photoIdx];
+      const src = await resolvePhotoSrc(photo);
+      const dateStr = (photo && typeof photo === 'object' && photo.uploadedAt) ? ` · Subida el ${formatDateCL(photo.uploadedAt)}` : '';
+      if (src) openLightbox(src, `${t.name || 'Evidencia fotográfica'}${dateStr}`);
+    }
+
+    async function openPhotosModal(taskId, isPortal = false) {
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t) return;
+      const photos = Array.isArray(t.photos) ? t.photos : [];
+      document.getElementById('photos-modal-title').textContent = `Fotografías — ${t.name || 'Partida'}`;
+      document.getElementById('photos-modal-sub').textContent = `${photos.length} fotografía${photos.length === 1 ? '' : 's'} registrada${photos.length === 1 ? '' : 's'}. Haz clic en una imagen para ampliarla.`;
+      const grid = document.getElementById('photos-modal-grid');
+      if (!photos.length) {
+        grid.innerHTML = '<p class="empty-msg">No hay fotografías en esta partida.</p>';
+      } else {
+        grid.innerHTML = photos.map((ph, idx) => {
+          const isObj = ph && typeof ph === 'object';
+          const dateLabel = isObj && ph.uploadedAt ? formatDateCL(ph.uploadedAt) : 'Sin fecha';
+          const nameLabel = isObj && ph.name ? ph.name : `Foto ${idx + 1}`;
+          const pathAttr = isObj && ph.storagePath ? `data-photo-bucket="${escapeAttr(ph.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(ph.storagePath)}"` : `src="${ph}"`;
+          return `
+            <div class="photo-card">
+              <img ${pathAttr} onclick="openPhotoLightbox('${t.id}', ${idx})" alt="${escapeAttr(nameLabel)}" />
+              <div class="photo-card-meta">
+                <div class="photo-card-date">📅 ${escapeHtml(dateLabel)}</div>
+                <div class="photo-card-name" title="${escapeAttr(nameLabel)}">${escapeHtml(nameLabel)}</div>
+                ${!isPortal ? `<button type="button" class="btn-sm btn-danger" style="width:100%;" onclick="deletePhoto('${t.id}', ${idx})">Eliminar foto</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        hydratePhotoThumbs();
+      }
+      document.getElementById('photos-modal').classList.add('open');
+    }
+
+    async function deletePhoto(taskId, photoIdx) {
+      if (!confirm('¿Eliminar esta fotografía de la partida y de Supabase Storage?')) return;
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.photos) || !t.photos[photoIdx]) return;
+      const photo = t.photos[photoIdx];
+      if (photo && typeof photo === 'object' && photo.storagePath) {
+        const bucket = photo.bucket || DOCS_STORAGE_BUCKET;
+        try {
+          await sb.storage.from(bucket).remove([photo.storagePath]);
+          photoUrlCache.delete(bucket + ':' + photo.storagePath);
+        } catch (err) {
+          console.warn('No se pudo eliminar foto en Storage:', err);
+        }
+      }
+      t.photos.splice(photoIdx, 1);
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      render();
+      openPhotosModal(taskId, false);
     }
 
     async function uploadPhotos(id, e) {
