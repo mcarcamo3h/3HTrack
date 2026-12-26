@@ -381,9 +381,38 @@
     .thumb-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; vertical-align: middle; margin-right: 4px; }
     .thumb-date { font-size: 10px; color: var(--muted); font-weight: 600; line-height: 1; }
     .empty-msg { color: var(--muted); font-size: 13px; font-style: italic; padding: 10px 0; }
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .subtab-btn {
+      background: transparent;
+      color: var(--gray-arch);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab-btn:hover { background: #f3f5f7; color: var(--navy); }
+    .subtab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: inset 0 -2px 0 var(--gold);
+    }
 
     @media print {
-      nav.tabs, .top-actions, .no-print, .modal-backdrop, #auth-screen { display: none !important; }
+      nav.tabs, .subtabs, .top-actions, .no-print, .modal-backdrop, #auth-screen { display: none !important; }
+      .print-panel { display: block !important; }
       header.topbar {
         position: static !important; box-shadow: none !important; border-bottom: 2px solid var(--gold) !important;
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -969,7 +998,7 @@
 
     function defaultState() {
       return {
-        tab: 'obras', filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
+        tab: 'obras', projectSubTab: 'partidas', filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
         portalShowValues: true, logoDataUrl: null,
         clients: [{ id: 'c1', name: 'Familia Soto Muñoz', email: 'cliente@familiasoto.cl', phone: '+56 9 8421 3309', salt: 'soto26', passHash: syncHash('soto26:Soto2026!'), active: true, notes: '' }],
         projects: [{
@@ -1518,74 +1547,94 @@
           <div class="kpi"><div class="kpi-label">Presupuesto Total</div><div class="kpi-val">${formatCLP(m.totalBudget)}</div><div class="kpi-sub">Asignado: ${formatCLP(m.assignedBudget)} · Aumentos: +${formatCLP(m.increasesTotal)}</div></div>
         </section>
 
-        ${renderBudgetIncreasesSection(proj, m, isPortal)}
-        ${renderFinanceSection(proj, isPortal, true)}
-
-        <section class="card">
-          <div class="toolbar no-print">
-            <div class="toolbar-group">
-              <select onchange="state.filterStatus=this.value;saveLocalOnly();render()">
-                <option value="all" ${state.filterStatus==='all'?'selected':''}>Estado: Todas</option>
-                <option value="pending" ${state.filterStatus==='pending'?'selected':''}>Pendientes</option>
-                <option value="progress" ${state.filterStatus==='progress'?'selected':''}>En ejecución</option>
-                <option value="done" ${state.filterStatus==='done'?'selected':''}>Completadas</option>
-              </select>
-              <select onchange="state.sortMode=this.value;saveLocalOnly();render()">
-                <option value="manual" ${state.sortMode==='manual'?'selected':''}>Orden manual</option>
-                <option value="progress_asc" ${state.sortMode==='progress_asc'?'selected':''}>Avance: menor a mayor</option>
-                <option value="progress_desc" ${state.sortMode==='progress_desc'?'selected':''}>Avance: mayor a menor</option>
-                <option value="cost_desc" ${state.sortMode==='cost_desc'?'selected':''}>Valor: mayor a menor</option>
-                <option value="cost_asc" ${state.sortMode==='cost_asc'?'selected':''}>Valor: menor a mayor</option>
-                <option value="name_asc" ${state.sortMode==='name_asc'?'selected':''}>Nombre: A–Z</option>
-                <option value="name_desc" ${state.sortMode==='name_desc'?'selected':''}>Nombre: Z–A</option>
-              </select>
+        ${(() => {
+          const sub = state.projectSubTab || 'partidas';
+          const finCount = (proj.budgetIncreases || []).length + (proj.finance?.advance?.installments || []).length + (proj.finance?.paymentStates || []).length;
+          const docCount = (proj.docs?.presupuesto?.length || 0) + (proj.docs?.planos?.length || 0) + (proj.docs?.tecnica?.length || 0);
+          return `
+            <div class="subtabs" role="tablist" aria-label="Secciones de la obra">
+              <button type="button" class="subtab-btn ${sub === 'partidas' ? 'active' : ''}" onclick="switchProjectSubTab('partidas')">Partidas (${tasks.length})</button>
+              <button type="button" class="subtab-btn ${sub === 'finanzas' ? 'active' : ''}" onclick="switchProjectSubTab('finanzas')">Anticipos y EDP (${finCount})</button>
+              <button type="button" class="subtab-btn ${sub === 'documentos' ? 'active' : ''}" onclick="switchProjectSubTab('documentos')">Documentos PDF (${docCount})</button>
             </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  ${!isPortal && state.sortMode === 'manual' ? '<th>Orden</th>' : ''}
-                  <th>Partida</th><th>Estado</th><th>Validación</th><th>Valor</th><th>Avance</th><th>Fotos</th><th class="no-print">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${tasks.map(t => {
-                  const st = taskStatus(t);
-                  const histCount = Array.isArray(t.validationHistory) ? t.validationHistory.length : 0;
-                  const photos = t.photos || [];
-                  const omittedCount = Number(t.photosOmitidasCount) || 0;
-                  return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
-                    ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
-                    <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
-                    <td><span class="badge ${st.cls}">${st.label}</span></td>
-                    <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
-                    <td>${formatCLP(t.cost)}</td>
-                    <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
-                    <td style="white-space:nowrap;">${photos.length ? (() => {
-                      const p0 = photos[0];
-                      const p0Date = (p0 && typeof p0 === 'object' && p0.uploadedAt) ? formatDateCL(p0.uploadedAt) : '';
-                      const imgHtml = typeof p0 === 'string'
-                        ? `<img class="thumb" src="${p0}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`
-                        : `<img class="thumb" data-photo-bucket="${escapeAttr(p0.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(p0.storagePath || '')}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`;
-                      return `<span class="thumb-wrap">${imgHtml}${p0Date ? `<span class="thumb-date">${escapeHtml(p0Date)}</span>` : ''}</span>`;
-                    })() : ''} ${photos.length ? `<button type="button" class="btn-sm" onclick="openPhotosModal('${t.id}', ${isPortal})">Ver (${photos.length})</button>` : (omittedCount ? `${omittedCount} <small style="color:var(--muted);">(omit.)</small>` : '0')} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
-                    <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        </section>
 
-        <section class="card">
-          <h2 style="margin:0 0 12px;font-size:17px;color:var(--navy);">Documentación de la obra (PDF)</h2>
-          <div class="docs-grid">
-            ${renderDocBox(proj, 'presupuesto', 'Presupuesto (PDF)', isPortal)}
-            ${renderDocBox(proj, 'planos', 'Planos (PDF)', isPortal)}
-            ${renderDocBox(proj, 'tecnica', 'Documentación técnica', isPortal)}
-          </div>
-        </section>
+            <div class="print-panel" style="display:${sub === 'partidas' ? 'block' : 'none'};">
+              <section class="card">
+                <div class="toolbar no-print">
+                  <div class="toolbar-group">
+                    <select onchange="state.filterStatus=this.value;saveLocalOnly();render()">
+                      <option value="all" ${state.filterStatus==='all'?'selected':''}>Estado: Todas</option>
+                      <option value="pending" ${state.filterStatus==='pending'?'selected':''}>Pendientes</option>
+                      <option value="progress" ${state.filterStatus==='progress'?'selected':''}>En ejecución</option>
+                      <option value="done" ${state.filterStatus==='done'?'selected':''}>Completadas</option>
+                    </select>
+                    <select onchange="state.sortMode=this.value;saveLocalOnly();render()">
+                      <option value="manual" ${state.sortMode==='manual'?'selected':''}>Orden manual</option>
+                      <option value="progress_asc" ${state.sortMode==='progress_asc'?'selected':''}>Avance: menor a mayor</option>
+                      <option value="progress_desc" ${state.sortMode==='progress_desc'?'selected':''}>Avance: mayor a menor</option>
+                      <option value="cost_desc" ${state.sortMode==='cost_desc'?'selected':''}>Valor: mayor a menor</option>
+                      <option value="cost_asc" ${state.sortMode==='cost_asc'?'selected':''}>Valor: menor a mayor</option>
+                      <option value="name_asc" ${state.sortMode==='name_asc'?'selected':''}>Nombre: A–Z</option>
+                      <option value="name_desc" ${state.sortMode==='name_desc'?'selected':''}>Nombre: Z–A</option>
+                    </select>
+                  </div>
+                  ${!isPortal ? `<button class="btn-primary btn-sm no-print" onclick="openTaskModal()">+ Nueva partida</button>` : ''}
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        ${!isPortal && state.sortMode === 'manual' ? '<th>Orden</th>' : ''}
+                        <th>Partida</th><th>Estado</th><th>Validación</th><th>Valor</th><th>Avance</th><th>Fotos</th><th class="no-print">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${tasks.map(t => {
+                        const st = taskStatus(t);
+                        const histCount = Array.isArray(t.validationHistory) ? t.validationHistory.length : 0;
+                        const photos = t.photos || [];
+                        const omittedCount = Number(t.photosOmitidasCount) || 0;
+                        return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
+                          ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
+                          <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
+                          <td><span class="badge ${st.cls}">${st.label}</span></td>
+                          <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
+                          <td>${formatCLP(t.cost)}</td>
+                          <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
+                          <td style="white-space:nowrap;">${photos.length ? (() => {
+                            const p0 = photos[0];
+                            const p0Date = (p0 && typeof p0 === 'object' && p0.uploadedAt) ? formatDateCL(p0.uploadedAt) : '';
+                            const imgHtml = typeof p0 === 'string'
+                              ? `<img class="thumb" src="${p0}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`
+                              : `<img class="thumb" data-photo-bucket="${escapeAttr(p0.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(p0.storagePath || '')}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`;
+                            return `<span class="thumb-wrap">${imgHtml}${p0Date ? `<span class="thumb-date">${escapeHtml(p0Date)}</span>` : ''}</span>`;
+                          })() : ''} ${photos.length ? `<button type="button" class="btn-sm" onclick="openPhotosModal('${t.id}', ${isPortal})">Ver (${photos.length})</button>` : (omittedCount ? `${omittedCount} <small style="color:var(--muted);">(omit.)</small>` : '0')} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
+                          <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
+                        </tr>`;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <div class="print-panel" style="display:${sub === 'finanzas' ? 'block' : 'none'};">
+              ${renderBudgetIncreasesSection(proj, m, isPortal)}
+              ${renderFinanceSection(proj, isPortal, true)}
+            </div>
+
+            <div class="print-panel" style="display:${sub === 'documentos' ? 'block' : 'none'};">
+              <section class="card">
+                <h2 style="margin:0 0 12px;font-size:17px;color:var(--navy);">Documentación de la obra (PDF)</h2>
+                <div class="docs-grid">
+                  ${renderDocBox(proj, 'presupuesto', 'Presupuesto (PDF)', isPortal)}
+                  ${renderDocBox(proj, 'planos', 'Planos (PDF)', isPortal)}
+                  ${renderDocBox(proj, 'tecnica', 'Documentación técnica', isPortal)}
+                </div>
+              </section>
+            </div>
+          `;
+        })()}
       `;
     }
 
@@ -1624,6 +1673,7 @@
     }
 
     function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveLocalOnly(); render(); }
+    function switchProjectSubTab(sub) { state.projectSubTab = sub; saveLocalOnly(); render(); }
     function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; saveLocalOnly(); render(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
