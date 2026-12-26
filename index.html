@@ -1549,7 +1549,7 @@
 
         ${(() => {
           const sub = state.projectSubTab || 'partidas';
-          const finCount = (proj.budgetIncreases || []).length + (proj.finance?.advance?.installments || []).length + (proj.finance?.paymentStates || []).length;
+          const finCount = (proj.finance?.advance?.installments || []).length + (proj.finance?.paymentStates || []).length;
           const docCount = (proj.docs?.presupuesto?.length || 0) + (proj.docs?.planos?.length || 0) + (proj.docs?.tecnica?.length || 0);
           return `
             <div class="subtabs" role="tablist" aria-label="Secciones de la obra">
@@ -1616,10 +1616,10 @@
                   </table>
                 </div>
               </section>
+              ${renderBudgetIncreasesSection(proj, m, isPortal)}
             </div>
 
             <div class="print-panel" style="display:${sub === 'finanzas' ? 'block' : 'none'};">
-              ${renderBudgetIncreasesSection(proj, m, isPortal)}
               ${renderFinanceSection(proj, isPortal, true)}
             </div>
 
