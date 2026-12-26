@@ -503,7 +503,8 @@
       <h2 id="project-modal-title">Nueva obra</h2>
       <div class="form-grid">
         <div class="form-row"><label>Nombre de la obra *</label><input type="text" id="p-name" /></div>
-        <div class="form-row"><label>Ubicación de la obra (Google Maps) *</label><input type="text" id="p-location" /></div>
+        <div class="form-row"><label>Ubicación / Referencia visible *</label><input type="text" id="p-location" placeholder="Ej: Sector Rural Pullao, Ancud" /></div>
+        <div class="form-row"><label>Coordenadas GPS o consulta para mapa (opcional)</label><input type="text" id="p-map-query" placeholder="Ej: -41.8697, -73.8258 (si se deja vacío, usa la ubicación)" /></div>
         <div class="form-row"><label>Presupuesto asignado (CLP)</label><input type="number" id="p-assigned-budget" min="0" /></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;">
           <input type="checkbox" id="p-tasks-valued" checked /> Partidas valorizadas (comparar sumatoria de partidas contra el presupuesto)
@@ -561,7 +562,8 @@
     <div class="modal">
       <h2>Ubicación de la obra</h2>
       <div class="form-grid">
-        <div class="form-row"><label>Dirección en Google Maps *</label><input type="text" id="loc-input" /></div>
+        <div class="form-row"><label>Ubicación / Referencia visible *</label><input type="text" id="loc-input" placeholder="Ej: Sector Rural Pullao, Ancud" /></div>
+        <div class="form-row"><label>Coordenadas GPS o consulta para mapa (opcional)</label><input type="text" id="loc-map-query" placeholder="Ej: -41.8697, -73.8258 (si se deja vacío, usa la ubicación)" /></div>
       </div>
       <div class="modal-actions">
         <button onclick="closeModal('location-modal')">Cancelar</button>
@@ -1112,7 +1114,7 @@
     }
 
     function buildMapsUrls(proj) {
-      const addr = (proj.location || '').trim();
+      const addr = ((proj.mapQuery || '').trim() || (proj.location || '').trim());
       if (!addr) return null;
       const q = encodeURIComponent(addr);
       return { external: `https://www.google.com/maps/search/?api=1&query=${q}`, embed: `https://www.google.com/maps?q=${q}&output=embed` };
@@ -1529,6 +1531,7 @@
                   <div class="meta-box-title">Datos de la obra</div>
                   <div class="meta-row">
                     <span class="meta-item"><strong>Ubicación:</strong> ${escapeHtml(proj.location || '—')}</span>
+                    ${proj.mapQuery ? `<span class="meta-item" style="font-size:11.5px;color:var(--muted);"><strong>GPS / Mapa:</strong> ${escapeHtml(proj.mapQuery)}</span>` : ''}
                     <span class="meta-item"><strong>Actualización:</strong> ${escapeHtml(formatDateCL(proj.updatedAt))}</span>
                   </div>
                 </div>
@@ -1849,6 +1852,7 @@
       document.getElementById('project-modal-title').textContent = proj ? 'Editar obra' : 'Nueva obra';
       document.getElementById('p-name').value = proj ? proj.name : '';
       document.getElementById('p-location').value = proj ? (proj.location || '') : '';
+      document.getElementById('p-map-query').value = proj ? (proj.mapQuery || '') : '';
       document.getElementById('p-assigned-budget').value = proj && proj.assignedBudgetCLP !== null ? proj.assignedBudgetCLP : '';
       document.getElementById('p-tasks-valued').checked = proj ? (proj.tasksValued !== false) : true;
       document.getElementById('p-supervisor-name').value = sup.name || '';
@@ -1858,7 +1862,7 @@
       document.getElementById('project-modal').classList.add('open');
     }
     function saveProject() {
-      const name = document.getElementById('p-name').value.trim(), location = document.getElementById('p-location').value.trim();
+      const name = document.getElementById('p-name').value.trim(), location = document.getElementById('p-location').value.trim(), mapQuery = document.getElementById('p-map-query').value.trim();
       if (!name || !location) return alert('Completa nombre y ubicación.');
       const budgetRaw = document.getElementById('p-assigned-budget').value.trim();
       const assignedBudgetCLP = budgetRaw === '' ? null : Math.max(0, Number(budgetRaw) || 0);
@@ -1868,10 +1872,10 @@
       if (editingProjectId) {
         const proj = state.projects.find(p => p.id === editingProjectId);
         const tasksValued = document.getElementById('p-tasks-valued').checked;
-        Object.assign(proj, { name, location, assignedBudgetCLP, tasksValued, clientId, supervisor, updatedAt: today });
+        Object.assign(proj, { name, location, mapQuery, assignedBudgetCLP, tasksValued, clientId, supervisor, updatedAt: today });
       } else {
         const tasksValuedNew = document.getElementById('p-tasks-valued').checked;
-        const p = { id: 'p' + Date.now(), name, location, assignedBudgetCLP, tasksValued: tasksValuedNew, budgetIncreases: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
+        const p = { id: 'p' + Date.now(), name, location, mapQuery, assignedBudgetCLP, tasksValued: tasksValuedNew, budgetIncreases: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
         state.projects.push(p); state.activeProjectId = p.id;
       }
       saveState(); closeModal('project-modal'); render();
@@ -1966,8 +1970,8 @@
       saveState(); render();
     }
 
-    function openLocationModal() { document.getElementById('loc-input').value = getActiveProject().location || ''; document.getElementById('location-modal').classList.add('open'); }
-    function saveLocation() { const p = getActiveProject(); p.location = document.getElementById('loc-input').value.trim(); saveState(); closeModal('location-modal'); render(); }
+    function openLocationModal() { const p = getActiveProject(); document.getElementById('loc-input').value = p.location || ''; document.getElementById('loc-map-query').value = p.mapQuery || ''; document.getElementById('location-modal').classList.add('open'); }
+    function saveLocation() { const p = getActiveProject(); p.location = document.getElementById('loc-input').value.trim(); p.mapQuery = document.getElementById('loc-map-query').value.trim(); saveState(); closeModal('location-modal'); render(); }
 
     function moveTask(taskId, dir) {
       const proj = getActiveProject();
