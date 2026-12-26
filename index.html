@@ -505,6 +505,9 @@
         <div class="form-row"><label>Nombre de la obra *</label><input type="text" id="p-name" /></div>
         <div class="form-row"><label>Ubicación de la obra (Google Maps) *</label><input type="text" id="p-location" /></div>
         <div class="form-row"><label>Presupuesto asignado (CLP)</label><input type="number" id="p-assigned-budget" min="0" /></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;">
+          <input type="checkbox" id="p-tasks-valued" checked /> Partidas valorizadas (comparar sumatoria de partidas contra el presupuesto)
+        </label>
         <div class="form-row"><label>Cliente asignado</label><select id="p-client"></select></div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
           <div class="form-row"><label>Encargado</label><input type="text" id="p-supervisor-name" /></div>
@@ -968,6 +971,7 @@
 
     function ensureProjectFinance(proj) {
       if (proj.assignedBudgetCLP === undefined) proj.assignedBudgetCLP = null;
+      if (proj.tasksValued === undefined) proj.tasksValued = true;
       if (!Array.isArray(proj.budgetIncreases)) proj.budgetIncreases = [];
       if (!Array.isArray(proj.tasks)) proj.tasks = [];
       if (!proj.docs) proj.docs = { presupuesto: [], planos: [], tecnica: [] };
@@ -1002,7 +1006,7 @@
         clients: [{ id: 'c1', name: 'Familia Soto Muñoz', email: 'cliente@familiasoto.cl', phone: '+56 9 8421 3309', salt: 'soto26', passHash: syncHash('soto26:Soto2026!'), active: true, notes: '' }],
         projects: [{
           id: 'p1', name: 'Ampliación Casa Familia Soto', location: 'Ancud, Región de Los Lagos, Chile',
-          assignedBudgetCLP: 12000000, budgetIncreases: [], clientId: 'c1',
+          assignedBudgetCLP: 12000000, tasksValued: true, budgetIncreases: [], clientId: 'c1',
           supervisor: { name: '', email: '', phone: '' }, allowClientValues: true, updatedAt: '2026-12-23',
           docs: { presupuesto: [], planos: [], tecnica: [] },
           finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] },
@@ -1625,8 +1629,11 @@
                       const diffTotal = allSum - (m.totalBudget || 0);
                       const diffBase = baseSum - (m.assignedBudget || 0);
 
+                      const isValuedProject = proj.tasksValued !== false;
                       let statusBadge = '<span class="badge b-pend">Sin presupuesto</span>';
-                      if (valuedCount === 0) {
+                      if (!isValuedProject) {
+                        statusBadge = '<span class="badge b-pend">Partidas sin valorizar</span>';
+                      } else if (valuedCount === 0) {
                         statusBadge = '<span class="badge b-pend">Sin valorizar</span>';
                       } else if (hasTotal && Math.abs(diffTotal) < 1) {
                         statusBadge = '<span class="badge b-done">Cuadra con presupuesto</span>';
@@ -1828,6 +1835,7 @@
       document.getElementById('p-name').value = proj ? proj.name : '';
       document.getElementById('p-location').value = proj ? (proj.location || '') : '';
       document.getElementById('p-assigned-budget').value = proj && proj.assignedBudgetCLP !== null ? proj.assignedBudgetCLP : '';
+      document.getElementById('p-tasks-valued').checked = proj ? (proj.tasksValued !== false) : true;
       document.getElementById('p-supervisor-name').value = sup.name || '';
       document.getElementById('p-supervisor-email').value = sup.email || '';
       document.getElementById('p-supervisor-phone').value = sup.phone || '';
@@ -1844,9 +1852,11 @@
       const today = new Date().toISOString().slice(0, 10);
       if (editingProjectId) {
         const proj = state.projects.find(p => p.id === editingProjectId);
-        Object.assign(proj, { name, location, assignedBudgetCLP, clientId, supervisor, updatedAt: today });
+        const tasksValued = document.getElementById('p-tasks-valued').checked;
+        Object.assign(proj, { name, location, assignedBudgetCLP, tasksValued, clientId, supervisor, updatedAt: today });
       } else {
-        const p = { id: 'p' + Date.now(), name, location, assignedBudgetCLP, budgetIncreases: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
+        const tasksValuedNew = document.getElementById('p-tasks-valued').checked;
+        const p = { id: 'p' + Date.now(), name, location, assignedBudgetCLP, tasksValued: tasksValuedNew, budgetIncreases: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
         state.projects.push(p); state.activeProjectId = p.id;
       }
       saveState(); closeModal('project-modal'); render();
