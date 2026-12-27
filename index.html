@@ -830,7 +830,7 @@
 
     const DEFAULT_LOGO_SRC = '3H_logo_compacto_encabezado_excel.png';
     const STORAGE_KEY = 'obratrack_3h_final_v14';
-    let memFallback = null, saveTimer = null, currentProfile = null;
+    let memFallback = null, saveTimer = null, currentProfile = null, isRecoveryFlow = false;
     let isPushing = false, pushPending = false, cloudPaused = false;
     const pdfRegistry = new Map();
 
@@ -940,6 +940,7 @@
           errBox.style.display = 'block';
           return;
         }
+        isRecoveryFlow = false;
         await initAuthenticatedApp();
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Iniciar sesión';
@@ -949,6 +950,7 @@
     }
 
     async function handleLogout() {
+      isRecoveryFlow = false;
       currentProfile = null;
       await sb.auth.signOut();
       document.getElementById('app-shell').style.display = 'none';
@@ -960,6 +962,20 @@
       const err = document.getElementById('auth-error');
       if (err) err.style.display = 'none';
       if (el) { el.textContent = msg; el.style.display = 'block'; }
+    }
+
+    function hasRecoveryParamsInUrl() {
+      const combined = `${window.location.hash || ''} ${window.location.search || ''}`;
+      return combined.includes('type=recovery');
+    }
+
+    function openRecoveryScreen(msg = 'Ingresa tu nueva contraseña para completar la recuperación.') {
+      isRecoveryFlow = true;
+      document.getElementById('auth-screen').style.display = 'flex';
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('recovery-form').style.display = 'block';
+      showAuthNotice(msg);
     }
 
     async function handleForgotPassword() {
@@ -1007,6 +1023,8 @@
           if (profErr) throw profErr;
         }
 
+        isRecoveryFlow = false;
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
         document.getElementById('recovery-form').style.display = 'none';
         document.getElementById('login-form').style.display = 'block';
         document.getElementById('recovery-password').value = '';
@@ -1021,11 +1039,7 @@
 
     sb.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
-        document.getElementById('auth-screen').style.display = 'flex';
-        document.getElementById('app-shell').style.display = 'none';
-        document.getElementById('login-form').style.display = 'none';
-        document.getElementById('recovery-form').style.display = 'block';
-        showAuthNotice('Ingresa tu nueva contraseña para completar la recuperación.');
+        openRecoveryScreen();
       }
     });
 
@@ -1071,12 +1085,8 @@
     async function initAuthenticatedApp() {
       currentProfile = await loadUserProfile();
 
-      if (currentProfile && currentProfile.must_change_password) {
-        document.getElementById('auth-screen').style.display = 'flex';
-        document.getElementById('app-shell').style.display = 'none';
-        document.getElementById('login-form').style.display = 'none';
-        document.getElementById('recovery-form').style.display = 'block';
-        showAuthNotice('Por seguridad, crea una nueva contraseña personal antes de ingresar.');
+      if (isRecoveryFlow || (currentProfile && currentProfile.must_change_password)) {
+        openRecoveryScreen('Por seguridad, crea una nueva contraseña personal antes de ingresar.');
         return;
       }
 
@@ -2798,9 +2808,18 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.addEventListener('DOMContentLoaded', async () => {
+      isRecoveryFlow = hasRecoveryParamsInUrl();
       const { data: { session } } = await sb.auth.getSession();
-      if (session) await initAuthenticatedApp();
-      else { document.getElementById('auth-screen').style.display = 'flex'; document.getElementById('app-shell').style.display = 'none'; }
+      if (session) {
+        if (isRecoveryFlow) {
+          openRecoveryScreen();
+          return;
+        }
+        await initAuthenticatedApp();
+      } else {
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('app-shell').style.display = 'none';
+      }
     });
   </script>
 </body>
