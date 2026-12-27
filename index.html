@@ -1381,6 +1381,375 @@
       if (b) { b.style.display = 'none'; b.textContent = ''; }
     }
 
+    
+    function mapRelationalRowsToState(rows) {
+      const {
+        clientsRows = [],
+        projectsRows = [],
+        tasksRows = [],
+        increasesRows = [],
+        reportsRows = [],
+        installmentsRows = [],
+        paymentsRows = [],
+        activityRows = []
+      } = rows;
+
+      if (!Array.isArray(projectsRows) || projectsRows.length === 0) return null;
+
+      const tasksByProj = new Map();
+      tasksRows.forEach(r => {
+        if (!tasksByProj.has(r.project_id)) tasksByProj.set(r.project_id, []);
+        tasksByProj.get(r.project_id).push({
+          id: r.id,
+          order: r.sort_order ?? 0,
+          name: r.name || 'Partida',
+          cost: r.cost !== null && r.cost !== undefined ? Number(r.cost) : null,
+          progress: r.progress ?? 0,
+          notes: r.notes || '',
+          isIncrease: Boolean(r.is_increase),
+          increaseId: r.increase_id || null,
+          photos: Array.isArray(r.photos) ? r.photos : [],
+          validation: r.validation_status ? {
+            status: r.validation_status,
+            obs: r.validation_obs || '',
+            due: r.validation_due || '',
+            by: r.validation_by || '',
+            at: r.validation_at || ''
+          } : null,
+          validationHistory: Array.isArray(r.validation_history) ? r.validation_history : (r.validation_status ? [{
+            id: 'vh_' + r.id,
+            status: r.validation_status,
+            obs: r.validation_obs || '',
+            due: r.validation_due || '',
+            by: r.validation_by || '',
+            at: r.validation_at || ''
+          }] : [])
+        });
+      });
+
+      const incByProj = new Map();
+      increasesRows.forEach(r => {
+        if (!incByProj.has(r.project_id)) incByProj.set(r.project_id, []);
+        incByProj.get(r.project_id).push({
+          id: r.id,
+          code: r.code || 'AUM',
+          date: r.inc_date || '',
+          description: r.description || '',
+          amountCLP: Number(r.amount_clp) || 0
+        });
+      });
+
+      const repByProj = new Map();
+      reportsRows.forEach(r => {
+        if (!repByProj.has(r.project_id)) repByProj.set(r.project_id, []);
+        repByProj.get(r.project_id).push({
+          id: r.id,
+          weekNumber: r.week_number ?? 1,
+          cutDate: r.cut_date || '',
+          statusLabel: r.status_label || 'En plazo',
+          overallPct: r.overall_pct ?? 0,
+          deltaLabel: r.delta_label || '',
+          published: r.published !== false,
+          summary: r.summary || '',
+          doneItems: Array.isArray(r.done_items) ? r.done_items : [],
+          nextItems: Array.isArray(r.next_items) ? r.next_items : [],
+          extrasNote: r.extras_note || '',
+          photoKeys: Array.isArray(r.photo_keys) ? r.photo_keys : [],
+          financeSnapshot: r.finance_snapshot && typeof r.finance_snapshot === 'object' ? r.finance_snapshot : null,
+          ack: (r.ack_by || r.ack_at) ? { by: r.ack_by || 'Cliente', at: r.ack_at || '' } : null
+        });
+      });
+
+      const instByProj = new Map();
+      installmentsRows.forEach(r => {
+        if (!instByProj.has(r.project_id)) instByProj.set(r.project_id, []);
+        instByProj.get(r.project_id).push({
+          id: r.id,
+          date: r.installment_date || '',
+          amountCLP: Number(r.amount_clp) || 0,
+          reference: r.reference || '',
+          notes: r.notes || '',
+          pdf: r.pdf_meta || null
+        });
+      });
+
+      const edpByProj = new Map();
+      paymentsRows.forEach(r => {
+        if (!edpByProj.has(r.project_id)) edpByProj.set(r.project_id, []);
+        edpByProj.get(r.project_id).push({
+          id: r.id,
+          code: r.code || 'EDP',
+          date: r.edp_date || '',
+          milestoneLabel: r.milestone_label || '',
+          triggerType: r.trigger_type || 'custom',
+          triggerTaskId: r.trigger_task_id || null,
+          calcMode: r.calc_mode || 'clp',
+          pct: Number(r.pct) || 0,
+          grossAmountCLP: Number(r.gross_amount_clp) || 0,
+          status: r.status || 'draft',
+          notes: r.notes || '',
+          receiptPdf: r.receipt_pdf || null
+        });
+      });
+
+      const actByProj = new Map();
+      activityRows.forEach(r => {
+        if (!actByProj.has(r.project_id)) actByProj.set(r.project_id, []);
+        actByProj.get(r.project_id).push({
+          id: r.id,
+          type: r.entry_type || 'info',
+          text: r.message || '',
+          stamp: r.stamp || ''
+        });
+      });
+
+      const prevState = safeReadStorage() || defaultState();
+      const prevProjMap = new Map((prevState.projects || []).map(p => [p.id, p]));
+
+      const projects = projectsRows.map(p => {
+        const prev = prevProjMap.get(p.id) || {};
+        const tasks = (tasksByProj.get(p.id) || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+        const budgetIncreases = incByProj.get(p.id) || [];
+        const weeklyReports = (repByProj.get(p.id) || []).sort((a, b) => (Number(b.weekNumber) || 0) - (Number(a.weekNumber) || 0));
+        const installments = instByProj.get(p.id) || [];
+        const paymentStates = edpByProj.get(p.id) || [];
+        const activityLog = actByProj.get(p.id) || [];
+        const advPrev = prev.finance?.advance || { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '' };
+
+        const projObj = {
+          id: p.id,
+          clientId: p.client_id || null,
+          name: p.name || 'Obra sin nombre',
+          location: p.location || '',
+          mapQuery: p.map_query || '',
+          assignedBudgetCLP: p.assigned_budget_clp !== null && p.assigned_budget_clp !== undefined ? Number(p.assigned_budget_clp) : null,
+          tasksValued: p.tasks_valued !== false,
+          supervisor: {
+            name: p.supervisor_name || '',
+            email: p.supervisor_email || '',
+            phone: p.supervisor_phone || ''
+          },
+          updatedAt: p.updated_at || new Date().toISOString().slice(0, 10),
+          docs: prev.docs || { presupuesto: [], planos: [], tecnica: [] },
+          tasks,
+          budgetIncreases,
+          weeklyReports,
+          activityLog,
+          finance: {
+            advance: {
+              enabled: Boolean(advPrev.enabled || installments.length > 0),
+              amountCLP: Number(advPrev.amountCLP) || 0,
+              pct: Number(advPrev.pct) || 0,
+              inputMode: advPrev.inputMode || 'clp',
+              date: advPrev.date || '',
+              installments
+            },
+            paymentStates
+          }
+        };
+        ensureProjectFinance(projObj);
+        return projObj;
+      });
+
+      const clients = clientsRows.map(c => ({
+        id: c.id,
+        name: c.name || '',
+        email: c.email || '',
+        phone: c.phone || '',
+        active: c.active !== false,
+        notes: c.notes || ''
+      }));
+
+      return {
+        ...prevState,
+        clients: clients.length ? clients : (prevState.clients || []),
+        projects,
+        activeProjectId: projects.some(p => p.id === prevState.activeProjectId) ? prevState.activeProjectId : projects[0].id
+      };
+    }
+
+    async function loadRelationalStateFromCloud() {
+      const [
+        clientsRes,
+        projectsRes,
+        tasksRes,
+        increasesRes,
+        reportsRes,
+        installmentsRes,
+        paymentsRes,
+        activityRes
+      ] = await Promise.all([
+        sb.from('clients').select('*'),
+        sb.from('projects').select('*'),
+        sb.from('project_tasks').select('*'),
+        sb.from('budget_increases').select('*'),
+        sb.from('weekly_reports').select('*'),
+        sb.from('finance_installments').select('*'),
+        sb.from('payment_states').select('*'),
+        sb.from('activity_log').select('*')
+      ]);
+
+      const firstErr = [clientsRes, projectsRes, tasksRes, increasesRes, reportsRes, installmentsRes, paymentsRes, activityRes].find(r => r.error)?.error;
+      if (firstErr) throw firstErr;
+
+      return mapRelationalRowsToState({
+        clientsRows: clientsRes.data || [],
+        projectsRows: projectsRes.data || [],
+        tasksRows: tasksRes.data || [],
+        increasesRows: increasesRes.data || [],
+        reportsRows: reportsRes.data || [],
+        installmentsRows: installmentsRes.data || [],
+        paymentsRows: paymentsRes.data || [],
+        activityRows: activityRes.data || []
+      });
+    }
+
+    async function pushRelationalToCloud(payload) {
+      const clientsPayload = (payload.clients || []).map(c => ({
+        id: c.id,
+        name: c.name || '',
+        email: c.email || '',
+        phone: c.phone || '',
+        active: c.active !== false,
+        notes: c.notes || ''
+      }));
+      if (clientsPayload.length) {
+        const { error } = await sb.from('clients').upsert(clientsPayload, { onConflict: 'id' });
+        if (error) throw error;
+      }
+
+      const projectsPayload = [];
+      const tasksPayload = [];
+      const increasesPayload = [];
+      const reportsPayload = [];
+      const installmentsPayload = [];
+      const paymentsPayload = [];
+      const activityPayload = [];
+
+      (payload.projects || []).forEach(p => {
+        ensureProjectFinance(p);
+        projectsPayload.push({
+          id: p.id,
+          client_id: p.clientId || null,
+          name: p.name || 'Obra sin nombre',
+          location: p.location || '',
+          map_query: p.mapQuery || '',
+          assigned_budget_clp: p.assignedBudgetCLP !== null && p.assignedBudgetCLP !== undefined ? Number(p.assignedBudgetCLP) : null,
+          tasks_valued: p.tasksValued !== false,
+          supervisor_name: p.supervisor?.name || '',
+          supervisor_email: p.supervisor?.email || '',
+          supervisor_phone: p.supervisor?.phone || '',
+          updated_at: p.updatedAt || new Date().toISOString().slice(0, 10)
+        });
+
+        (p.tasks || []).forEach((t, idx) => {
+          const v = t.validation || null;
+          tasksPayload.push({
+            id: t.id,
+            project_id: p.id,
+            sort_order: t.order ?? (idx + 1),
+            name: t.name || 'Partida',
+            cost: t.cost !== null && t.cost !== undefined ? Number(t.cost) : null,
+            progress: Math.max(0, Math.min(100, Number(t.progress) || 0)),
+            notes: t.notes || '',
+            is_increase: Boolean(t.isIncrease),
+            increase_id: t.increaseId || null,
+            validation_status: v?.status || null,
+            validation_obs: v?.obs || null,
+            validation_due: v?.due || null,
+            validation_by: v?.by || null,
+            validation_at: v?.at || null
+          });
+        });
+
+        (p.budgetIncreases || []).forEach(inc => {
+          increasesPayload.push({
+            id: inc.id,
+            project_id: p.id,
+            code: inc.code || 'AUM',
+            inc_date: inc.date || null,
+            description: inc.description || '',
+            amount_clp: Math.max(0, Number(inc.amountCLP) || 0)
+          });
+        });
+
+        (p.weeklyReports || []).forEach(rep => {
+          reportsPayload.push({
+            id: rep.id,
+            project_id: p.id,
+            week_number: Number(rep.weekNumber) || 1,
+            cut_date: rep.cutDate || new Date().toISOString().slice(0, 10),
+            status_label: rep.statusLabel || 'En plazo',
+            overall_pct: Math.max(0, Math.min(100, Number(rep.overallPct) || 0)),
+            delta_label: rep.deltaLabel || '',
+            published: rep.published !== false,
+            summary: rep.summary || '',
+            done_items: Array.isArray(rep.doneItems) ? rep.doneItems : [],
+            next_items: Array.isArray(rep.nextItems) ? rep.nextItems : [],
+            extras_note: rep.extrasNote || '',
+            photo_keys: Array.isArray(rep.photoKeys) ? rep.photoKeys : [],
+            finance_snapshot: rep.financeSnapshot || {},
+            ack_by: rep.ack?.by || null,
+            ack_at: rep.ack?.at || null
+          });
+        });
+
+        (p.finance?.advance?.installments || []).forEach(inst => {
+          installmentsPayload.push({
+            id: inst.id,
+            project_id: p.id,
+            installment_date: inst.date || null,
+            amount_clp: Math.max(0, Number(inst.amountCLP) || 0),
+            reference: inst.reference || '',
+            notes: inst.notes || '',
+            pdf_meta: inst.pdf || null
+          });
+        });
+
+        (p.finance?.paymentStates || []).forEach(edp => {
+          paymentsPayload.push({
+            id: edp.id,
+            project_id: p.id,
+            code: edp.code || 'EDP',
+            edp_date: edp.date || null,
+            milestone_label: edp.milestoneLabel || '',
+            trigger_type: edp.triggerType || 'custom',
+            trigger_task_id: edp.triggerTaskId || null,
+            calc_mode: edp.calcMode || 'clp',
+            pct: Number(edp.pct) || 0,
+            gross_amount_clp: Math.max(0, Number(edp.grossAmountCLP) || 0),
+            status: edp.status || 'draft',
+            notes: edp.notes || '',
+            receipt_pdf: edp.receiptPdf || null
+          });
+        });
+
+        (p.activityLog || []).slice(0, 60).forEach(act => {
+          activityPayload.push({
+            id: act.id,
+            project_id: p.id,
+            entry_type: act.type || 'info',
+            message: act.text || '',
+            stamp: act.stamp || ''
+          });
+        });
+      });
+
+      const ops = [
+        projectsPayload.length ? sb.from('projects').upsert(projectsPayload, { onConflict: 'id' }) : null,
+        tasksPayload.length ? sb.from('project_tasks').upsert(tasksPayload, { onConflict: 'id' }) : null,
+        increasesPayload.length ? sb.from('budget_increases').upsert(increasesPayload, { onConflict: 'id' }) : null,
+        reportsPayload.length ? sb.from('weekly_reports').upsert(reportsPayload, { onConflict: 'id' }) : null,
+        installmentsPayload.length ? sb.from('finance_installments').upsert(installmentsPayload, { onConflict: 'id' }) : null,
+        paymentsPayload.length ? sb.from('payment_states').upsert(paymentsPayload, { onConflict: 'id' }) : null,
+        activityPayload.length ? sb.from('activity_log').upsert(activityPayload, { onConflict: 'id' }) : null
+      ].filter(Boolean);
+
+      const results = await Promise.all(ops);
+      const err = results.find(r => r.error)?.error;
+      if (err) throw err;
+    }
+
     async function pushToCloud() {
       if (isClientRole() || cloudPaused) return;
       if (isPushing) { pushPending = true; return; }
@@ -1389,6 +1758,11 @@
         setSyncStatus('warn', 'Guardando...');
         const payload = sanitizeStateForExport(state, 'light');
         const approxMB = (JSON.stringify(payload).length / (1024 * 1024));
+        try {
+          await pushRelationalToCloud(payload);
+        } catch (relErr) {
+          console.warn('Escritura relacional pendiente/parcial, manteniendo espejo app_state:', relErr);
+        }
         const { error } = await sb.from('app_state').upsert({ id: STATE_ROW_ID, data: payload, updated_at: new Date().toISOString() });
         if (error) throw error;
         hideErrorBanner();
@@ -1445,6 +1819,17 @@
       try {
         setSyncStatus('warn', 'Cargando...');
         renderSkeletonApp();
+        let relState = null;
+        try {
+          relState = await loadRelationalStateFromCloud();
+        } catch (relLoadErr) {
+          console.warn('Fallback a app_state por lectura relacional:', relLoadErr);
+        }
+        if (relState && Array.isArray(relState.projects) && relState.projects.length > 0) {
+          state = relState;
+          safeWriteStorage(state);
+          setSyncStatus('ok', 'Nube OK');
+        } else {
         const { data, error } = await sb.from('app_state').select('data').eq('id', STATE_ROW_ID).maybeSingle();
         if (error) throw error;
         if (data && data.data && data.data.projects) {
@@ -1465,6 +1850,7 @@
           setSyncStatus('ok', 'Nube OK');
         } else {
           await pushToCloud();
+        }
         }
       } catch (e) {
         console.error('Error cargando de Supabase:', e);
@@ -2028,16 +2414,32 @@
       saveState(); render();
     }
 
-    function ackWeeklyReport(reportId) {
+    async function ackWeeklyReport(reportId) {
       const proj = getActiveProject();
       const rep = (proj.weeklyReports || []).find(r => r.id === reportId);
       if (!rep) return;
       const client = getClient(proj.clientId);
       const actor = currentProfile?.full_name || client?.name || 'Cliente';
-      rep.ack = { by: actor, at: new Date().toLocaleString('es-CL') };
-      proj.updatedAt = new Date().toISOString().slice(0, 10);
-      logActivity(proj, `Cliente (${actor}) confirmó recepción del reporte S${String(rep.weekNumber).padStart(2,'0')}.`, 'ok');
-      saveState(); render();
+      try {
+        setSyncStatus('warn', 'Confirmando...');
+        const { data, error } = await sb.rpc('ack_weekly_report', { p_report_id: reportId });
+        if (error) throw error;
+        rep.ack = {
+          by: data?.ack_by || actor,
+          at: data?.ack_at || new Date().toLocaleString('es-CL')
+        };
+        proj.updatedAt = new Date().toISOString().slice(0, 10);
+        logActivity(proj, `Cliente (${rep.ack.by}) confirmó recepción del reporte S${String(rep.weekNumber).padStart(2,'0')}.`, 'ok');
+        saveLocalOnly();
+        if (!isClientRole()) saveState();
+        setSyncStatus('ok', 'Nube OK');
+        render();
+        showToast('Recepción del reporte confirmada.', 'ok');
+      } catch (err) {
+        console.error('Error en ack_weekly_report:', err);
+        setSyncStatus('err', 'Error RPC');
+        showErrorBanner('No se pudo registrar el acuse en Supabase: ' + (err.message || err));
+      }
     }
 
     function renderWeeklyReportSection(proj, isPortal) {
