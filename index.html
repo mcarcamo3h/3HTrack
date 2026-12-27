@@ -601,7 +601,82 @@
       }
       body { background: #fff !important; }
       .card, .kpi, .meta-box, .subpanel, .h3-report { box-shadow: none !important; break-inside: avoid; }
+      header.topbar::after {
+        content: "Emitido: " attr(data-print-date);
+        display: block;
+        font-size: 10.5px;
+        color: var(--gold-light);
+        padding: 0 18px 8px;
+        max-width: 1240px;
+        margin: 0 auto;
+      }
     }
+
+    /* ===== Bloque 2: Responsivo (< 768px), Esqueletos y Print ===== */
+    @keyframes h3-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton-block {
+      background: linear-gradient(90deg, #e8edf2 25%, #f5f7fa 50%, #e8edf2 75%);
+      background-size: 200% 100%;
+      animation: h3-shimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    .skeleton-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .skeleton-kpi {
+      height: 92px;
+      border-top: 3px solid var(--border);
+    }
+    .skeleton-line { height: 14px; margin-bottom: 10px; }
+    .skeleton-line.short { width: 45%; }
+    .skeleton-line.med { width: 72%; }
+    .skeleton-row { height: 42px; margin-bottom: 8px; }
+
+    @media (max-width: 768px) {
+      main { padding: 12px 12px 32px; margin: 8px auto; }
+      .topbar-inner { padding: 10px 12px; gap: 8px; }
+      .brand-logo-wrap { height: 36px; padding: 3px 8px; }
+      .brand-title { font-size: 15px; }
+      nav.tabs { width: 100%; order: 3; justify-content: flex-start; }
+      .tab-btn { flex: 1 1 auto; text-align: center; padding: 7px 10px; font-size: 12.5px; }
+      .card { padding: 14px; margin-bottom: 14px; }
+      .project-header { grid-template-columns: 1fr; gap: 12px; padding-left: 10px; }
+      .project-header h1 { font-size: 18px; }
+      .obra-meta-grid { grid-template-columns: 1fr; gap: 8px; }
+      .map-frame-wrap { min-height: 175px; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-val { font-size: 20px; }
+      .subtabs { gap: 6px; padding: 5px; }
+      .subtab-btn { flex: 1 1 calc(50% - 6px); text-align: center; padding: 7px 8px; font-size: 12px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-group { width: 100%; }
+      .toolbar-group select, .toolbar-group button { flex: 1 1 auto; }
+      .h3-report-header { padding: 14px 16px; }
+      .h3-section { padding: 14px 16px; }
+      .modal { max-height: 94vh; border-radius: 10px; }
+      .modal-body { padding: 14px 16px; }
+      .status-choice { grid-template-columns: 1fr; }
+      th, td { padding: 8px 6px; font-size: 12px; }
+    }
+
+    @media print {
+      .skeleton-kpi-grid, .skeleton-block { display: none !important; }
+      .card, .kpi, .meta-box, .subpanel, .h3-report, .doc-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .table-wrap { overflow: visible !important; }
+      table { font-size: 11px; }
+      th, td { padding: 6px 6px; }
+      a[href^="http"]::after { content: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1231,9 +1306,38 @@
       }
     }
 
+
+    function renderSkeletonApp() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      app.innerHTML = `
+        <section class="card">
+          <div class="skeleton-block skeleton-line short"></div>
+          <div class="skeleton-block skeleton-line med"></div>
+          <div class="obra-meta-grid">
+            <div class="skeleton-block" style="height:84px;"></div>
+            <div class="skeleton-block" style="height:84px;"></div>
+            <div class="skeleton-block" style="height:84px;"></div>
+          </div>
+        </section>
+        <section class="skeleton-kpi-grid">
+          <div class="card skeleton-kpi skeleton-block"></div>
+          <div class="card skeleton-kpi skeleton-block"></div>
+          <div class="card skeleton-kpi skeleton-block"></div>
+          <div class="card skeleton-kpi skeleton-block"></div>
+        </section>
+        <section class="card">
+          <div class="skeleton-block skeleton-row"></div>
+          <div class="skeleton-block skeleton-row"></div>
+          <div class="skeleton-block skeleton-row"></div>
+        </section>
+      `;
+    }
+
     async function loadFromCloud() {
       try {
         setSyncStatus('warn', 'Cargando...');
+        renderSkeletonApp();
         const { data, error } = await sb.from('app_state').select('data').eq('id', STATE_ROW_ID).maybeSingle();
         if (error) throw error;
         if (data && data.data && data.data.projects) {
@@ -2215,6 +2319,8 @@
       const app = document.getElementById('app');
       app.innerHTML = state.tab === 'clientes' ? renderClientes() : renderObras(state.tab === 'portal');
       if (state.tab !== 'clientes') { renderHeaderMap(getActiveProject()); hydratePhotoThumbs(); }
+      const topbar = document.querySelector('header.topbar');
+      if (topbar) topbar.setAttribute('data-print-date', new Date().toLocaleString('es-CL'));
       applyBrandLogo();
     }
 
