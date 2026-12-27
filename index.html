@@ -1717,6 +1717,7 @@
       if (!Array.isArray(proj.budgetIncreases)) proj.budgetIncreases = [];
       if (!Array.isArray(proj.tasks)) proj.tasks = [];
       if (!Array.isArray(proj.weeklyReports)) proj.weeklyReports = [];
+      if (!Array.isArray(proj.activityLog)) proj.activityLog = [];
       if (!proj.docs) proj.docs = { presupuesto: [], planos: [], tecnica: [] };
       ensureProjectSupervisor(proj);
       if (!proj.finance) {
@@ -2012,6 +2013,7 @@
       proj.weeklyReports.sort((a, b) => (Number(b.weekNumber) || 0) - (Number(a.weekNumber) || 0));
       state.activeReportId = entry.id;
       proj.updatedAt = new Date().toISOString().slice(0, 10);
+      logActivity(proj, `${existing ? 'Editó' : 'Publicó'} reporte semanal S${String(weekNumber).padStart(2,'0')} (${overallPct}%).`, 'ok');
       saveState(); closeModal('report-modal'); render();
     }
 
@@ -2028,8 +2030,10 @@
       const rep = (proj.weeklyReports || []).find(r => r.id === reportId);
       if (!rep) return;
       const client = getClient(proj.clientId);
-      rep.ack = { by: currentProfile?.full_name || client?.name || 'Cliente', at: new Date().toLocaleString('es-CL') };
+      const actor = currentProfile?.full_name || client?.name || 'Cliente';
+      rep.ack = { by: actor, at: new Date().toLocaleString('es-CL') };
       proj.updatedAt = new Date().toISOString().slice(0, 10);
+      logActivity(proj, `Cliente (${actor}) confirmó recepción del reporte S${String(rep.weekNumber).padStart(2,'0')}.`, 'ok');
       saveState(); render();
     }
 
@@ -2334,6 +2338,56 @@
         </div>`;
     }
 
+    function logActivity(proj, text, type = 'info') {
+      if (!proj) return;
+      ensureProjectFinance(proj);
+      const now = new Date();
+      const stamp = now.toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      proj.activityLog.unshift({
+        id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        text: String(text || '').trim(),
+        type: ['ok', 'warn', 'info'].includes(type) ? type : 'info',
+        stamp,
+        at: now.toISOString()
+      });
+      if (proj.activityLog.length > 60) proj.activityLog = proj.activityLog.slice(0, 60);
+    }
+
+    function renderActivityLogSection(proj) {
+      ensureProjectFinance(proj);
+      const items = (proj.activityLog || []).slice(0, 15);
+      return `
+        <section class="card no-print">
+          <div class="toolbar" style="margin-bottom:6px;">
+            <div>
+              <h2 style="margin:0;font-size:16px;color:var(--navy);">Bitácora de actividad de la obra</h2>
+              <div style="font-size:12px;color:var(--gray-arch);">Registro automático de avances, aumentos, reportes y pagos.</div>
+            </div>
+            ${items.length ? `<button type="button" class="btn-sm" onclick="clearActivityLog()">Limpiar</button>` : ''}
+          </div>
+          ${items.length ? `
+            <div class="h3-activity-list">
+              ${items.map(it => `
+                <div class="h3-activity-item ${escapeAttr(it.type || 'info')}">
+                  <span class="h3-activity-time">${escapeHtml(it.stamp || '')}</span>
+                  <span class="h3-activity-text">${escapeHtml(it.text || '')}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="empty-msg" style="margin:0;">Sin movimientos registrados aún en esta obra.</p>'}
+        </section>
+      `;
+    }
+
+    function clearActivityLog() {
+      if (!confirm('¿Limpiar la bitácora de actividad de esta obra?')) return;
+      const proj = getActiveProject();
+      proj.activityLog = [];
+      saveState();
+      render();
+      showToast('Bitácora limpiada.', 'ok');
+    }
+
     function renderObras(isPortal) {
       const proj = getActiveProject();
       ensureProjectSupervisor(proj);
@@ -2423,6 +2477,7 @@
             </div>
           </section>
           ${renderBudgetIncreasesSection(proj, m, isPortal)}
+          ${renderActivityLogSection(proj)}
         </div>
 
         <div class="print-panel" style="display:${sub === 'reporte' ? 'block' : 'none'};">${renderWeeklyReportSection(proj, isPortal)}</div>
@@ -2610,6 +2665,7 @@
         proj.budgetIncreases.push({ id: newIncId, code, date, description, amountCLP });
         proj.tasks.push({ id: 't_aum_' + Date.now(), order: proj.tasks.length + 1, name: `${code} — ${description}`, cost: amountCLP, progress: 0, notes: `Aumento de obra (${formatDateCL(date)})`, photos: [], validation: null, validationHistory: [], isIncrease: true, increaseId: newIncId });
       }
+      logActivity(proj, `Aumento de obra ${code}: +${formatCLP(amountCLP)} (${description}).`, 'warn');
       saveState(); closeModal('increase-modal'); render();
     }
     function deleteIncrease(id) {
@@ -2635,10 +2691,12 @@
       const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0)); const notes = document.getElementById('t-notes').value.trim();
       if (editingTaskId) { const target = p.tasks.find(x => x.id === editingTaskId); if (target) Object.assign(target, { name, cost, progress, notes }); }
       else p.tasks.push({ id: 't' + Date.now(), order: p.tasks.length + 1, name, cost, progress, notes, photos: [], validation: null, validationHistory: [] });
-      p.updatedAt = new Date().toISOString().slice(0, 10); saveState(); closeModal('task-modal'); render();
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      logActivity(p, `${editingTaskId ? 'Editó' : 'Agregó'} partida "${name}" (${progress}%).`, 'info');
+      saveState(); closeModal('task-modal'); render();
     }
     function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
-    function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; saveState(); render(); }
+    function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; logActivity(p, `Avance de "${t.name}" actualizado a ${t.progress}%.`, 'info'); saveState(); render(); }
 
     function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
       return new Promise((resolve) => {
@@ -2768,6 +2826,7 @@
       const p = getActiveProject(), c = getClient(p.clientId), t = p.tasks.find(x => x.id === validatingTaskId);
       const entry = { id: 'vh_' + Date.now(), status, obs, due, by: c ? c.name : 'Portal Cliente', at: new Date().toLocaleString('es-CL') };
       t.validationHistory = t.validationHistory || []; t.validationHistory.unshift(entry); t.validation = entry;
+      logActivity(p, `Validación en "${t.name}": ${status === 'approved' ? 'Aprobada' : 'Con observaciones'}.`, status === 'approved' ? 'ok' : 'warn');
       saveState(); closeModal('validate-modal'); render();
     }
 
@@ -2959,7 +3018,7 @@
     function setEdpStatus(id, status) {
       const proj = getActiveProject();
       const e = (proj.finance.paymentStates || []).find(x => x.id === id);
-      if (e) { e.status = status; proj.updatedAt = new Date().toISOString().slice(0, 10); saveState(); render(); }
+      if (e) { e.status = status; proj.updatedAt = new Date().toISOString().slice(0, 10); logActivity(proj, `${e.code} marcado como ${status === 'paid' ? 'Pagado' : status}.`, 'ok'); saveState(); render(); }
     }
 
     function deleteEdp(id) {
