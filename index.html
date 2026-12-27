@@ -749,6 +749,41 @@
     @media print {
       #h3-toast-container, .search-wrap { display: none !important; }
     }
+
+    /* ===== Bloque 4: Historial de Actividad / Notas de Obra & Mejoras UX ===== */
+    .h3-activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .h3-activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    .h3-activity-item.warn { border-left-color: var(--gold); }
+    .h3-activity-item.ok { border-left-color: var(--ok); }
+    .h3-activity-time {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .h3-activity-text { color: var(--text); flex: 1; }
+    .h3-empty-search {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -2368,6 +2403,7 @@
               <table>
                 <thead><tr>${!isPortal && state.sortMode === 'manual' ? '<th>Orden</th>' : ''}<th>Partida</th><th>Estado</th><th>Validación</th><th>Valor</th><th>Avance</th><th>Fotos</th><th class="no-print">Acciones</th></tr></thead>
                 <tbody>
+                  ${!tasks.length ? `<tr><td colspan="${!isPortal && state.sortMode === 'manual' ? 8 : 7}" class="h3-empty-search">No se encontraron partidas que coincidan con el filtro actual.</td></tr>` : ''}
                   ${tasks.map(t => {
                     const st = taskStatus(t); const histCount = (t.validationHistory || []).length; const photos = t.photos || [];
                     const isValuedProject = proj.tasksValued !== false;
@@ -2419,6 +2455,15 @@
     function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; state.activeReportId = null; saveLocalOnly(); render(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
+    window.addEventListener('online', () => {
+      setSyncStatus('ok', 'Nube OK');
+      showToast('Conexión restablecida. Sincronización activa.', 'ok');
+    });
+    window.addEventListener('offline', () => {
+      setSyncStatus('warn', 'Sin conexión');
+      showToast('Sin conexión a internet. Los cambios quedan guardados localmente.', 'warn', 4500);
+    });
+
     function showToast(msg, type = 'ok', ms = 3200) {
       const container = document.getElementById('h3-toast-container');
       if (!container) return;
