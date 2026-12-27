@@ -677,6 +677,78 @@
       a[href^="http"]::after { content: none !important; }
     }
 
+
+    /* ===== Bloque 3: Toasts, Buscador de Partidas y Accesibilidad ===== */
+    button:focus-visible, .btn:focus-visible, select:focus-visible,
+    input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    #h3-toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .h3-toast {
+      pointer-events: auto;
+      background: var(--navy);
+      color: #fff;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(15, 37, 55, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .h3-toast.show { opacity: 1; transform: translateY(0); }
+    .h3-toast.ok { border-left-color: #2ecc71; }
+    .h3-toast.warn { border-left-color: var(--gold); }
+    .h3-toast.err { border-left-color: #e74c3c; background: #5a1c1c; }
+
+    .search-wrap {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+    }
+    .search-wrap input[type="search"] {
+      padding: 6px 28px 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      min-width: 190px;
+      background: #fff;
+      color: var(--text);
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+    .search-clear:hover { color: var(--navy); }
+
+    @media (max-width: 768px) {
+      #h3-toast-container { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+      .search-wrap { width: 100%; }
+      .search-wrap input[type="search"] { width: 100%; min-width: 0; }
+    }
+    @media print {
+      #h3-toast-container, .search-wrap { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1581,7 +1653,7 @@
 
     async function copyWelcomeText() {
       const text = document.getElementById('w-preview').value;
-      try { await navigator.clipboard.writeText(text); alert('Mensaje copiado al portapapeles.'); }
+      try { await navigator.clipboard.writeText(text); showToast('Mensaje copiado al portapapeles.', 'ok'); }
       catch (e) { alert('No se pudo copiar automáticamente.'); }
     }
 
@@ -2116,6 +2188,13 @@
     function getSortedFilteredTasks(proj) {
       let list = [...(proj.tasks || [])];
       if (state.filterStatus !== 'all') list = list.filter(t => taskStatus(t).key === state.filterStatus);
+      const q = String(state.searchQuery || '').trim().toLowerCase();
+      if (q) {
+        list = list.filter(t =>
+          String(t.name || '').toLowerCase().includes(q) ||
+          String(t.notes || '').toLowerCase().includes(q)
+        );
+      }
       const mode = state.sortMode || 'manual';
       list.sort((a, b) => {
         if (mode === 'manual') return (a.order || 0) - (b.order || 0);
@@ -2276,7 +2355,14 @@
                 <select onchange="state.filterStatus=this.value;saveLocalOnly();render()"><option value="all" ${state.filterStatus==='all'?'selected':''}>Estado: Todas</option><option value="pending" ${state.filterStatus==='pending'?'selected':''}>Pendientes</option><option value="progress" ${state.filterStatus==='progress'?'selected':''}>En ejecución</option><option value="done" ${state.filterStatus==='done'?'selected':''}>Completadas</option></select>
                 <select onchange="state.sortMode=this.value;saveLocalOnly();render()"><option value="manual" ${state.sortMode==='manual'?'selected':''}>Orden manual</option><option value="progress_asc" ${state.sortMode==='progress_asc'?'selected':''}>Avance: menor a mayor</option><option value="progress_desc" ${state.sortMode==='progress_desc'?'selected':''}>Avance: mayor a menor</option><option value="cost_desc" ${state.sortMode==='cost_desc'?'selected':''}>Valor: mayor a menor</option><option value="cost_asc" ${state.sortMode==='cost_asc'?'selected':''}>Valor: menor a mayor</option><option value="name_asc" ${state.sortMode==='name_asc'?'selected':''}>Nombre: A–Z</option><option value="name_desc" ${state.sortMode==='name_desc'?'selected':''}>Nombre: Z–A</option></select>
               </div>
-              ${!isPortal ? `<button class="btn-primary btn-sm no-print" onclick="openTaskModal()">+ Nueva partida</button>` : ''}
+              <div class="toolbar-group no-print">
+                <span class="search-wrap">
+                  <input type="search" id="task-search-input" value="${escapeAttr(state.searchQuery || '')}" placeholder="Buscar partida..." oninput="state.searchQuery=this.value;render();" aria-label="Buscar partida" />
+                  ${state.searchQuery ? `<button type="button" class="search-clear" onclick="state.searchQuery='';render();" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>` : ''}
+                </span>
+                <button type="button" class="btn-sm" onclick="exportTasksCSV()">Exportar CSV</button>
+                ${!isPortal ? `<button class="btn-primary btn-sm" onclick="openTaskModal()">+ Nueva partida</button>` : ''}
+              </div>
             </div>
             <div class="table-wrap">
               <table>
@@ -2322,6 +2408,10 @@
       const topbar = document.querySelector('header.topbar');
       if (topbar) topbar.setAttribute('data-print-date', new Date().toLocaleString('es-CL'));
       applyBrandLogo();
+      if (state.searchQuery && state.tab !== 'clientes' && (state.projectSubTab || 'partidas') === 'partidas') {
+        const si = document.getElementById('task-search-input');
+        if (si) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
+      }
     }
 
     function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveLocalOnly(); render(); }
@@ -2329,6 +2419,45 @@
     function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; state.activeReportId = null; saveLocalOnly(); render(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
+    function showToast(msg, type = 'ok', ms = 3200) {
+      const container = document.getElementById('h3-toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'h3-toast ' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 260);
+      }, ms);
+    }
+
+    function exportTasksCSV() {
+      const proj = getActiveProject();
+      const tasks = getSortedFilteredTasks(proj);
+      if (!tasks.length) { showToast('No hay partidas para exportar.', 'warn'); return; }
+      const headers = ['Orden', 'Partida', 'Estado', 'Avance (%)', 'Valor (CLP)', 'Validación', 'Notas'];
+      const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = tasks.map((t, i) => [
+        t.order ?? (i + 1),
+        t.name || '',
+        taskStatus(t).label,
+        t.progress ?? 0,
+        t.cost ?? '',
+        t.validation?.status === 'approved' ? 'Aprobada' : (t.validation?.status === 'observations' ? 'Con obs.' : 'Sin validar'),
+        t.notes || ''
+      ].map(escCsv).join(';'));
+      const csv = '\uFEFF' + [headers.map(escCsv).join(';'), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `partidas_${String(proj.name || 'obra').replace(/[^a-zA-Z0-9_-]+/g, '_')}_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast(`CSV exportado (${tasks.length} partidas).`, 'ok');
+    }
+
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(s) { return escapeHtml(s).replace(/`/g, '&#96;'); }
 
@@ -2808,5 +2937,6 @@
       if (session) await initAuthenticatedApp();
     })();
   </script>
+  <div id="h3-toast-container" aria-live="polite" role="status"></div>
 </body>
 </html>
