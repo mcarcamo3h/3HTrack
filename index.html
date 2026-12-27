@@ -1449,6 +1449,9 @@
         if (error) throw error;
         if (data && data.data && data.data.projects) {
           state = data.data;
+          if (Array.isArray(state.clients)) {
+            state.clients = state.clients.map(({ salt, passHash, ...rest }) => rest);
+          }
           state.projects.forEach(p => {
             ensureProjectFinance(p);
             (p.tasks || []).forEach(t => {
@@ -1745,7 +1748,7 @@
       return {
         tab: 'obras', projectSubTab: 'partidas', activeReportId: null, filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
         portalShowValues: true, logoDataUrl: null,
-        clients: [{ id: 'c1', name: 'Familia Soto Muñoz', email: 'cliente@familiasoto.cl', phone: '+56 9 8421 3309', salt: 'soto26', passHash: syncHash('soto26:Soto2026!'), active: true, notes: '' }],
+        clients: [{ id: 'c1', name: 'Familia Soto Muñoz', email: 'cliente@familiasoto.cl', phone: '+56 9 8421 3309', active: true, notes: '' }],
         projects: [{
           id: 'p1', name: 'Ampliación Casa Familia Soto', location: 'Ancud, Región de Los Lagos, Chile',
           assignedBudgetCLP: 12000000, tasksValued: true, budgetIncreases: [], weeklyReports: [], clientId: 'c1',
@@ -2563,6 +2566,9 @@
 
     function sanitizeStateForExport(sourceState, mode = 'light') {
       const copy = JSON.parse(JSON.stringify(sourceState));
+      if (Array.isArray(copy.clients)) {
+        copy.clients = copy.clients.map(({ salt, passHash, ...rest }) => rest);
+      }
       if (mode === 'light' && typeof copy.logoDataUrl === 'string' && copy.logoDataUrl.startsWith('data:')) {
         copy.logoDataUrl = null; copy.logoBase64Omitido = true;
       }
@@ -2799,7 +2805,7 @@
       const phone = document.getElementById('c-phone').value.trim(), notes = document.getElementById('c-notes').value.trim(), pass = document.getElementById('c-pass').value.trim();
       const isNew = !editingClientId; let savedClient = null;
       if (editingClientId) { const c = getClient(editingClientId); if (c) { c.name = name; c.email = email; c.phone = phone; c.notes = notes; savedClient = c; } }
-      else { savedClient = { id: 'c' + Date.now(), name, email, phone, notes, active: true, salt: 's3h', passHash: syncHash('s3h:' + (pass || DEFAULT_INITIAL_PASSWORD)) }; state.clients.push(savedClient); }
+      else { savedClient = { id: 'c' + Date.now(), name, email, phone, notes, active: true }; state.clients.push(savedClient); }
       saveState(); closeModal('client-modal'); render();
       if (isNew && savedClient && !isClientRole()) {
         try { await pushToCloud(); await provisionClientAuth({ email: savedClient.email, clientId: savedClient.id, initialPassword: pass || DEFAULT_INITIAL_PASSWORD }); alert('Cliente guardado y acceso creado en Supabase Auth.'); }
@@ -2824,7 +2830,8 @@
       if (status !== 'approved' && !obs) return alert('Ingresa observaciones.');
       if (!document.getElementById('v-confirm').checked) return alert('Marca conformidad.');
       const p = getActiveProject(), c = getClient(p.clientId), t = p.tasks.find(x => x.id === validatingTaskId);
-      const entry = { id: 'vh_' + Date.now(), status, obs, due, by: c ? c.name : 'Portal Cliente', at: new Date().toLocaleString('es-CL') };
+      const actor = currentProfile?.full_name || (c ? c.name : 'Portal Cliente');
+      const entry = { id: 'vh_' + Date.now(), status, obs, due, by: actor, role: currentProfile?.role || 'admin', at: new Date().toLocaleString('es-CL') };
       t.validationHistory = t.validationHistory || []; t.validationHistory.unshift(entry); t.validation = entry;
       logActivity(p, `Validación en "${t.name}": ${status === 'approved' ? 'Aprobada' : 'Con observaciones'}.`, status === 'approved' ? 'ok' : 'warn');
       saveState(); closeModal('validate-modal'); render();
