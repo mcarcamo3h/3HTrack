@@ -426,61 +426,6 @@
       .h3-banner__logo { height: 36px; }
     }
 
-    /* ===== 3HTrack: Reporte Semanal Ejecutivo ===== */
-    .h3-report {
-      max-width: 820px;
-      margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .h3-report-header {
-      background: var(--navy);
-      color: #fff;
-      padding: 18px 22px;
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .h3-brand { font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold-light); font-weight: 700; margin-bottom: 4px; }
-    .h3-project-title { font-size: 19px; font-weight: 700; margin: 0 0 4px; }
-    .h3-cut-meta { font-size: 13px; color: #d6e0e8; }
-    .h3-status-badge {
-      font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14); border: 1px solid var(--gold); color: #fff; white-space: nowrap;
-    }
-    .h3-section { padding: 18px 22px; border-bottom: 1px solid var(--border); }
-    .h3-section:last-child { border-bottom: none; }
-    .h3-section-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 800; margin: 0 0 12px; }
-    .h3-progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .h3-progress-value { font-size: 28px; font-weight: 800; color: var(--navy); }
-    .h3-progress-delta { font-size: 13px; font-weight: 700; color: var(--ok); }
-    .h3-exec-summary { font-size: 14px; line-height: 1.55; color: var(--text); margin: 10px 0 0; }
-    .h3-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 640px) { .h3-two-col { grid-template-columns: 1fr; } }
-    .h3-list-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-    .h3-list-box h4 { font-size: 13px; color: var(--navy); margin: 0 0 8px; }
-    .h3-list-box ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.5; color: var(--gray-arch); }
-    .h3-list-box li { margin-bottom: 4px; }
-    .h3-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
-    .h3-photo-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fafbfc; margin: 0; }
-    .h3-photo-card img { width: 100%; height: 140px; object-fit: cover; display: block; background: #eef2f5; cursor: pointer; }
-    .h3-photo-caption { padding: 8px 10px; font-size: 12px; color: var(--gray-arch); }
-    .h3-finance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-    @media (max-width: 560px) { .h3-finance-grid { grid-template-columns: 1fr; } }
-    .h3-fin-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-    .h3-fin-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; }
-    .h3-fin-val { font-size: 15px; font-weight: 800; color: var(--navy); }
-    .h3-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fafbfc; }
-    .h3-picker-item { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: 6px; padding: 6px; background: #fff; font-size: 11px; cursor: pointer; }
-    .h3-picker-item.selected { border-color: var(--gold); background: #fffdf7; box-shadow: inset 0 0 0 1px var(--gold); }
-    .h3-picker-item img { width: 100%; height: 76px; object-fit: cover; border-radius: 4px; background: #eef2f5; }
-
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 37, 55, 0.58);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
@@ -600,14 +545,13 @@
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
       body { background: #fff !important; }
-      .card, .kpi, .meta-box, .subpanel, .h3-report { box-shadow: none !important; break-inside: avoid; }
+      .card, .kpi, .meta-box, .subpanel { box-shadow: none !important; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <div id="error-banner"></div>
 
-  <!-- Login -->
   <div id="auth-screen">
     <div class="auth-card">
       <div class="auth-brand">
@@ -652,13 +596,12 @@
     </div>
   </div>
 
-  <!-- App -->
   <div id="app-shell" style="display:none;">
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-logo-wrap">
-            <img id="brand-logo-img" src="3H_logo_compacto_encabezado_excel.png" alt="3H Ingeniería y Construcción" class="brand-logo" />
+            <img id="brand-logo-img" src="3H_logo_compacto_encabezado_excel.png" alt="3H Ingeniería y Construcción" class="brand-logo" onerror="this.style.display='none'" />
           </div>
           <div>
             <div class="brand-title">3HTrack</div>
@@ -703,68 +646,6 @@
   </div>
 
   <!-- Modales -->
-  <div class="modal-backdrop" id="report-modal" onclick="backdropClose(event, 'report-modal')">
-    <div class="modal modal-lg">
-      <div class="modal-header">
-        <h2 id="report-modal-title">Nuevo reporte semanal</h2>
-        <button type="button" class="modal-close" onclick="closeModal('report-modal')" aria-label="Cerrar">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-grid">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-            <div class="form-row"><label>Semana N° *</label><input type="number" id="rep-week" min="1" value="1" /></div>
-            <div class="form-row"><label>Fecha de corte *</label><input type="date" id="rep-date" /></div>
-            <div class="form-row">
-              <label>Estado de obra</label>
-              <select id="rep-status">
-                <option value="En plazo">En plazo</option>
-                <option value="Ajuste menor">Ajuste menor</option>
-                <option value="En pausa / acopio">En pausa / acopio</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-            <div class="form-row"><label>Avance ponderado (%)</label><input type="number" id="rep-pct" min="0" max="100" /></div>
-            <div class="form-row"><label>Variación semanal (ej. +8%)</label><input type="text" id="rep-delta" placeholder="+8% esta semana" /></div>
-            <div class="form-row">
-              <label>Publicación</label>
-              <select id="rep-published">
-                <option value="true">Publicado (visible al cliente)</option>
-                <option value="false">Borrador interno</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-row">
-            <label>Resumen ejecutivo (2–3 líneas) *</label>
-            <textarea id="rep-summary" rows="2" placeholder="Ej: Completamos estructura de cubierta y verificamos pasadas sanitarias antes de cerrar."></textarea>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="form-row">
-              <label>Ejecutado esta semana (1 ítem por línea)</label>
-              <textarea id="rep-done" rows="4" placeholder="Montaje de cerchas&#10;Prueba de presión sanitaria"></textarea>
-            </div>
-            <div class="form-row">
-              <label>Próxima semana (1 ítem por línea)</label>
-              <textarea id="rep-next" rows="4" placeholder="Revestimiento de cubierta&#10;Aislación térmica"></textarea>
-            </div>
-          </div>
-          <div class="form-row">
-            <label>Nota de extras / acuerdos del corte</label>
-            <input type="text" id="rep-extras" placeholder="Ej: Sin aumentos nuevos en este corte." />
-          </div>
-          <div class="form-row">
-            <label>Seleccionar evidencia fotográfica de la obra (opcional)</label>
-            <div id="rep-photo-picker" class="h3-picker-grid"></div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button onclick="closeModal('report-modal')">Cancelar</button>
-        <button class="btn-gold" onclick="saveWeeklyReport()">Guardar reporte</button>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="welcome-modal" onclick="backdropClose(event, 'welcome-modal')">
     <div class="modal">
       <div class="modal-header">
@@ -1137,7 +1018,6 @@
     const SUPABASE_URL = 'https://inphpopygfznrjzckpyo.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_F1fwpJaerZwplMp5cO0zog_ESk0QUeT';
     const STORAGE_BUCKET = 'comprobantes-pago';
-    const DOCS_STORAGE_BUCKET = 'project-docs';
     const STATE_ROW_ID = 'main';
     const PRODUCTION_APP_URL = 'https://3htrack.mcarcamo-3h.workers.dev';
     const DEFAULT_INITIAL_PASSWORD = '3hobra';
@@ -1153,7 +1033,6 @@
     let memFallback = null, saveTimer = null, currentProfile = null, isRecoveryFlow = false;
     let isPushing = false, pushPending = false, cloudPaused = false;
     const pdfRegistry = new Map();
-    const photoUrlCache = new Map();
 
     function toggleTopMenu(e) {
       e.stopPropagation();
@@ -1201,8 +1080,12 @@
 
     async function pushToCloud() {
       if (isClientRole() || cloudPaused) return;
-      if (isPushing) { pushPending = true; return; }
-      isPushing = true; pushPending = false;
+      if (isPushing) {
+        pushPending = true;
+        return;
+      }
+      isPushing = true;
+      pushPending = false;
       try {
         setSyncStatus('warn', 'Guardando...');
         const payload = sanitizeStateForExport(state, 'light');
@@ -1217,7 +1100,7 @@
         if (String(status) === '500' || String(e.message || '').includes('500')) {
           cloudPaused = true;
           setSyncStatus('err', 'Nube pausada (500)');
-          showErrorBanner('Supabase devolvió HTTP 500 al guardar. El autoguardado se pausó para evitar lentitud.');
+          showErrorBanner('Supabase devolvió HTTP 500 al guardar. El autoguardado se pausó para evitar lentitud. Tus cambios siguen seguros en localStorage; usa "Exportar JSON" o pulsa "Actualizar" para reintentar.');
         } else {
           setSyncStatus('err', 'Error nube');
           showErrorBanner('Error guardando en Supabase: ' + (e.message || e));
@@ -1288,6 +1171,9 @@
     async function handleLogout() {
       isRecoveryFlow = false;
       currentProfile = null;
+      memFallback = null;
+      pdfRegistry.clear();
+      photoUrlCache.clear();
       await sb.auth.signOut();
       document.getElementById('app-shell').style.display = 'none';
       document.getElementById('auth-screen').style.display = 'flex';
@@ -1335,7 +1221,9 @@
       } catch (err) {
         errBox.textContent = 'No se pudo enviar el correo de recuperación: ' + (err.message || err);
         errBox.style.display = 'block';
-      } finally { btn.disabled = false; }
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function handleUpdatePassword(e) {
@@ -1348,11 +1236,15 @@
       try {
         const { error } = await sb.auth.updateUser({ password });
         if (error) throw error;
+
         const { data: { user } } = await sb.auth.getUser();
         if (user) {
-          const { error: profErr } = await sb.from('profiles').update({ must_change_password: false }).eq('user_id', user.id);
+          const { error: profErr } = await sb.from('profiles')
+            .update({ must_change_password: false })
+            .eq('user_id', user.id);
           if (profErr) throw profErr;
         }
+
         isRecoveryFlow = false;
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
         document.getElementById('recovery-form').style.display = 'none';
@@ -1362,11 +1254,15 @@
       } catch (err) {
         errBox.textContent = 'No se pudo actualizar la contraseña: ' + (err.message || err);
         errBox.style.display = 'block';
-      } finally { btn.disabled = false; }
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     sb.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') openRecoveryScreen();
+      if (event === 'PASSWORD_RECOVERY') {
+        openRecoveryScreen();
+      }
     });
 
     function isClientRole() { return currentProfile && currentProfile.role === 'client'; }
@@ -1392,7 +1288,11 @@
       try {
         const { data: { user } } = await sb.auth.getUser();
         if (!user) return null;
-        const { data, error } = await sb.from('profiles').select('role, client_id, full_name, must_change_password').eq('user_id', user.id).maybeSingle();
+        const { data, error } = await sb
+          .from('profiles')
+          .select('role, client_id, full_name, must_change_password')
+          .eq('user_id', user.id)
+          .maybeSingle();
         if (error) return null;
         return data;
       } catch (e) { return null; }
@@ -1400,10 +1300,12 @@
 
     async function initAuthenticatedApp() {
       currentProfile = await loadUserProfile();
+
       if (isRecoveryFlow || (currentProfile && currentProfile.must_change_password)) {
         openRecoveryScreen('Por seguridad, crea una nueva contraseña personal antes de ingresar.');
         return;
       }
+
       document.getElementById('auth-screen').style.display = 'none';
       document.getElementById('app-shell').style.display = 'block';
       await loadFromCloud();
@@ -1413,11 +1315,22 @@
 
     async function provisionClientAuth({ email, clientId, initialPassword = DEFAULT_INITIAL_PASSWORD }) {
       const cleanEmail = String(email || '').trim().toLowerCase();
-      if (!cleanEmail || !clientId) throw new Error('Falta correo o clientId para crear el acceso del cliente.');
+      if (!cleanEmail || !clientId) {
+        throw new Error('Falta correo o clientId para crear el acceso del cliente.');
+      }
+
       const { data, error } = await sb.functions.invoke('create-client-user', {
-        body: { email: cleanEmail, password: initialPassword || DEFAULT_INITIAL_PASSWORD, client_id: clientId },
+        body: {
+          email: cleanEmail,
+          password: initialPassword || DEFAULT_INITIAL_PASSWORD,
+          client_id: clientId,
+        },
       });
-      if (error) throw new Error(error.message || 'Error al invocar create-client-user.');
+
+      if (error) {
+        throw new Error(error.message || 'Error al invocar create-client-user.');
+      }
+
       if (data?.error) {
         const msg = String(data.error);
         if (msg.toLowerCase().includes('already') || msg.toLowerCase().includes('registered')) {
@@ -1425,6 +1338,7 @@
         }
         throw new Error(msg);
       }
+
       return { ok: true, alreadyExists: false, data };
     }
 
@@ -1456,11 +1370,13 @@
         '',
         `¡Estamos contigo en cada etapa!`
       ].join('\n');
+
       document.getElementById('w-preview').value = text;
       const waUrl = buildWhatsAppUrl(client.phone, text);
       const waLink = document.getElementById('w-wa-link');
       if (waUrl) { waLink.href = waUrl; waLink.style.pointerEvents = 'auto'; waLink.style.opacity = '1'; }
       else { waLink.removeAttribute('href'); waLink.style.pointerEvents = 'none'; waLink.style.opacity = '0.5'; }
+
       const mailSubject = encodeURIComponent(`Acceso a 3HTrack — ${proj.name}`);
       const mailBody = encodeURIComponent(text.replace(/\*/g, ''));
       document.getElementById('w-mail-link').href = `mailto:${encodeURIComponent(client.email || '')}?subject=${mailSubject}&body=${mailBody}`;
@@ -1496,7 +1412,6 @@
       if (proj.tasksValued === undefined) proj.tasksValued = true;
       if (!Array.isArray(proj.budgetIncreases)) proj.budgetIncreases = [];
       if (!Array.isArray(proj.tasks)) proj.tasks = [];
-      if (!Array.isArray(proj.weeklyReports)) proj.weeklyReports = [];
       if (!proj.docs) proj.docs = { presupuesto: [], planos: [], tecnica: [] };
       ensureProjectSupervisor(proj);
       if (!proj.finance) {
@@ -1508,6 +1423,7 @@
       if (!Array.isArray(proj.finance.advance.installments)) proj.finance.advance.installments = [];
       if (proj.finance.advance.pct === undefined) proj.finance.advance.pct = 0;
       if (!proj.finance.advance.inputMode) proj.finance.advance.inputMode = 'clp';
+
       if (!Array.isArray(proj.finance.paymentStates)) proj.finance.paymentStates = [];
       proj.finance.paymentStates.forEach(e => {
         if (!e.calcMode) e.calcMode = 'clp';
@@ -1515,19 +1431,20 @@
         if (e.receiptPdf === undefined) e.receiptPdf = null;
         if (!e.triggerType) e.triggerType = 'custom';
         if (e.triggerTaskId === undefined) e.triggerTaskId = null;
-        e.advanceDeductionCLP = 0; e.retentionCLP = 0;
+        e.advanceDeductionCLP = 0;
+        e.retentionCLP = 0;
         e.netPayableCLP = Math.max(0, Number(e.grossAmountCLP) || 0);
       });
     }
 
     function defaultState() {
       return {
-        tab: 'obras', projectSubTab: 'partidas', activeReportId: null, filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
+        tab: 'obras', projectSubTab: 'partidas', filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
         portalShowValues: true, logoDataUrl: null,
         clients: [{ id: 'c1', name: 'Familia Soto Muñoz', email: 'cliente@familiasoto.cl', phone: '+56 9 8421 3309', salt: 'soto26', passHash: syncHash('soto26:Soto2026!'), active: true, notes: '' }],
         projects: [{
           id: 'p1', name: 'Ampliación Casa Familia Soto', location: 'Ancud, Región de Los Lagos, Chile',
-          assignedBudgetCLP: 12000000, tasksValued: true, budgetIncreases: [], weeklyReports: [], clientId: 'c1',
+          assignedBudgetCLP: 12000000, tasksValued: true, budgetIncreases: [], clientId: 'c1',
           supervisor: { name: '', email: '', phone: '' }, allowClientValues: true, updatedAt: '2026-12-23',
           docs: { presupuesto: [], planos: [], tecnica: [] },
           finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] },
@@ -1538,10 +1455,10 @@
 
     let state = safeReadStorage() || defaultState();
     let editingProjectId = null, editingTaskId = null, editingClientId = null, validatingTaskId = null;
-    let editingEdpId = null, editingIncreaseId = null, editingInstallmentId = null, editingReportId = null;
-    let selectedReportPhotoKeys = new Set();
+    let editingEdpId = null, editingIncreaseId = null, editingInstallmentId = null;
 
     function saveLocalOnly() { safeWriteStorage(state); }
+
     function saveState() {
       safeWriteStorage(state);
       if (isClientRole() || cloudPaused) return;
@@ -1559,7 +1476,10 @@
     function applyBrandLogo() {
       const img = document.getElementById('brand-logo-img');
       const resetBtn = document.getElementById('reset-logo-btn');
-      if (img) img.src = state.logoDataUrl || DEFAULT_LOGO_SRC;
+      if (img) {
+        img.style.display = '';
+        img.src = state.logoDataUrl || DEFAULT_LOGO_SRC;
+      }
       if (resetBtn) resetBtn.style.display = (state.logoDataUrl && !isClientRole()) ? 'flex' : 'none';
     }
 
@@ -1567,7 +1487,10 @@
       const file = (event.target.files || [])[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => { state.logoDataUrl = e.target.result; saveState(); applyBrandLogo(); event.target.value = ''; };
+      reader.onload = e => {
+        state.logoDataUrl = e.target.result;
+        saveState(); applyBrandLogo(); event.target.value = '';
+      };
       reader.readAsDataURL(file);
     }
     function resetBrandLogo() { state.logoDataUrl = null; saveState(); applyBrandLogo(); }
@@ -1617,8 +1540,14 @@
       }
       return '';
     }
+
     function edpStatusBadge(status) {
-      const map = { draft: { label: 'Borrador', cls: 'b-pend' }, submitted: { label: 'Enviado', cls: 'b-prog' }, approved: { label: 'Aprobado', cls: 'b-warn' }, paid: { label: 'Pagado', cls: 'b-done' } };
+      const map = {
+        draft: { label: 'Borrador', cls: 'b-pend' },
+        submitted: { label: 'Enviado', cls: 'b-prog' },
+        approved: { label: 'Aprobado', cls: 'b-warn' },
+        paid: { label: 'Pagado', cls: 'b-done' }
+      };
       const item = map[status] || map.draft;
       return `<span class="badge ${item.cls}">${item.label}</span>`;
     }
@@ -1672,277 +1601,25 @@
       const increasesTotal = Number(m.increasesTotal) || 0;
       const assignedBudget = m.assignedBudget !== null ? Number(m.assignedBudget) : 0;
       const budget = m.hasTotalBudget ? m.totalBudget : (m.budget || 0);
+
       const adv = proj.finance.advance;
       const installments = adv.installments || [];
       const advancePaidCLP = installments.reduce((acc, it) => acc + (Number(it.amountCLP) || 0), 0);
       const advanceTargetCLP = adv.enabled ? Math.max(0, Number(adv.amountCLP) || 0) : 0;
       const advanceRemainingCLP = Math.max(0, advanceTargetCLP - advancePaidCLP);
+
       const edps = proj.finance.paymentStates;
       const netCollected = edps.filter(e => e.status === 'paid').reduce((acc, e) => acc + (Number(e.grossAmountCLP) || 0), 0);
       const edpPendingPay = edps.filter(e => e.status !== 'paid').reduce((acc, e) => acc + (Number(e.grossAmountCLP) || 0), 0);
+
       const totalReceivedCLP = advancePaidCLP + netCollected;
       const netPayableBalance = Math.max(0, budget - totalReceivedCLP);
-      return { budget, assignedBudget, increasesTotal, advanceTargetCLP, advancePaidCLP, advanceRemainingCLP, netCollected, edpPendingPay, totalReceivedCLP, netPayableBalance };
-    }
 
-    /* ===== Reporte Semanal: lógica y render ===== */
-    function getProjectPhotoPool(proj) {
-      const pool = [];
-      (proj.tasks || []).forEach(t => {
-        (t.photos || []).forEach((ph, idx) => {
-          const isObj = ph && typeof ph === 'object';
-          const key = isObj ? (ph.storagePath || ph.id || `${t.id}_${idx}`) : `${t.id}_str_${idx}`;
-          pool.push({
-            key, taskName: t.name || 'Partida',
-            uploadedAt: isObj ? (ph.uploadedAt || '') : '',
-            name: isObj ? (ph.name || `Foto ${idx + 1}`) : `Foto ${idx + 1}`,
-            photo: ph
-          });
-        });
-      });
-      return pool;
-    }
-
-    function openWeeklyReportModal(reportId = null) {
-      editingReportId = reportId;
-      const proj = getActiveProject();
-      ensureProjectFinance(proj);
-      const m = calcProjectMetrics(proj);
-      const reports = proj.weeklyReports || [];
-      const rep = reportId ? reports.find(r => r.id === reportId) : null;
-      const nextWeek = reports.length ? Math.max(...reports.map(r => Number(r.weekNumber) || 0)) + 1 : 1;
-
-      document.getElementById('report-modal-title').textContent = rep ? `Editar Reporte Semana ${rep.weekNumber}` : 'Nuevo reporte semanal';
-      document.getElementById('rep-week').value = rep ? rep.weekNumber : nextWeek;
-      document.getElementById('rep-date').value = rep ? (rep.cutDate || '') : new Date().toISOString().slice(0, 10);
-      document.getElementById('rep-status').value = rep ? (rep.statusLabel || 'En plazo') : 'En plazo';
-      document.getElementById('rep-pct').value = rep ? rep.overallPct : m.overall;
-      document.getElementById('rep-delta').value = rep ? (rep.deltaLabel || '') : '';
-      document.getElementById('rep-published').value = rep ? String(rep.published !== false) : 'true';
-      document.getElementById('rep-summary').value = rep ? (rep.summary || '') : '';
-      document.getElementById('rep-done').value = rep ? (rep.doneItems || []).join('\n') : '';
-      document.getElementById('rep-next').value = rep ? (rep.nextItems || []).join('\n') : '';
-      document.getElementById('rep-extras').value = rep ? (rep.extrasNote || '') : 'Sin aumentos nuevos en este corte.';
-
-      selectedReportPhotoKeys = new Set(rep && Array.isArray(rep.photoKeys) ? rep.photoKeys : []);
-      renderReportPhotoPicker(proj);
-      document.getElementById('report-modal').classList.add('open');
-    }
-
-    function renderReportPhotoPicker(proj) {
-      const picker = document.getElementById('rep-photo-picker');
-      const pool = getProjectPhotoPool(proj);
-      if (!pool.length) {
-        picker.innerHTML = '<p class="empty-msg" style="margin:0;">Aún no hay fotos cargadas en las partidas de esta obra.</p>';
-        return;
-      }
-      picker.innerHTML = pool.map(item => {
-        const selected = selectedReportPhotoKeys.has(item.key);
-        const isObj = item.photo && typeof item.photo === 'object';
-        const imgAttr = isObj && item.photo.storagePath
-          ? `data-photo-bucket="${escapeAttr(item.photo.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(item.photo.storagePath)}"`
-          : `src="${item.photo}"`;
-        return `
-          <div class="h3-picker-item ${selected ? 'selected' : ''}" onclick="toggleReportPhotoKey('${escapeAttr(item.key)}')">
-            <img ${imgAttr} alt="${escapeAttr(item.name)}" />
-            <strong style="color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.taskName)}</strong>
-            <span style="color:var(--muted);">${escapeHtml(formatDateCL(item.uploadedAt) || 'Sin fecha')}</span>
-          </div>
-        `;
-      }).join('');
-      hydratePhotoThumbs();
-    }
-
-    function toggleReportPhotoKey(key) {
-      if (selectedReportPhotoKeys.has(key)) selectedReportPhotoKeys.delete(key);
-      else selectedReportPhotoKeys.add(key);
-      renderReportPhotoPicker(getActiveProject());
-    }
-
-    function saveWeeklyReport() {
-      const proj = getActiveProject();
-      ensureProjectFinance(proj);
-      const weekNumber = Math.max(1, Number(document.getElementById('rep-week').value) || 1);
-      const cutDate = document.getElementById('rep-date').value || new Date().toISOString().slice(0, 10);
-      const statusLabel = document.getElementById('rep-status').value || 'En plazo';
-      const overallPct = Math.max(0, Math.min(100, Number(document.getElementById('rep-pct').value) || 0));
-      const deltaLabel = document.getElementById('rep-delta').value.trim();
-      const published = document.getElementById('rep-published').value === 'true';
-      const summary = document.getElementById('rep-summary').value.trim();
-      if (!summary) return alert('Ingresa un resumen ejecutivo para el reporte semanal.');
-
-      const doneItems = document.getElementById('rep-done').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const nextItems = document.getElementById('rep-next').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const extrasNote = document.getElementById('rep-extras').value.trim();
-      const fin = calcProjectFinance(proj);
-      const snapshotFinance = { budget: fin.budget, totalReceivedCLP: fin.totalReceivedCLP, netPayableBalance: fin.netPayableBalance };
-
-      const existing = editingReportId ? proj.weeklyReports.find(r => r.id === editingReportId) : null;
-      const entry = {
-        id: existing ? existing.id : ('rep_' + Date.now()),
-        weekNumber, cutDate, statusLabel, overallPct, deltaLabel, published, summary, doneItems, nextItems, extrasNote,
-        photoKeys: Array.from(selectedReportPhotoKeys),
-        financeSnapshot: existing && existing.published && existing.financeSnapshot ? existing.financeSnapshot : snapshotFinance,
-        ack: existing ? existing.ack : null,
-        updatedAt: new Date().toISOString().slice(0, 10)
+      return {
+        budget, assignedBudget, increasesTotal,
+        advanceTargetCLP, advancePaidCLP, advanceRemainingCLP,
+        netCollected, edpPendingPay, totalReceivedCLP, netPayableBalance
       };
-
-      if (existing) proj.weeklyReports = proj.weeklyReports.map(r => r.id === existing.id ? entry : r);
-      else proj.weeklyReports.unshift(entry);
-      proj.weeklyReports.sort((a, b) => (Number(b.weekNumber) || 0) - (Number(a.weekNumber) || 0));
-      state.activeReportId = entry.id;
-      proj.updatedAt = new Date().toISOString().slice(0, 10);
-      saveState(); closeModal('report-modal'); render();
-    }
-
-    function deleteWeeklyReport(reportId) {
-      if (!confirm('¿Eliminar este reporte semanal?')) return;
-      const proj = getActiveProject();
-      proj.weeklyReports = (proj.weeklyReports || []).filter(r => r.id !== reportId);
-      if (state.activeReportId === reportId) state.activeReportId = null;
-      saveState(); render();
-    }
-
-    function ackWeeklyReport(reportId) {
-      const proj = getActiveProject();
-      const rep = (proj.weeklyReports || []).find(r => r.id === reportId);
-      if (!rep) return;
-      const client = getClient(proj.clientId);
-      rep.ack = { by: currentProfile?.full_name || client?.name || 'Cliente', at: new Date().toLocaleString('es-CL') };
-      proj.updatedAt = new Date().toISOString().slice(0, 10);
-      saveState(); render();
-    }
-
-    function renderWeeklyReportSection(proj, isPortal) {
-      ensureProjectFinance(proj);
-      const allReports = [...(proj.weeklyReports || [])].sort((a, b) => (Number(b.weekNumber) || 0) - (Number(a.weekNumber) || 0));
-      const reports = isPortal ? allReports.filter(r => r.published !== false) : allReports;
-      const activeRep = reports.find(r => r.id === state.activeReportId) || reports[0] || null;
-      const pool = getProjectPhotoPool(proj);
-      const poolByKey = new Map(pool.map(x => [x.key, x]));
-
-      const selectorHtml = reports.length ? `
-        <div class="toolbar no-print" style="margin-bottom:14px;">
-          <div class="toolbar-group">
-            <label style="font-size:12px;font-weight:700;color:var(--navy);">Corte semanal:</label>
-            <select onchange="state.activeReportId=this.value;saveLocalOnly();render()">
-              ${reports.map(r => `<option value="${r.id}" ${activeRep && r.id === activeRep.id ? 'selected' : ''}>Semana ${String(r.weekNumber).padStart(2,'0')} · ${escapeHtml(formatDateCL(r.cutDate))} ${r.published === false ? '(Borrador)' : ''}</option>`).join('')}
-            </select>
-          </div>
-          ${!isPortal && activeRep ? `
-            <div class="toolbar-group">
-              <button class="btn-sm" onclick="openWeeklyReportModal('${activeRep.id}')">Editar corte</button>
-              <button class="btn-sm btn-danger" onclick="deleteWeeklyReport('${activeRep.id}')">Eliminar</button>
-            </div>
-          ` : ''}
-        </div>
-      ` : '';
-
-      const headerBar = `
-        <div class="toolbar no-print" style="margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0;font-size:17px;color:var(--navy);">Reporte semanal de avance</h2>
-            <div style="font-size:12.5px;color:var(--gray-arch);">Corte ejecutivo con respaldo visual y pulso financiero en CLP.</div>
-          </div>
-          ${!isPortal ? `<button class="btn-gold btn-sm" onclick="openWeeklyReportModal(null)">+ Nuevo corte semanal</button>` : ''}
-        </div>
-      `;
-
-      if (!activeRep) {
-        return `<section class="card">${headerBar}<p class="empty-msg" style="margin:0;">${isPortal ? 'Aún no hay reportes semanales publicados para esta obra.' : 'Aún no has creado un reporte semanal. Usa "+ Nuevo corte semanal" para publicar el primer cierre.'}</p></section>`;
-      }
-
-      const fin = activeRep.financeSnapshot || calcProjectFinance(proj);
-      const selectedPhotos = (activeRep.photoKeys || []).map(k => poolByKey.get(k)).filter(Boolean);
-
-      return `
-        <section class="card">
-          ${headerBar}
-          ${selectorHtml}
-          <article class="h3-report">
-            <header class="h3-report-header">
-              <div>
-                <div class="h3-brand">3H Ingeniería y Construcción · 3HTrack</div>
-                <h3 class="h3-project-title">${escapeHtml(proj.name)}</h3>
-                <div class="h3-cut-meta">Semana ${String(activeRep.weekNumber).padStart(2,'0')} · Corte ${escapeHtml(formatDateCL(activeRep.cutDate))}${activeRep.published === false ? ' · Borrador interno' : ''}</div>
-              </div>
-              <span class="h3-status-badge">${escapeHtml(activeRep.statusLabel || 'En plazo')}</span>
-            </header>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Avance general ponderado</div>
-              <div class="h3-progress-row">
-                <span class="h3-progress-value">${activeRep.overallPct}%</span>
-                ${activeRep.deltaLabel ? `<span class="h3-progress-delta">${escapeHtml(activeRep.deltaLabel)}</span>` : ''}
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${activeRep.overallPct}%"></div></div>
-              <p class="h3-exec-summary">${escapeHtml(activeRep.summary)}</p>
-            </div>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Resumen de trabajo</div>
-              <div class="h3-two-col">
-                <div class="h3-list-box">
-                  <h4>Ejecutado esta semana</h4>
-                  ${(activeRep.doneItems || []).length ? `<ul>${activeRep.doneItems.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>` : '<p class="empty-msg" style="margin:0;">Sin ítems registrados.</p>'}
-                </div>
-                <div class="h3-list-box">
-                  <h4>Próxima semana</h4>
-                  ${(activeRep.nextItems || []).length ? `<ul>${activeRep.nextItems.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>` : '<p class="empty-msg" style="margin:0;">Sin ítems registrados.</p>'}
-                </div>
-              </div>
-            </div>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Respaldo visual del corte</div>
-              ${selectedPhotos.length ? `
-                <div class="h3-photo-grid">
-                  ${selectedPhotos.map(item => {
-                    const isObj = item.photo && typeof item.photo === 'object';
-                    const imgAttr = isObj && item.photo.storagePath
-                      ? `data-photo-bucket="${escapeAttr(item.photo.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(item.photo.storagePath)}"`
-                      : `src="${item.photo}"`;
-                    return `
-                      <figure class="h3-photo-card">
-                        <img ${imgAttr} alt="${escapeAttr(item.name)}" onclick="openLightbox(this.src, '${escapeAttr(item.taskName + (item.uploadedAt ? ' · ' + formatDateCL(item.uploadedAt) : ''))}')" />
-                        <figcaption class="h3-photo-caption">
-                          <strong style="color:var(--navy);display:block;">${escapeHtml(item.taskName)}</strong>
-                          <span>${escapeHtml(formatDateCL(item.uploadedAt) || 'Evidencia de obra')}</span>
-                        </figcaption>
-                      </figure>
-                    `;
-                  }).join('')}
-                </div>
-              ` : '<p class="empty-msg" style="margin:0;">Sin fotografías seleccionadas para este corte.</p>'}
-            </div>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Pulso financiero (CLP)</div>
-              <div class="h3-finance-grid">
-                <div class="h3-fin-card"><div class="h3-fin-label">Presupuesto total</div><div class="h3-fin-val">${formatCLP(fin.budget)}</div></div>
-                <div class="h3-fin-card"><div class="h3-fin-label">Total recibido</div><div class="h3-fin-val">${formatCLP(fin.totalReceivedCLP)}</div></div>
-                <div class="h3-fin-card"><div class="h3-fin-label">Saldo por pagar</div><div class="h3-fin-val">${formatCLP(fin.netPayableBalance)}</div></div>
-              </div>
-              <p class="h3-exec-summary" style="font-size:12.5px;color:var(--gray-arch);margin:0;">${escapeHtml(activeRep.extrasNote || 'Sin aumentos nuevos en este corte.')}</p>
-            </div>
-
-            <div class="h3-section">
-              <p class="h3-exec-summary" style="margin:0 0 12px;">
-                Compartimos el cierre semanal de tu obra con el respaldo actualizado. Si tienes dudas sobre alguna partida o fotografía, puedes comentarlo en tu próximo corte.
-              </p>
-              ${activeRep.ack ? `
-                <div class="val-note" style="border-left-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700;">
-                  Recibido · Sin observaciones — Confirmado por ${escapeHtml(activeRep.ack.by)} (${escapeHtml(activeRep.ack.at)})
-                </div>
-              ` : (isPortal ? `
-                <button class="btn-primary no-print" style="width:100%;padding:11px 16px;" onclick="ackWeeklyReport('${activeRep.id}')">
-                  Recibido · Sin observaciones
-                </button>
-              ` : '<div class="val-note">Pendiente de confirmación de lectura por parte del cliente.</div>')}
-            </div>
-          </article>
-        </section>
-      `;
     }
 
     function registerPdfButton(pdfObj, title) {
@@ -1951,6 +1628,8 @@
       pdfRegistry.set(token, { pdfObj, title });
       return `<button class="btn-sm" onclick="openPdfByToken('${token}')">Ver PDF</button>`;
     }
+
+    const DOCS_STORAGE_BUCKET = 'project-docs';
 
     async function resolvePdfSrc(pdfObj, defaultBucket = STORAGE_BUCKET) {
       if (!pdfObj) return '';
@@ -1964,6 +1643,7 @@
           const fallback = await sb.storage.from(DOCS_STORAGE_BUCKET).createSignedUrl(pdfObj.storagePath, 3600);
           if (!fallback.error && fallback.data && fallback.data.signedUrl) return fallback.data.signedUrl;
         }
+        if (error) console.warn('No se pudo firmar URL en Storage:', primaryBucket, pdfObj.storagePath, error);
       }
       return '';
     }
@@ -1973,11 +1653,12 @@
       if (!entry) return;
       const { pdfObj, title } = entry;
       const src = await resolvePdfSrc(pdfObj, STORAGE_BUCKET);
-      if (!src) return alert('No se pudo abrir el comprobante PDF.');
+      if (!src) return alert('No se pudo abrir el comprobante PDF (sin archivo local ni enlace en nube).');
       document.getElementById('pdf-modal-title').textContent = title || pdfObj.name || 'Comprobante PDF';
       document.getElementById('pdf-frame').src = src;
       const dl = document.getElementById('pdf-download-link');
-      dl.href = src; dl.download = pdfObj.name || 'comprobante.pdf';
+      dl.href = src;
+      dl.download = pdfObj.name || 'comprobante.pdf';
       document.getElementById('pdf-modal').classList.add('open');
     }
 
@@ -1986,18 +1667,35 @@
       const doc = ((p.docs && p.docs[category]) || []).find(d => d.id === docId);
       if (!doc) return;
       const src = await resolvePdfSrc(doc, DOCS_STORAGE_BUCKET);
-      if (!src) return alert('No se pudo abrir el PDF desde Storage.');
+      if (!src) return alert('No se pudo abrir el PDF desde Storage (verifica que exista en project-docs o tenga permisos de lectura).');
       const a = document.createElement('a');
-      a.href = src; a.download = doc.name || 'documento.pdf'; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      document.body.appendChild(a); a.click(); a.remove();
+      a.href = src;
+      a.download = doc.name || 'documento.pdf';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     async function uploadPdfReceipt(file, folder, recordId) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${getActiveProject().id}/${folder}/${recordId}_${Date.now()}_${safeName}`;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { contentType: file.type || 'application/pdf', upsert: true });
-      if (error) { alert('No se pudo subir el comprobante PDF: ' + (error.message || error)); throw error; }
-      return { name: file.name, bucket: STORAGE_BUCKET, storagePath: path, uploadedAt: new Date().toISOString().slice(0, 10) };
+
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, {
+        contentType: file.type || 'application/pdf',
+        upsert: true
+      });
+      if (error) {
+        alert('No se pudo subir el comprobante PDF a Supabase Storage: ' + (error.message || error));
+        throw error;
+      }
+      return {
+        name: file.name,
+        bucket: STORAGE_BUCKET,
+        storagePath: path,
+        uploadedAt: new Date().toISOString().slice(0, 10)
+      };
     }
 
     function getSortedFilteredTasks(proj) {
@@ -2035,7 +1733,9 @@
           ${increases.length ? `
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Código</th><th>Fecha</th><th>Motivo</th><th>Monto</th>${!isPortal ? '<th class="no-print">Acciones</th>' : ''}</tr></thead>
+                <thead>
+                  <tr><th>Código</th><th>Fecha</th><th>Motivo</th><th>Monto</th>${!isPortal ? '<th class="no-print">Acciones</th>' : ''}</tr>
+                </thead>
                 <tbody>
                   ${increases.map(inc => `
                     <tr>
@@ -2044,22 +1744,35 @@
                       <td>${escapeHtml(inc.description)}</td>
                       <td><strong>+${formatCLP(inc.amountCLP)}</strong></td>
                       ${!isPortal ? `<td class="no-print" style="white-space:nowrap;"><button class="btn-sm" onclick="openIncreaseModal('${inc.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteIncrease('${inc.id}')">✕</button></td>` : ''}
-                    </tr>`).join('')}
+                    </tr>
+                  `).join('')}
                 </tbody>
               </table>
-            </div>` : '<p class="empty-msg" style="margin:0;">Sin aumentos de obra registrados.</p>'}
-        </section>`;
+            </div>
+          ` : '<p class="empty-msg" style="margin:0;">Sin aumentos de obra registrados.</p>'}
+        </section>
+      `;
     }
 
     function renderFinanceSection(proj, isPortal, showMoney) {
       if (!showMoney) return '';
       pdfRegistry.clear();
       const fin = calcProjectFinance(proj);
-      const installments = proj.finance.advance.installments || [];
+      const adv = proj.finance.advance;
+      const installments = adv.installments || [];
       const edps = proj.finance.paymentStates;
+
       const deposits = [
-        ...installments.map(it => ({ id: it.id, kind: 'advance', date: it.date, code: it.reference || 'ABONO-ANT', concept: 'Pago parcial de anticipo', notes: it.notes || '', amount: Number(it.amountCLP) || 0, pdf: it.pdf || null })),
-        ...edps.filter(e => e.status === 'paid').map(e => ({ id: e.id, kind: 'edp', date: e.date, code: e.code, concept: `Estado de Pago: ${e.milestoneLabel}`, notes: e.notes || '', amount: Number(e.grossAmountCLP) || 0, pdf: e.receiptPdf || null }))
+        ...installments.map(it => ({
+          id: it.id, kind: 'advance', date: it.date, code: it.reference || 'ABONO-ANT',
+          concept: 'Pago parcial de anticipo', notes: it.notes || '', amount: Number(it.amountCLP) || 0,
+          pdf: it.pdf || null
+        })),
+        ...edps.filter(e => e.status === 'paid').map(e => ({
+          id: e.id, kind: 'edp', date: e.date, code: e.code,
+          concept: `Estado de Pago: ${e.milestoneLabel}`, notes: e.notes || '', amount: Number(e.grossAmountCLP) || 0,
+          pdf: e.receiptPdf || null
+        }))
       ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
       return `
@@ -2068,43 +1781,135 @@
             <div>
               <h2 style="margin:0;font-size:17px;color:var(--navy);">Anticipo parcializado, Estados de Pago (EDP) y Respaldo PDF</h2>
               <div style="font-size:12.5px;color:var(--gray-arch);margin-top:2px;">
-                Anticipo pactado: <strong>${formatCLP(fin.advanceTargetCLP)}</strong> · Abonado: <strong>${formatCLP(fin.advancePaidCLP)}</strong> · Saldo anticipo: <strong>${formatCLP(fin.advanceRemainingCLP)}</strong> · Total recibido: <strong>${formatCLP(fin.totalReceivedCLP)}</strong>
+                Anticipo pactado: <strong>${formatCLP(fin.advanceTargetCLP)}</strong> ·
+                Abonado: <strong>${formatCLP(fin.advancePaidCLP)}</strong> ·
+                Saldo anticipo: <strong>${formatCLP(fin.advanceRemainingCLP)}</strong> ·
+                Total recibido: <strong>${formatCLP(fin.totalReceivedCLP)}</strong>
               </div>
             </div>
-            ${!isPortal ? `<div class="toolbar-group no-print"><button class="btn-sm" onclick="openAdvanceModal()">Configurar anticipo</button><button class="btn-gold btn-sm" onclick="openInstallmentModal()">+ Abono anticipo</button><button class="btn-primary btn-sm" onclick="openEdpModal()">+ Nuevo EDP</button></div>` : ''}
+            ${!isPortal ? `
+              <div class="toolbar-group no-print">
+                <button class="btn-sm" onclick="openAdvanceModal()">Configurar anticipo</button>
+                <button class="btn-gold btn-sm" onclick="openInstallmentModal()">+ Abono anticipo</button>
+                <button class="btn-primary btn-sm" onclick="openEdpModal()">+ Nuevo EDP</button>
+              </div>
+            ` : ''}
           </div>
+
           <div class="subpanel">
             <h3>Pagos parcializados del anticipo</h3>
-            ${installments.length ? `<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Referencia</th><th>Monto</th><th>PDF</th>${!isPortal ? '<th class="no-print">Acciones</th>' : ''}</tr></thead><tbody>${installments.map(it => `<tr><td>${escapeHtml(formatDateCL(it.date) || '—')}</td><td><strong>${escapeHtml(it.reference || 'Abono')}</strong>${it.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(it.notes)}</div>` : ''}</td><td><strong>${formatCLP(it.amountCLP)}</strong></td><td>${registerPdfButton(it.pdf, `Anticipo — ${it.reference || it.date}`)}</td>${!isPortal ? `<td class="no-print" style="white-space:nowrap;"><button class="btn-sm" onclick="openInstallmentModal('${it.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteInstallment('${it.id}')">✕</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="empty-msg" style="margin:0;">Sin abonos parciales de anticipo registrados.</p>'}
+            ${installments.length ? `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Fecha</th><th>Referencia</th><th>Monto</th><th>PDF</th>${!isPortal ? '<th class="no-print">Acciones</th>' : ''}</tr>
+                  </thead>
+                  <tbody>
+                    ${installments.map(it => `
+                      <tr>
+                        <td>${escapeHtml(formatDateCL(it.date) || '—')}</td>
+                        <td><strong>${escapeHtml(it.reference || 'Abono')}</strong>${it.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(it.notes)}</div>` : ''}</td>
+                        <td><strong>${formatCLP(it.amountCLP)}</strong></td>
+                        <td>${registerPdfButton(it.pdf, `Anticipo — ${it.reference || it.date}`)}</td>
+                        ${!isPortal ? `<td class="no-print" style="white-space:nowrap;"><button class="btn-sm" onclick="openInstallmentModal('${it.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteInstallment('${it.id}')">✕</button></td>` : ''}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<p class="empty-msg" style="margin:0;">Sin abonos parciales de anticipo registrados.</p>'}
           </div>
+
           <div class="subpanel">
             <h3>Estados de Pago (EDP)</h3>
-            ${edps.length ? `<div class="table-wrap"><table><thead><tr><th>Código</th><th>Fecha</th><th>Hito</th><th>Monto</th><th>Estado</th><th>Comprobante PDF</th>${!isPortal ? '<th class="no-print">Acciones</th>' : ''}</tr></thead><tbody>${edps.map(e => `<tr><td><strong>${escapeHtml(e.code)}</strong></td><td>${escapeHtml(formatDateCL(e.date) || '—')}</td><td>${escapeHtml(e.milestoneLabel)}${renderEdpTriggerBadge(proj, e)}</td><td><strong>${formatCLP(e.grossAmountCLP)}</strong></td><td>${edpStatusBadge(e.status)}</td><td>${registerPdfButton(e.receiptPdf, `${e.code} — Comprobante`)}</td>${!isPortal ? `<td class="no-print" style="white-space:nowrap;"><button class="btn-sm" onclick="openEdpModal('${e.id}')">Editar</button> ${e.status !== 'paid' ? `<button class="btn-sm btn-primary" onclick="setEdpStatus('${e.id}', 'paid')">Pagado</button>` : ''} <button class="btn-sm btn-danger" onclick="deleteEdp('${e.id}')">✕</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="empty-msg" style="margin:0;">Sin Estados de Pago registrados.</p>'}
+            ${edps.length ? `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Código</th><th>Fecha</th><th>Hito</th><th>Monto</th><th>Estado</th><th>Comprobante PDF</th>${!isPortal ? '<th class="no-print">Acciones</th>' : ''}</tr>
+                  </thead>
+                  <tbody>
+                    ${edps.map(e => `
+                      <tr>
+                        <td><strong>${escapeHtml(e.code)}</strong></td>
+                        <td>${escapeHtml(formatDateCL(e.date) || '—')}</td>
+                        <td>${escapeHtml(e.milestoneLabel)}${renderEdpTriggerBadge(proj, e)}</td>
+                        <td><strong>${formatCLP(e.grossAmountCLP)}</strong></td>
+                        <td>${edpStatusBadge(e.status)}</td>
+                        <td>${registerPdfButton(e.receiptPdf, `${e.code} — Comprobante`)}</td>
+                        ${!isPortal ? `
+                          <td class="no-print" style="white-space:nowrap;">
+                            <button class="btn-sm" onclick="openEdpModal('${e.id}')">Editar</button>
+                            ${e.status !== 'paid' ? `<button class="btn-sm btn-primary" onclick="setEdpStatus('${e.id}', 'paid')">Pagado</button>` : ''}
+                            <button class="btn-sm btn-danger" onclick="deleteEdp('${e.id}')">✕</button>
+                          </td>` : ''}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<p class="empty-msg" style="margin:0;">Sin Estados de Pago registrados.</p>'}
           </div>
+
           <div class="subpanel">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <h3 style="margin:0;">Respaldo consolidado de depósitos recibidos (PDF)</h3>
               <button class="btn-sm btn-gold no-print" onclick="window.print()">Guardar / Imprimir PDF</button>
             </div>
-            ${deposits.length ? `<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia / Código</th><th>Concepto</th><th>Monto</th><th>PDF</th></tr></thead><tbody>${deposits.map(d => `<tr><td>${escapeHtml(formatDateCL(d.date) || '—')}</td><td><span class="badge ${d.kind === 'advance' ? 'b-prog' : 'b-done'}">${d.kind === 'advance' ? 'Anticipo' : 'EDP'}</span></td><td><strong>${escapeHtml(d.code)}</strong></td><td>${escapeHtml(d.concept)}</td><td><strong>${formatCLP(d.amount)}</strong></td><td>${registerPdfButton(d.pdf, `${d.code} — Respaldo`)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty-msg" style="margin:0;">Aún no hay depósitos recibidos registrados.</p>'}
+            ${deposits.length ? `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Fecha</th><th>Tipo</th><th>Referencia / Código</th><th>Concepto</th><th>Monto</th><th>PDF</th></tr>
+                  </thead>
+                  <tbody>
+                    ${deposits.map(d => `
+                      <tr>
+                        <td>${escapeHtml(formatDateCL(d.date) || '—')}</td>
+                        <td><span class="badge ${d.kind === 'advance' ? 'b-prog' : 'b-done'}">${d.kind === 'advance' ? 'Anticipo' : 'EDP'}</span></td>
+                        <td><strong>${escapeHtml(d.code)}</strong></td>
+                        <td>${escapeHtml(d.concept)}</td>
+                        <td><strong>${formatCLP(d.amount)}</strong></td>
+                        <td>${registerPdfButton(d.pdf, `${d.code} — Respaldo`)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<p class="empty-msg" style="margin:0;">Aún no hay depósitos recibidos registrados.</p>'}
           </div>
+
           <div class="kpi-total-pill" style="margin-top:14px;padding:10px 12px;font-size:13px;flex-wrap:wrap;">
             <span><strong>Saldo por pagar de la obra</strong> (Total ${formatCLP(fin.budget)} − Anticipo abonado ${formatCLP(fin.advancePaidCLP)} − EDP pagados ${formatCLP(fin.netCollected)})</span>
             <strong style="font-size:16px;color:var(--navy);">${formatCLP(fin.netPayableBalance)}</strong>
           </div>
-        </section>`;
+        </section>
+      `;
     }
 
     function renderDocBox(proj, category, title, isPortal) {
       const items = (proj.docs && proj.docs[category]) || [];
       return `
         <div class="doc-box">
-          <h3><span>${title}</span>${!isPortal ? `<label class="btn btn-sm no-print">+ PDF<input type="file" accept="application/pdf" style="display:none;" onchange="uploadPDF('${category}', event)" /></label>` : ''}</h3>
+          <h3>
+            <span>${title}</span>
+            ${!isPortal ? `<label class="btn btn-sm no-print">+ PDF<input type="file" accept="application/pdf" style="display:none;" onchange="uploadPDF('${category}', event)" /></label>` : ''}
+          </h3>
           ${items.length ? items.map(d => {
             const hasSrc = Boolean(d.dataUrl || d.url || d.storagePath);
-            return `<div class="doc-item"><span>📄 ${escapeHtml(d.name)}</span><div style="display:flex;gap:4px;">${hasSrc ? `<button type="button" class="btn btn-sm" onclick="openDocFile('${category}', '${d.id}')">Descargar</button>` : `<span class="badge b-pend">Omitido</span>`}${!isPortal ? `<button class="btn-sm btn-danger no-print" onclick="deletePDF('${category}', '${d.id}')">✕</button>` : ''}</div></div>`;
+            return `
+            <div class="doc-item">
+              <span>📄 ${escapeHtml(d.name)}${!hasSrc ? ' <small style="color:var(--muted);">(sin binario)</small>' : ''}</span>
+              <div style="display:flex;gap:4px;">
+                ${hasSrc
+                  ? `<button type="button" class="btn btn-sm" onclick="openDocFile('${category}', '${d.id}')">Descargar</button>`
+                  : `<span class="badge b-pend">Omitido</span>`}
+                ${!isPortal ? `<button class="btn-sm btn-danger no-print" onclick="deletePDF('${category}', '${d.id}')">✕</button>` : ''}
+              </div>
+            </div>`;
           }).join('') : '<p class="empty-msg" style="margin:4px 0;">Sin archivos cargados.</p>'}
-        </div>`;
+        </div>
+      `;
     }
 
     function renderObras(isPortal) {
@@ -2115,30 +1920,98 @@
       const sup = proj.supervisor || {};
       const waUrl = buildWhatsAppUrl(sup.phone, `Hola ${sup.name || ''}, te escribo por la obra "${proj.name}" (${proj.location || 'sin ubicación'}).`);
       const tasks = getSortedFilteredTasks(proj);
+
+      const clientBoxHtml = client ? `
+        <div class="meta-box">
+          <div class="meta-box-title">Cliente</div>
+          <div class="meta-row">
+            <span class="meta-item"><strong>Nombre:</strong> ${escapeHtml(client.name)}</span>
+            <span class="meta-item"><strong>Correo:</strong> ${escapeHtml(client.email || '—')}</span>
+            <span class="meta-item"><strong>Celular:</strong> ${escapeHtml(client.phone || '—')}</span>
+          </div>
+        </div>` : `
+        <div class="meta-box">
+          <div class="meta-box-title">Cliente</div>
+          <div class="meta-row"><span class="meta-item">Sin asignar</span></div>
+        </div>`;
+
+      const supervisorBoxHtml = `
+        <div class="meta-box encargado">
+          <div class="meta-box-title">Personal a cargo (3H)</div>
+          <div class="meta-row">
+            <span class="meta-item"><strong>A cargo:</strong> ${escapeHtml(sup.name || 'Sin asignar')}</span>
+            <span class="meta-item"><strong>Correo enc.:</strong> ${escapeHtml(sup.email || '—')}</span>
+            <span class="meta-item"><strong>Celular enc.:</strong> ${escapeHtml(sup.phone || '—')}</span>
+          </div>
+          ${waUrl ? `<div class="meta-wa-wrap no-print"><a class="btn btn-sm btn-gold" href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp</a></div>` : ''}
+        </div>`;
+
       const isProjectDone = m.total > 0 && m.overall >= 100;
       const logoSrc = state.logoDataUrl || DEFAULT_LOGO_SRC;
 
-      const clientBoxHtml = client ? `<div class="meta-box"><div class="meta-box-title">Cliente</div><div class="meta-row"><span class="meta-item"><strong>Nombre:</strong> ${escapeHtml(client.name)}</span><span class="meta-item"><strong>Correo:</strong> ${escapeHtml(client.email || '—')}</span><span class="meta-item"><strong>Celular:</strong> ${escapeHtml(client.phone || '—')}</span></div></div>` : `<div class="meta-box"><div class="meta-box-title">Cliente</div><div class="meta-row"><span class="meta-item">Sin asignar</span></div></div>`;
-      const supervisorBoxHtml = `<div class="meta-box encargado"><div class="meta-box-title">Personal a cargo (3H)</div><div class="meta-row"><span class="meta-item"><strong>A cargo:</strong> ${escapeHtml(sup.name || 'Sin asignar')}</span><span class="meta-item"><strong>Correo enc.:</strong> ${escapeHtml(sup.email || '—')}</span><span class="meta-item"><strong>Celular enc.:</strong> ${escapeHtml(sup.phone || '—')}</span></div>${waUrl ? `<div class="meta-wa-wrap no-print"><a class="btn btn-sm btn-gold" href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp</a></div>` : ''}</div>`;
-
-      const clientBannerHtml = isPortal ? (isProjectDone
-        ? `<div class="h3-banner h3-banner--done"><img src="${logoSrc}" alt="3H" class="h3-banner__logo" onerror="this.style.display='none'" /><div><span class="h3-banner__tag">Obra finalizada · 100%</span><h2 class="h3-banner__title">¡Gracias por confiar en 3H Ingeniería y Construcción!</h2><p class="h3-banner__text">Tu obra <strong>${escapeHtml(proj.name)}</strong> ha concluido con éxito.</p></div></div>`
-        : `<div class="h3-banner"><img src="${logoSrc}" alt="3H" class="h3-banner__logo" onerror="this.style.display='none'" /><div><span class="h3-banner__tag">Seguimiento digital en tiempo real</span><h2 class="h3-banner__title">Bienvenido${client ? `, ${escapeHtml(client.name)}` : ''} a tu espacio en 3HTrack</h2><p class="h3-banner__text">En <strong>3H Ingeniería y Construcción</strong> unimos cercanía en terreno con vanguardia digital para que sigas cada avance, fotografía y respaldo de tu obra.</p></div></div>`
+      const clientBannerHtml = isPortal ? (
+        isProjectDone ? `
+          <div class="h3-banner h3-banner--done">
+            <img src="${logoSrc}" alt="3H Ingeniería y Construcción" class="h3-banner__logo" onerror="this.style.display='none'" />
+            <div>
+              <span class="h3-banner__tag">Obra finalizada · 100%</span>
+              <h2 class="h3-banner__title">¡Gracias por confiar en 3H Ingeniería y Construcción!</h2>
+              <p class="h3-banner__text">
+                Tu obra <strong>${escapeHtml(proj.name)}</strong> ha concluido con éxito. Todo el historial, fotografías y respaldos quedan disponibles aquí para cuando los necesites. ¡Fue un gusto construir juntos!
+              </p>
+            </div>
+          </div>
+        ` : `
+          <div class="h3-banner">
+            <img src="${logoSrc}" alt="3H Ingeniería y Construcción" class="h3-banner__logo" onerror="this.style.display='none'" />
+            <div>
+              <span class="h3-banner__tag">Seguimiento digital en tiempo real</span>
+              <h2 class="h3-banner__title">Bienvenido${client ? `, ${escapeHtml(client.name)}` : ''} a tu espacio en 3HTrack</h2>
+              <p class="h3-banner__text">
+                En <strong>3H Ingeniería y Construcción</strong> unimos cercanía en terreno con vanguardia digital para que sigas cada avance, fotografía y respaldo de tu obra desde cualquier lugar, con total transparencia.
+              </p>
+            </div>
+          </div>
+        `
       ) : '';
-
-      const sub = state.projectSubTab || 'partidas';
-      const finCount = (proj.finance?.advance?.installments || []).length + (proj.finance?.paymentStates || []).length;
-      const docCount = (proj.docs?.presupuesto?.length || 0) + (proj.docs?.planos?.length || 0) + (proj.docs?.tecnica?.length || 0);
-      const repCount = (proj.weeklyReports || []).length;
 
       return `
         ${isPortal ? `<div class="portal-banner"><div><strong>Portal Cliente</strong></div>${isClientRole() ? '' : `<button class="btn-outline-light btn-sm" onclick="switchTab('obras')">Volver a Obras</button>`}</div>` : ''}
         ${clientBannerHtml}
         <section class="card">
-          ${!isPortal ? `<div class="toolbar no-print" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);"><div class="toolbar-group"><label style="font-size:12px;font-weight:700;color:var(--navy);">Obra activa:</label><select onchange="switchProject(this.value)">${state.projects.map(p => `<option value="${p.id}" ${p.id===proj.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select></div><div class="toolbar-group"><button class="btn-sm" onclick="openWelcomeModal('${proj.clientId || ''}')">Bienvenida cliente</button><button class="btn-sm" onclick="openProjectModal('${proj.id}')">Editar obra</button>${state.projects.length > 1 ? `<button class="btn-danger btn-sm" onclick="deleteProject('${proj.id}')">Eliminar obra</button>` : ''}<button class="btn-gold btn-sm" onclick="openProjectModal(null)">+ Nueva obra</button></div></div>` : ''}
+          ${!isPortal ? `
+            <div class="toolbar no-print" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+              <div class="toolbar-group">
+                <label style="font-size:12px;font-weight:700;color:var(--navy);">Obra activa:</label>
+                <select onchange="switchProject(this.value)">${state.projects.map(p => `<option value="${p.id}" ${p.id===proj.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn-sm" onclick="openWelcomeModal('${proj.clientId || ''}')">Bienvenida cliente</button>
+                <button class="btn-sm" onclick="openProjectModal('${proj.id}')">Editar obra</button>
+                ${state.projects.length > 1 ? `<button class="btn-danger btn-sm" onclick="deleteProject('${proj.id}')">Eliminar obra</button>` : ''}
+                <button class="btn-gold btn-sm" onclick="openProjectModal(null)">+ Nueva obra</button>
+              </div>
+            </div>` : ''}
           <div class="project-header">
-            <div><h1>${escapeHtml(proj.name)}</h1><div class="obra-meta-grid"><div class="meta-box"><div class="meta-box-title">Datos de la obra</div><div class="meta-row"><span class="meta-item"><strong>Ubicación:</strong> ${escapeHtml(proj.location || '—')}</span>${proj.mapQuery ? `<span class="meta-item" style="font-size:11.5px;color:var(--muted);"><strong>GPS / Mapa:</strong> ${escapeHtml(proj.mapQuery)}</span>` : ''}<span class="meta-item"><strong>Actualización:</strong> ${escapeHtml(formatDateCL(proj.updatedAt))}</span></div></div>${clientBoxHtml}${supervisorBoxHtml}</div></div>
-            <aside class="header-map-card"><div class="header-map-head"><span class="header-map-title">Mapa en Google Maps</span><div class="no-print"><button class="btn-sm" onclick="openLocationModal()">Editar</button> <a class="btn btn-sm btn-gold" id="header-gmaps-link" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Abrir</a></div></div><div id="header-map-wrap" class="map-frame-wrap"></div></aside>
+            <div>
+              <h1>${escapeHtml(proj.name)}</h1>
+              <div class="obra-meta-grid">
+                <div class="meta-box">
+                  <div class="meta-box-title">Datos de la obra</div>
+                  <div class="meta-row">
+                    <span class="meta-item"><strong>Ubicación:</strong> ${escapeHtml(proj.location || '—')}</span>
+                    ${proj.mapQuery ? `<span class="meta-item" style="font-size:11.5px;color:var(--muted);"><strong>GPS / Mapa:</strong> ${escapeHtml(proj.mapQuery)}</span>` : ''}
+                    <span class="meta-item"><strong>Actualización:</strong> ${escapeHtml(formatDateCL(proj.updatedAt))}</span>
+                  </div>
+                </div>
+                ${clientBoxHtml}
+                ${supervisorBoxHtml}
+              </div>
+            </div>
+            <aside class="header-map-card">
+              <div class="header-map-head"><span class="header-map-title">Mapa en Google Maps</span><div class="no-print"><button class="btn-sm" onclick="openLocationModal()">Editar</button> <a class="btn btn-sm btn-gold" id="header-gmaps-link" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Abrir</a></div></div>
+              <div id="header-map-wrap" class="map-frame-wrap"></div>
+            </aside>
           </div>
         </section>
 
@@ -2149,56 +2022,181 @@
           <div class="kpi"><div class="kpi-label">Presupuesto Total</div><div class="kpi-val">${formatCLP(m.totalBudget)}</div><div class="kpi-sub">Asignado: ${formatCLP(m.assignedBudget)} · Aumentos: +${formatCLP(m.increasesTotal)}</div></div>
         </section>
 
-        <div class="subtabs" role="tablist">
-          <button type="button" class="subtab-btn ${sub === 'partidas' ? 'active' : ''}" onclick="switchProjectSubTab('partidas')">Partidas (${tasks.length})</button>
-          <button type="button" class="subtab-btn ${sub === 'reporte' ? 'active' : ''}" onclick="switchProjectSubTab('reporte')">Reporte Semanal (${repCount})</button>
-          <button type="button" class="subtab-btn ${sub === 'finanzas' ? 'active' : ''}" onclick="switchProjectSubTab('finanzas')">Anticipos y EDP (${finCount})</button>
-          <button type="button" class="subtab-btn ${sub === 'documentos' ? 'active' : ''}" onclick="switchProjectSubTab('documentos')">Documentos PDF (${docCount})</button>
-        </div>
-
-        <div class="print-panel" style="display:${sub === 'partidas' ? 'block' : 'none'};">
-          <section class="card">
-            <div class="toolbar no-print">
-              <div class="toolbar-group">
-                <select onchange="state.filterStatus=this.value;saveLocalOnly();render()"><option value="all" ${state.filterStatus==='all'?'selected':''}>Estado: Todas</option><option value="pending" ${state.filterStatus==='pending'?'selected':''}>Pendientes</option><option value="progress" ${state.filterStatus==='progress'?'selected':''}>En ejecución</option><option value="done" ${state.filterStatus==='done'?'selected':''}>Completadas</option></select>
-                <select onchange="state.sortMode=this.value;saveLocalOnly();render()"><option value="manual" ${state.sortMode==='manual'?'selected':''}>Orden manual</option><option value="progress_asc" ${state.sortMode==='progress_asc'?'selected':''}>Avance: menor a mayor</option><option value="progress_desc" ${state.sortMode==='progress_desc'?'selected':''}>Avance: mayor a menor</option><option value="cost_desc" ${state.sortMode==='cost_desc'?'selected':''}>Valor: mayor a menor</option><option value="cost_asc" ${state.sortMode==='cost_asc'?'selected':''}>Valor: menor a mayor</option><option value="name_asc" ${state.sortMode==='name_asc'?'selected':''}>Nombre: A–Z</option><option value="name_desc" ${state.sortMode==='name_desc'?'selected':''}>Nombre: Z–A</option></select>
-              </div>
-              ${!isPortal ? `<button class="btn-primary btn-sm no-print" onclick="openTaskModal()">+ Nueva partida</button>` : ''}
+        ${(() => {
+          const sub = state.projectSubTab || 'partidas';
+          const finCount = (proj.finance?.advance?.installments || []).length + (proj.finance?.paymentStates || []).length;
+          const docCount = (proj.docs?.presupuesto?.length || 0) + (proj.docs?.planos?.length || 0) + (proj.docs?.tecnica?.length || 0);
+          return `
+            <div class="subtabs" role="tablist" aria-label="Secciones de la obra">
+              <button type="button" class="subtab-btn ${sub === 'partidas' ? 'active' : ''}" onclick="switchProjectSubTab('partidas')">Partidas (${tasks.length})</button>
+              <button type="button" class="subtab-btn ${sub === 'finanzas' ? 'active' : ''}" onclick="switchProjectSubTab('finanzas')">Anticipos y EDP (${finCount})</button>
+              <button type="button" class="subtab-btn ${sub === 'documentos' ? 'active' : ''}" onclick="switchProjectSubTab('documentos')">Documentos PDF (${docCount})</button>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr>${!isPortal && state.sortMode === 'manual' ? '<th>Orden</th>' : ''}<th>Partida</th><th>Estado</th><th>Validación</th><th>Valor</th><th>Avance</th><th>Fotos</th><th class="no-print">Acciones</th></tr></thead>
-                <tbody>
-                  ${tasks.map(t => {
-                    const st = taskStatus(t); const histCount = (t.validationHistory || []).length; const photos = t.photos || [];
-                    const isValuedProject = proj.tasksValued !== false;
-                    return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
-                      ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
-                      <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
-                      <td><span class="badge ${st.cls}">${st.label}</span></td>
-                      <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
-                      <td>${(!isValuedProject && !t.isIncrease) ? '' : formatCLP(t.cost)}</td>
-                      <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
-                      <td style="white-space:nowrap;">${photos.length ? `<button type="button" class="btn-sm" onclick="openPhotosModal('${t.id}', ${isPortal})">Ver (${photos.length})</button>` : '0'} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
-                      <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
-                    </tr>`;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </section>
-          ${renderBudgetIncreasesSection(proj, m, isPortal)}
-        </div>
 
-        <div class="print-panel" style="display:${sub === 'reporte' ? 'block' : 'none'};">${renderWeeklyReportSection(proj, isPortal)}</div>
-        <div class="print-panel" style="display:${sub === 'finanzas' ? 'block' : 'none'};">${renderFinanceSection(proj, isPortal, true)}</div>
-        <div class="print-panel" style="display:${sub === 'documentos' ? 'block' : 'none'};">
-          <section class="card"><h2 style="margin:0 0 12px;font-size:17px;color:var(--navy);">Documentación de la obra (PDF)</h2><div class="docs-grid">${renderDocBox(proj, 'presupuesto', 'Presupuesto (PDF)', isPortal)}${renderDocBox(proj, 'planos', 'Planos (PDF)', isPortal)}${renderDocBox(proj, 'tecnica', 'Documentación técnica', isPortal)}</div></section>
-        </div>`;
+            <div class="print-panel" style="display:${sub === 'partidas' ? 'block' : 'none'};">
+              <section class="card">
+                <div class="toolbar no-print">
+                  <div class="toolbar-group">
+                    <select onchange="state.filterStatus=this.value;saveLocalOnly();render()">
+                      <option value="all" ${state.filterStatus==='all'?'selected':''}>Estado: Todas</option>
+                      <option value="pending" ${state.filterStatus==='pending'?'selected':''}>Pendientes</option>
+                      <option value="progress" ${state.filterStatus==='progress'?'selected':''}>En ejecución</option>
+                      <option value="done" ${state.filterStatus==='done'?'selected':''}>Completadas</option>
+                    </select>
+                    <select onchange="state.sortMode=this.value;saveLocalOnly();render()">
+                      <option value="manual" ${state.sortMode==='manual'?'selected':''}>Orden manual</option>
+                      <option value="progress_asc" ${state.sortMode==='progress_asc'?'selected':''}>Avance: menor a mayor</option>
+                      <option value="progress_desc" ${state.sortMode==='progress_desc'?'selected':''}>Avance: mayor a menor</option>
+                      <option value="cost_desc" ${state.sortMode==='cost_desc'?'selected':''}>Valor: mayor a menor</option>
+                      <option value="cost_asc" ${state.sortMode==='cost_asc'?'selected':''}>Valor: menor a mayor</option>
+                      <option value="name_asc" ${state.sortMode==='name_asc'?'selected':''}>Nombre: A–Z</option>
+                      <option value="name_desc" ${state.sortMode==='name_desc'?'selected':''}>Nombre: Z–A</option>
+                    </select>
+                  </div>
+                  ${!isPortal ? `<button class="btn-primary btn-sm no-print" onclick="openTaskModal()">+ Nueva partida</button>` : ''}
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        ${!isPortal && state.sortMode === 'manual' ? '<th>Orden</th>' : ''}
+                        <th>Partida</th><th>Estado</th><th>Validación</th><th>Valor</th><th>Avance</th><th>Fotos</th><th class="no-print">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${(() => { const isValuedProject = proj.tasksValued !== false; return tasks.map(t => {
+                        const st = taskStatus(t);
+                        const histCount = Array.isArray(t.validationHistory) ? t.validationHistory.length : 0;
+                        const photos = t.photos || [];
+                        const omittedCount = Number(t.photosOmitidasCount) || 0;
+                        return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
+                          ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
+                          <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
+                          <td><span class="badge ${st.cls}">${st.label}</span></td>
+                          <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
+                          <td>${(!isValuedProject && !t.isIncrease) ? '' : formatCLP(t.cost)}</td>
+                          <td><div class="slider-row">${isPortal ? `<div class="progress-bar" style="margin:0;flex:1;"><div class="progress-fill" style="width:${t.progress}%"></div></div>` : `<input type="range" min="0" max="100" value="${t.progress}" onchange="handleProgressChange('${t.id}', this)" />`}<span class="pct-label">${t.progress}%</span></div></td>
+                          <td style="white-space:nowrap;">${photos.length ? (() => {
+                            const p0 = photos[0];
+                            const p0Date = (p0 && typeof p0 === 'object' && p0.uploadedAt) ? formatDateCL(p0.uploadedAt) : '';
+                            const imgHtml = typeof p0 === 'string'
+                              ? `<img class="thumb" src="${p0}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`
+                              : `<img class="thumb" data-photo-bucket="${escapeAttr(p0.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(p0.storagePath || '')}" onclick="openPhotosModal('${t.id}', ${isPortal})" />`;
+                            return `<span class="thumb-wrap">${imgHtml}${p0Date ? `<span class="thumb-date">${escapeHtml(p0Date)}</span>` : ''}</span>`;
+                          })() : ''} ${photos.length ? `<button type="button" class="btn-sm" onclick="openPhotosModal('${t.id}', ${isPortal})">Ver (${photos.length})</button>` : (omittedCount ? `${omittedCount} <small style="color:var(--muted);">(omit.)</small>` : '0')} ${!isPortal ? `<label class="btn btn-sm no-print">+ Foto<input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPhotos('${t.id}', event)" /></label>` : ''}</td>
+                          <td class="no-print" style="white-space:nowrap;">${isPortal ? `<button class="btn-gold btn-sm" onclick="openValidateModal('${t.id}')">Validar</button>` : `<button class="btn-sm" onclick="openTaskModal('${t.id}')">Editar</button> <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">✕</button>`}</td>
+                        </tr>`;
+                      }).join(''); })()}
+                    </tbody>
+                    ${(() => {
+                      const allTasks = Array.isArray(proj.tasks) ? proj.tasks : [];
+                      const valuedCount = allTasks.filter(t => t.cost !== null && t.cost !== undefined && t.cost !== '' && !isNaN(Number(t.cost))).length;
+                      const allSum = allTasks.reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+                      const baseSum = allTasks.filter(t => !t.isIncrease).reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+                      const orderColOffset = (!isPortal && state.sortMode === 'manual') ? 1 : 0;
+                      const colSpanBeforeValor = 3 + orderColOffset;
+                      const colSpanAfterValor = 3;
+                      const hasAssigned = m.assignedBudget !== null && m.assignedBudget > 0;
+                      const hasTotal = m.hasTotalBudget && m.totalBudget > 0;
+                      const diffTotal = allSum - (m.totalBudget || 0);
+                      const diffBase = baseSum - (m.assignedBudget || 0);
+
+                      const isValuedProject = proj.tasksValued !== false;
+                      let statusBadge = '<span class="badge b-pend">Sin presupuesto</span>';
+                      if (!isValuedProject) {
+                        statusBadge = '';
+                      } else if (valuedCount === 0) {
+                        statusBadge = '<span class="badge b-pend">Sin valorizar</span>';
+                      } else if (hasTotal && Math.abs(diffTotal) < 1) {
+                        statusBadge = '<span class="badge b-done">Cuadra con presupuesto</span>';
+                      } else if (hasAssigned && m.increasesTotal === 0 && Math.abs(diffBase) < 1) {
+                        statusBadge = '<span class="badge b-done">Cuadra con asignado</span>';
+                      } else if (hasTotal) {
+                        statusBadge = `<span class="badge b-warn">Dif. total: ${diffTotal > 0 ? '+' : ''}${formatCLP(diffTotal)}</span>`;
+                      }
+
+                      const detailLine = hasTotal
+                        ? `Asignado: ${formatCLP(m.assignedBudget)} · Aumentos: +${formatCLP(m.increasesTotal)} · Total: ${formatCLP(m.totalBudget)} · Base partidas: ${formatCLP(baseSum)}`
+                        : `Partidas valorizadas: ${valuedCount} de ${allTasks.length}`;
+
+                      const sumLabel = isValuedProject
+                        ? `Suma partidas (${valuedCount}/${allTasks.length})`
+                        : `Suma aumentos / valorizadas (${valuedCount}/${allTasks.length})`;
+                      const totalHighlight = hasTotal
+                        ? `<div style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:var(--navy);color:#fff;border-left:3px solid var(--gold);font-size:12px;">
+                             <span style="color:var(--gold-light);font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">Presupuesto Total</span>
+                             <strong style="font-size:13.5px;">${formatCLP(m.totalBudget)}</strong>
+                           </div>`
+                        : '';
+                      return `
+                        <tfoot>
+                          <tr style="background:#f4f6f8;border-top:2px solid var(--navy);">
+                            <td colspan="${colSpanBeforeValor}" style="font-weight:700;color:var(--navy);vertical-align:middle;">
+                              ${sumLabel}
+                              <div style="font-size:11.5px;font-weight:400;color:var(--gray-arch);">${detailLine}</div>
+                            </td>
+                            <td style="white-space:nowrap;vertical-align:middle;">
+                              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);font-weight:700;">Suma partidas</div>
+                              <div style="font-weight:800;color:var(--navy);font-size:14px;">${formatCLP(allSum)}</div>
+                            </td>
+                            <td colspan="${colSpanAfterValor}" style="vertical-align:middle;">
+                              ${statusBadge ? `<div style="margin-bottom:${totalHighlight ? '6px' : '0'};">${statusBadge}</div>` : ''}
+                              ${totalHighlight}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      `;
+                    })()}
+                  </table>
+                </div>
+              </section>
+              ${renderBudgetIncreasesSection(proj, m, isPortal)}
+            </div>
+
+            <div class="print-panel" style="display:${sub === 'finanzas' ? 'block' : 'none'};">
+              ${renderFinanceSection(proj, isPortal, true)}
+            </div>
+
+            <div class="print-panel" style="display:${sub === 'documentos' ? 'block' : 'none'};">
+              <section class="card">
+                <h2 style="margin:0 0 12px;font-size:17px;color:var(--navy);">Documentación de la obra (PDF)</h2>
+                <div class="docs-grid">
+                  ${renderDocBox(proj, 'presupuesto', 'Presupuesto (PDF)', isPortal)}
+                  ${renderDocBox(proj, 'planos', 'Planos (PDF)', isPortal)}
+                  ${renderDocBox(proj, 'tecnica', 'Documentación técnica', isPortal)}
+                </div>
+              </section>
+            </div>
+          `;
+        })()}
+      `;
     }
 
     function renderClientes() {
-      return `<section class="card"><div class="toolbar"><h1 style="margin:0;font-size:20px;color:var(--navy);">Administración de clientes</h1><button class="btn-primary" onclick="openClientModal()">+ Nuevo cliente</button></div><div class="table-wrap"><table><thead><tr><th>Nombre completo</th><th>Correo</th><th>Celular</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${state.clients.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong>${c.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(c.notes)}</div>` : ''}</td><td>${escapeHtml(c.email)}</td><td>${escapeHtml(c.phone || '—')}</td><td><span class="badge ${c.active ? 'b-done' : 'b-bad'}">${c.active ? 'Activo' : 'Suspendido'}</span></td><td style="white-space:nowrap;"><button class="btn-sm" onclick="openWelcomeModal('${c.id}')">Bienvenida</button> <button class="btn-gold btn-sm" onclick="switchTab('portal')">Ver como cliente</button> <button class="btn-sm" onclick="openClientModal('${c.id}')">Editar</button> <button class="btn-sm" onclick="toggleClientActive('${c.id}')">${c.active ? 'Suspender' : 'Activar'}</button> <button class="btn-sm btn-danger" onclick="deleteClient('${c.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table></div></section>`;
+      return `
+        <section class="card">
+          <div class="toolbar"><h1 style="margin:0;font-size:20px;color:var(--navy);">Administración de clientes</h1><button class="btn-primary" onclick="openClientModal()">+ Nuevo cliente</button></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nombre completo</th><th>Correo</th><th>Celular</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody>
+                ${state.clients.map(c => `<tr>
+                  <td><strong>${escapeHtml(c.name)}</strong>${c.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(c.notes)}</div>` : ''}</td>
+                  <td>${escapeHtml(c.email)}</td>
+                  <td>${escapeHtml(c.phone || '—')}</td>
+                  <td><span class="badge ${c.active ? 'b-done' : 'b-bad'}">${c.active ? 'Activo' : 'Suspendido'}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn-sm" onclick="openWelcomeModal('${c.id}')">Bienvenida</button>
+                    <button class="btn-gold btn-sm" onclick="switchTab('portal')">Ver como cliente</button>
+                    <button class="btn-sm" onclick="openClientModal('${c.id}')">Editar</button>
+                    <button class="btn-sm" onclick="toggleClientActive('${c.id}')">${c.active ? 'Suspender' : 'Activar'}</button> <button class="btn-sm btn-danger" onclick="deleteClient('${c.id}')">Eliminar</button>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
     }
 
     function render() {
@@ -2211,16 +2209,63 @@
 
     function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveLocalOnly(); render(); }
     function switchProjectSubTab(sub) { state.projectSubTab = sub; saveLocalOnly(); render(); }
-    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; state.activeReportId = null; saveLocalOnly(); render(); }
+    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; saveLocalOnly(); render(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(s) { return escapeHtml(s).replace(/`/g, '&#96;'); }
 
+    function sanitizePdfRef(pdfObj, mode) {
+      if (!pdfObj || typeof pdfObj !== 'object') return pdfObj;
+      const copy = { ...pdfObj };
+      if (mode === 'light' && copy.dataUrl) {
+        copy.dataUrl = null;
+        copy.base64Omitido = true;
+      }
+      return copy;
+    }
+
     function sanitizeStateForExport(sourceState, mode = 'light') {
       const copy = JSON.parse(JSON.stringify(sourceState));
-      if (mode === 'light' && typeof copy.logoDataUrl === 'string' && copy.logoDataUrl.startsWith('data:')) {
-        copy.logoDataUrl = null; copy.logoBase64Omitido = true;
+      if (mode === 'light') {
+        if (typeof copy.logoDataUrl === 'string' && copy.logoDataUrl.startsWith('data:')) {
+          copy.logoDataUrl = null;
+          copy.logoBase64Omitido = true;
+        }
+        (copy.projects || []).forEach(p => {
+          if (p.docs && typeof p.docs === 'object') {
+            ['presupuesto', 'planos', 'tecnica'].forEach(cat => {
+              if (Array.isArray(p.docs[cat])) {
+                p.docs[cat] = p.docs[cat].map(d => sanitizePdfRef(d, 'light'));
+              }
+            });
+          }
+          if (p.finance && p.finance.advance && Array.isArray(p.finance.advance.installments)) {
+            p.finance.advance.installments = p.finance.advance.installments.map(it => ({
+              ...it,
+              pdf: sanitizePdfRef(it.pdf, 'light')
+            }));
+          }
+          if (p.finance && Array.isArray(p.finance.paymentStates)) {
+            p.finance.paymentStates = p.finance.paymentStates.map(e => ({
+              ...e,
+              receiptPdf: sanitizePdfRef(e.receiptPdf, 'light')
+            }));
+          }
+          if (Array.isArray(p.tasks)) {
+            p.tasks = p.tasks.map(t => {
+              const photos = Array.isArray(t.photos) ? t.photos : [];
+              const hasBase64Photos = photos.some(ph => typeof ph === 'string' && ph.startsWith('data:'));
+              if (!hasBase64Photos) return t;
+              return {
+                ...t,
+                photos: [],
+                photosOmitidasCount: (Number(t.photosOmitidasCount) || 0) + photos.length,
+                base64Omitido: true
+              };
+            });
+          }
+        });
       }
       return copy;
     }
@@ -2228,22 +2273,40 @@
     function downloadBackup(mode = 'light') {
       const payload = sanitizeStateForExport(state, mode);
       const stamp = new Date().toISOString().slice(0, 10);
+      const suffix = mode === 'full' ? `completo_${stamp}` : `ligero_${stamp}`;
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `3htrack_3h_respaldo_${mode}_${stamp}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `3htrack_3h_respaldo_${suffix}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     }
+
     function exportJSON() { downloadBackup('light'); }
     function exportJSONFull() { downloadBackup('full'); }
 
     function importJSON(event) {
-      const file = (event.target.files || [])[0]; if (!file) return;
+      const file = (event.target.files || [])[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed.projects || !parsed.clients) throw new Error('Estructura inválida');
-          state = parsed; state.projects.forEach(p => ensureProjectFinance(p));
+          state = parsed;
+          if (!state.activeProjectId && state.projects.length) state.activeProjectId = state.projects[0].id;
+          state.projects.forEach(p => {
+            ensureProjectFinance(p);
+            (p.tasks || []).forEach(t => {
+              if (!Array.isArray(t.photos)) t.photos = [];
+              if (!Array.isArray(t.validationHistory)) {
+                t.validationHistory = t.validation ? [{ id: 'vh_prev', ...t.validation, by: t.validation.by || 'Registro previo' }] : [];
+              }
+            });
+          });
           saveState(); render();
         } catch (err) { alert('No se pudo importar el JSON: ' + err.message); }
         event.target.value = '';
@@ -2278,9 +2341,11 @@
       const today = new Date().toISOString().slice(0, 10);
       if (editingProjectId) {
         const proj = state.projects.find(p => p.id === editingProjectId);
-        Object.assign(proj, { name, location, mapQuery, assignedBudgetCLP, tasksValued: document.getElementById('p-tasks-valued').checked, clientId, supervisor, updatedAt: today });
+        const tasksValued = document.getElementById('p-tasks-valued').checked;
+        Object.assign(proj, { name, location, mapQuery, assignedBudgetCLP, tasksValued, clientId, supervisor, updatedAt: today });
       } else {
-        const p = { id: 'p' + Date.now(), name, location, mapQuery, assignedBudgetCLP, tasksValued: document.getElementById('p-tasks-valued').checked, budgetIncreases: [], weeklyReports: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
+        const tasksValuedNew = document.getElementById('p-tasks-valued').checked;
+        const p = { id: 'p' + Date.now(), name, location, mapQuery, assignedBudgetCLP, tasksValued: tasksValuedNew, budgetIncreases: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
         state.projects.push(p); state.activeProjectId = p.id;
       }
       saveState(); closeModal('project-modal'); render();
@@ -2295,37 +2360,83 @@
     }
 
     function openIncreaseModal(id = null) {
-      editingIncreaseId = id; const proj = getActiveProject(); const inc = id ? proj.budgetIncreases.find(x => x.id === id) : null;
+      editingIncreaseId = id;
+      const proj = getActiveProject();
+      const inc = id ? proj.budgetIncreases.find(x => x.id === id) : null;
       document.getElementById('increase-modal-title').textContent = inc ? `Editar ${inc.code}` : 'Nuevo aumento de obra';
       document.getElementById('inc-code').value = inc ? inc.code : `AUM-${String(proj.budgetIncreases.length + 1).padStart(2, '0')}`;
       document.getElementById('inc-date').value = inc ? (inc.date || '') : new Date().toISOString().slice(0, 10);
       document.getElementById('inc-desc').value = inc ? inc.description : '';
       document.getElementById('inc-amount').value = inc ? inc.amountCLP : '';
-      updateIncreasePreview(); document.getElementById('increase-modal').classList.add('open');
+      updateIncreasePreview();
+      document.getElementById('increase-modal').classList.add('open');
     }
     function updateIncreasePreview() {
-      const proj = getActiveProject(); const m = calcProjectMetrics(proj);
+      const proj = getActiveProject();
+      const m = calcProjectMetrics(proj);
       const cur = editingIncreaseId ? (proj.budgetIncreases.find(x => x.id === editingIncreaseId)?.amountCLP || 0) : 0;
       const next = Math.max(0, Number(document.getElementById('inc-amount').value) || 0);
-      document.getElementById('inc-preview-box').innerHTML = `Presupuesto Total resultante: <strong>${formatCLP((m.assignedBudget || 0) + (m.increasesTotal - cur) + next)}</strong>`;
+      const total = (m.assignedBudget || 0) + (m.increasesTotal - cur) + next;
+      document.getElementById('inc-preview-box').innerHTML = `Presupuesto Total resultante: <strong>${formatCLP(total)}</strong>`;
     }
     function saveIncreaseModal() {
-      const proj = getActiveProject(); const code = document.getElementById('inc-code').value.trim(); const description = document.getElementById('inc-desc').value.trim();
-      const amountCLP = Math.max(0, Number(document.getElementById('inc-amount').value) || 0); const date = document.getElementById('inc-date').value || new Date().toISOString().slice(0, 10);
+      const proj = getActiveProject();
+      const code = document.getElementById('inc-code').value.trim();
+      const description = document.getElementById('inc-desc').value.trim();
+      const amountCLP = Math.max(0, Number(document.getElementById('inc-amount').value) || 0);
+      const date = document.getElementById('inc-date').value || new Date().toISOString().slice(0, 10);
       if (!code || !description || amountCLP <= 0) return alert('Completa los campos obligatorios.');
+      if (!Array.isArray(proj.tasks)) proj.tasks = [];
       if (editingIncreaseId) {
         const idx = proj.budgetIncreases.findIndex(x => x.id === editingIncreaseId);
-        if (idx >= 0) proj.budgetIncreases[idx] = { ...proj.budgetIncreases[idx], code, date, description, amountCLP };
+        if (idx >= 0) {
+          proj.budgetIncreases[idx] = { ...proj.budgetIncreases[idx], code, date, description, amountCLP };
+          const linked = proj.tasks.find(t => t.increaseId === editingIncreaseId);
+          if (linked) {
+            linked.name = `${code} — ${description}`;
+            linked.cost = amountCLP;
+            linked.isIncrease = true;
+          } else {
+            proj.tasks.push({
+              id: 't_aum_' + Date.now(),
+              order: proj.tasks.length + 1,
+              name: `${code} — ${description}`,
+              cost: amountCLP,
+              progress: 0,
+              notes: `Aumento de obra (${formatDateCL(date)})`,
+              photos: [],
+              validation: null,
+              validationHistory: [],
+              isIncrease: true,
+              increaseId: editingIncreaseId
+            });
+          }
+        }
       } else {
         const newIncId = 'aum_' + Date.now();
         proj.budgetIncreases.push({ id: newIncId, code, date, description, amountCLP });
-        proj.tasks.push({ id: 't_aum_' + Date.now(), order: proj.tasks.length + 1, name: `${code} — ${description}`, cost: amountCLP, progress: 0, notes: `Aumento de obra (${formatDateCL(date)})`, photos: [], validation: null, validationHistory: [], isIncrease: true, increaseId: newIncId });
+        proj.tasks.push({
+          id: 't_aum_' + Date.now(),
+          order: proj.tasks.length + 1,
+          name: `${code} — ${description}`,
+          cost: amountCLP,
+          progress: 0,
+          notes: `Aumento de obra (${formatDateCL(date)})`,
+          photos: [],
+          validation: null,
+          validationHistory: [],
+          isIncrease: true,
+          increaseId: newIncId
+        });
       }
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
       saveState(); closeModal('increase-modal'); render();
     }
     function deleteIncrease(id) {
-      if (!confirm('¿Eliminar este aumento?')) return;
-      const proj = getActiveProject(); proj.budgetIncreases = proj.budgetIncreases.filter(x => x.id !== id); proj.tasks = (proj.tasks || []).filter(t => t.increaseId !== id);
+      if (!confirm('¿Eliminar este aumento y su partida asociada?')) return;
+      const proj = getActiveProject();
+      proj.budgetIncreases = proj.budgetIncreases.filter(x => x.id !== id);
+      proj.tasks = (proj.tasks || []).filter(t => t.increaseId !== id);
       saveState(); render();
     }
 
@@ -2333,24 +2444,67 @@
     function saveLocation() { const p = getActiveProject(); p.location = document.getElementById('loc-input').value.trim(); p.mapQuery = document.getElementById('loc-map-query').value.trim(); saveState(); closeModal('location-modal'); render(); }
 
     function moveTask(taskId, dir) {
-      const proj = getActiveProject(); const ordered = [...proj.tasks].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const proj = getActiveProject();
+      const ordered = [...proj.tasks].sort((a, b) => (a.order || 0) - (b.order || 0));
       const idx = ordered.findIndex(x => x.id === taskId), swap = idx + dir;
       if (idx < 0 || swap < 0 || swap >= ordered.length) return;
-      [ordered[idx], ordered[swap]] = [ordered[swap], ordered[idx]]; ordered.forEach((x, i) => x.order = i + 1);
+      [ordered[idx], ordered[swap]] = [ordered[swap], ordered[idx]];
+      ordered.forEach((x, i) => x.order = i + 1);
       saveState(); render();
     }
     function openTaskModal(id = null) { editingTaskId = id; const t = id ? getActiveProject().tasks.find(x => x.id === id) : null; document.getElementById('task-modal-title').textContent = t ? 'Editar partida' : 'Nueva partida'; document.getElementById('t-name').value = t ? t.name : ''; document.getElementById('t-cost').value = t && t.cost !== null ? t.cost : ''; document.getElementById('t-progress').value = t ? t.progress : 0; document.getElementById('t-notes').value = t ? (t.notes || '') : ''; document.getElementById('task-modal').classList.add('open'); }
     function saveTask() {
-      const p = getActiveProject(); const name = document.getElementById('t-name').value.trim(); if (!name) return alert('Ingresa un nombre.');
-      const costRaw = document.getElementById('t-cost').value.trim(); const cost = costRaw === '' ? null : Math.max(0, Number(costRaw) || 0);
-      const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0)); const notes = document.getElementById('t-notes').value.trim();
-      if (editingTaskId) { const target = p.tasks.find(x => x.id === editingTaskId); if (target) Object.assign(target, { name, cost, progress, notes }); }
-      else p.tasks.push({ id: 't' + Date.now(), order: p.tasks.length + 1, name, cost, progress, notes, photos: [], validation: null, validationHistory: [] });
-      p.updatedAt = new Date().toISOString().slice(0, 10); saveState(); closeModal('task-modal'); render();
+      const p = getActiveProject();
+      const name = document.getElementById('t-name').value.trim();
+      if (!name) return alert('Ingresa un nombre para la partida.');
+      if (!Array.isArray(p.tasks)) p.tasks = [];
+
+      const costRaw = document.getElementById('t-cost').value.trim();
+      const cost = costRaw === '' ? null : Math.max(0, Number(costRaw) || 0);
+      const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0));
+      const notes = document.getElementById('t-notes').value.trim();
+
+      const targetTask = editingTaskId ? p.tasks.find(x => x.id === editingTaskId) : null;
+      const isIncreaseTask = Boolean(targetTask && targetTask.isIncrease);
+      const assignedBudget = (p.assignedBudgetCLP !== null && p.assignedBudgetCLP !== undefined) ? Number(p.assignedBudgetCLP) : null;
+      if (!isIncreaseTask && cost !== null && assignedBudget !== null && assignedBudget > 0) {
+        const baseTasksSum = p.tasks
+          .filter(t => !t.isIncrease && t.id !== editingTaskId)
+          .reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+        if (baseTasksSum + cost > assignedBudget) {
+          const available = Math.max(0, assignedBudget - baseTasksSum);
+          return alert(
+            `La suma de partidas valorizadas (${formatCLP(baseTasksSum + cost)}) supera el presupuesto asignado (${formatCLP(assignedBudget)}).\n` +
+            `Saldo disponible en partidas base: ${formatCLP(available)}.\n` +
+            `Si corresponde a alcance adicional, regístralo en "Aumentos de obra".`
+          );
+        }
+      }
+
+      if (editingTaskId) {
+        const target = p.tasks.find(x => x.id === editingTaskId);
+        if (target) Object.assign(target, { name, cost, progress, notes });
+      } else {
+        p.tasks.push({
+          id: 't' + Date.now(),
+          order: p.tasks.length + 1,
+          name,
+          cost,
+          progress,
+          notes,
+          photos: [],
+          validation: null,
+          validationHistory: []
+        });
+      }
+
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      closeModal('task-modal');
+      render();
     }
     function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
     function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; saveState(); render(); }
-
     function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -2358,205 +2512,577 @@
           const img = new Image();
           img.onload = () => {
             const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-            const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
-          img.onerror = () => resolve(ev.target.result); img.src = ev.target.result;
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
+
+    const photoUrlCache = new Map();
+
     function dataUrlToBlob(dataUrl) {
-      const [header, b64] = dataUrl.split(','); const mime = (header.match(/:(.*?);/) || [])[1] || 'image/jpeg';
-      const bin = atob(b64); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const [header, b64] = dataUrl.split(',');
+      const mime = (header.match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       return new Blob([arr], { type: mime });
     }
+
     async function resolvePhotoSrc(photo) {
       if (!photo) return '';
       if (typeof photo === 'string') return photo;
       if (photo.dataUrl) return photo.dataUrl;
       if (photo.url) return photo.url;
       if (photo.storagePath) {
-        const bucket = photo.bucket || DOCS_STORAGE_BUCKET; const key = bucket + ':' + photo.storagePath;
+        const bucket = photo.bucket || DOCS_STORAGE_BUCKET;
+        const key = bucket + ':' + photo.storagePath;
         if (photoUrlCache.has(key)) return photoUrlCache.get(key);
         const { data, error } = await sb.storage.from(bucket).createSignedUrl(photo.storagePath, 3600);
-        if (!error && data && data.signedUrl) { photoUrlCache.set(key, data.signedUrl); return data.signedUrl; }
+        if (!error && data && data.signedUrl) {
+          photoUrlCache.set(key, data.signedUrl);
+          return data.signedUrl;
+        }
       }
       return '';
     }
+
     async function hydratePhotoThumbs() {
-      for (const img of document.querySelectorAll('img[data-photo-path]')) {
-        const src = await resolvePhotoSrc({ storagePath: img.getAttribute('data-photo-path'), bucket: img.getAttribute('data-photo-bucket') || DOCS_STORAGE_BUCKET });
+      const imgs = document.querySelectorAll('img[data-photo-path]');
+      for (const img of imgs) {
+        const path = img.getAttribute('data-photo-path');
+        const bucket = img.getAttribute('data-photo-bucket') || DOCS_STORAGE_BUCKET;
+        if (!path) continue;
+        const src = await resolvePhotoSrc({ storagePath: path, bucket });
         if (src) img.src = src;
       }
     }
+
     async function openPhotoLightbox(taskId, photoIdx = 0) {
-      const t = (getActiveProject().tasks || []).find(x => x.id === taskId); if (!t || !t.photos[photoIdx]) return;
-      const src = await resolvePhotoSrc(t.photos[photoIdx]); if (src) openLightbox(src, t.name || 'Evidencia');
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.photos) || !t.photos[photoIdx]) return;
+      const photo = t.photos[photoIdx];
+      const src = await resolvePhotoSrc(photo);
+      const dateStr = (photo && typeof photo === 'object' && photo.uploadedAt) ? ` · Subida el ${formatDateCL(photo.uploadedAt)}` : '';
+      if (src) openLightbox(src, `${t.name || 'Evidencia fotográfica'}${dateStr}`);
     }
+
     async function openPhotosModal(taskId, isPortal = false) {
-      const t = (getActiveProject().tasks || []).find(x => x.id === taskId); if (!t) return;
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t) return;
       const photos = Array.isArray(t.photos) ? t.photos : [];
       document.getElementById('photos-modal-title').textContent = `Fotografías — ${t.name || 'Partida'}`;
-      document.getElementById('photos-modal-sub').textContent = `${photos.length} fotografía(s).`;
+      document.getElementById('photos-modal-sub').textContent = `${photos.length} fotografía${photos.length === 1 ? '' : 's'} registrada${photos.length === 1 ? '' : 's'}. Haz clic en una imagen para ampliarla.`;
       const grid = document.getElementById('photos-modal-grid');
-      grid.innerHTML = photos.length ? photos.map((ph, idx) => {
-        const isObj = ph && typeof ph === 'object';
-        const pathAttr = isObj && ph.storagePath ? `data-photo-bucket="${escapeAttr(ph.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(ph.storagePath)}"` : `src="${ph}"`;
-        return `<div class="photo-card"><img ${pathAttr} onclick="openPhotoLightbox('${t.id}', ${idx})" /><div class="photo-card-meta"><div class="photo-card-date">${escapeHtml(isObj ? formatDateCL(ph.uploadedAt) : '')}</div>${!isPortal ? `<button type="button" class="btn-sm btn-danger" onclick="deletePhoto('${t.id}', ${idx})">Eliminar</button>` : ''}</div></div>`;
-      }).join('') : '<p class="empty-msg">Sin fotos.</p>';
-      hydratePhotoThumbs(); document.getElementById('photos-modal').classList.add('open');
+      if (!photos.length) {
+        grid.innerHTML = '<p class="empty-msg">No hay fotografías en esta partida.</p>';
+      } else {
+        grid.innerHTML = photos.map((ph, idx) => {
+          const isObj = ph && typeof ph === 'object';
+          const dateLabel = isObj && ph.uploadedAt ? formatDateCL(ph.uploadedAt) : 'Sin fecha';
+          const nameLabel = isObj && ph.name ? ph.name : `Foto ${idx + 1}`;
+          const pathAttr = isObj && ph.storagePath ? `data-photo-bucket="${escapeAttr(ph.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(ph.storagePath)}"` : `src="${ph}"`;
+          return `
+            <div class="photo-card">
+              <img ${pathAttr} onclick="openPhotoLightbox('${t.id}', ${idx})" alt="${escapeAttr(nameLabel)}" />
+              <div class="photo-card-meta">
+                <div class="photo-card-date">📅 ${escapeHtml(dateLabel)}</div>
+                <div class="photo-card-name" title="${escapeAttr(nameLabel)}">${escapeHtml(nameLabel)}</div>
+                ${!isPortal ? `<button type="button" class="btn-sm btn-danger" style="width:100%;" onclick="deletePhoto('${t.id}', ${idx})">Eliminar foto</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        hydratePhotoThumbs();
+      }
+      document.getElementById('photos-modal').classList.add('open');
     }
+
     async function deletePhoto(taskId, photoIdx) {
-      if (!confirm('¿Eliminar foto?')) return;
-      const p = getActiveProject(); const t = p.tasks.find(x => x.id === taskId);
-      if (t && t.photos[photoIdx]) { t.photos.splice(photoIdx, 1); saveState(); render(); openPhotosModal(taskId, false); }
+      if (!confirm('¿Eliminar esta fotografía de la partida y de Supabase Storage?')) return;
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.photos) || !t.photos[photoIdx]) return;
+      const photo = t.photos[photoIdx];
+      if (photo && typeof photo === 'object' && photo.storagePath) {
+        const bucket = photo.bucket || DOCS_STORAGE_BUCKET;
+        try {
+          await sb.storage.from(bucket).remove([photo.storagePath]);
+          photoUrlCache.delete(bucket + ':' + photo.storagePath);
+        } catch (err) {
+          console.warn('No se pudo eliminar foto en Storage:', err);
+        }
+      }
+      t.photos.splice(photoIdx, 1);
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      render();
+      openPhotosModal(taskId, false);
     }
+
     async function uploadPhotos(id, e) {
-      const p = getActiveProject(); const t = p.tasks.find(x => x.id === id); if (!t) return;
-      const files = Array.from(e.target.files || []); if (!files.length) return;
+      const p = getActiveProject();
+      if (!Array.isArray(p.tasks)) p.tasks = [];
+      const t = p.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (!Array.isArray(t.photos)) t.photos = [];
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
       setSyncStatus('warn', 'Subiendo fotos...');
       try {
         for (const f of files) {
-          const blob = dataUrlToBlob(await compressImageFile(f));
+          const compressedDataUrl = await compressImageFile(f, 1280, 0.72);
+          const blob = dataUrlToBlob(compressedDataUrl);
           const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '') + '.jpg';
           const photoId = 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
           const storagePath = `${p.id}/fotos/${t.id}/${photoId}_${safeName}`;
-          const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, blob, { contentType: 'image/jpeg', upsert: true });
+          const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, blob, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
           if (error) throw error;
-          t.photos.push({ id: photoId, name: f.name, bucket: DOCS_STORAGE_BUCKET, storagePath, uploadedAt: new Date().toISOString().slice(0, 10) });
+          t.photos.push({
+            id: photoId,
+            name: f.name,
+            bucket: DOCS_STORAGE_BUCKET,
+            storagePath,
+            uploadedAt: new Date().toISOString().slice(0, 10)
+          });
         }
-        saveState(); render(); setSyncStatus('ok', 'Nube OK');
-      } catch (err) { alert('Error subiendo foto: ' + (err.message || err)); setSyncStatus('err', 'Error foto'); } finally { e.target.value = ''; }
+        p.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        render();
+        setSyncStatus('ok', 'Nube OK');
+      } catch (err) {
+        console.error('Error subiendo foto a Storage:', err);
+        setSyncStatus('err', 'Error foto');
+        alert('No se pudo subir la foto a Supabase Storage (project-docs): ' + (err.message || err));
+      } finally {
+        e.target.value = '';
+      }
     }
     async function uploadPDF(category, event) {
-      const file = (event.target.files || [])[0]; if (!file) return;
-      const p = getActiveProject(); const docId = 'd' + Date.now();
-      const storagePath = `${p.id}/${category}/${docId}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const file = (event.target.files || [])[0];
+      if (!file) return;
+      const p = getActiveProject();
+      if (!p.docs || typeof p.docs !== 'object') p.docs = { presupuesto: [], planos: [], tecnica: [] };
+      if (!Array.isArray(p.docs[category])) p.docs[category] = [];
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const docId = 'd' + Date.now();
+      const storagePath = `${p.id}/${category}/${docId}_${safeName}`;
+
+      setSyncStatus('warn', 'Subiendo PDF...');
       try {
-        const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, file, { contentType: file.type || 'application/pdf', upsert: true });
+        const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, file, {
+          contentType: file.type || 'application/pdf',
+          upsert: true
+        });
         if (error) throw error;
-        p.docs[category].push({ id: docId, name: file.name, bucket: DOCS_STORAGE_BUCKET, storagePath, uploadedAt: new Date().toISOString().slice(0, 10) });
-        saveState(); render();
-      } catch (err) { alert('Error subiendo PDF: ' + (err.message || err)); } finally { event.target.value = ''; }
+        p.docs[category].push({
+          id: docId,
+          name: file.name,
+          bucket: DOCS_STORAGE_BUCKET,
+          storagePath,
+          size: file.size,
+          uploadedAt: new Date().toISOString().slice(0, 10)
+        });
+        p.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        render();
+        setSyncStatus('ok', 'Nube OK');
+      } catch (err) {
+        console.error('Error subiendo PDF a Storage:', err);
+        setSyncStatus('err', 'Error subida');
+        alert('No se pudo subir el PDF a Supabase Storage (project-docs): ' + (err.message || err));
+      } finally {
+        event.target.value = '';
+      }
     }
     async function deletePDF(category, docId) {
-      const p = getActiveProject(); p.docs[category] = (p.docs[category] || []).filter(d => d.id !== docId); saveState(); render();
+      const p = getActiveProject();
+      const list = (p.docs && p.docs[category]) || [];
+      const doc = list.find(d => d.id === docId);
+      if (doc && doc.storagePath) {
+        const bucket = doc.bucket || DOCS_STORAGE_BUCKET;
+        try {
+          await sb.storage.from(bucket).remove([doc.storagePath]);
+        } catch (err) {
+          console.warn('No se pudo eliminar archivo en Storage:', err);
+        }
+      }
+      p.docs[category] = list.filter(d => d.id !== docId);
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      render();
     }
 
     function openClientModal(id = null) { editingClientId = id; const c = id ? getClient(id) : null; document.getElementById('client-modal-title').textContent = c ? 'Editar cliente' : 'Nuevo cliente'; document.getElementById('c-name').value = c ? c.name : ''; document.getElementById('c-email').value = c ? c.email : ''; document.getElementById('c-phone').value = c ? (c.phone || '') : ''; document.getElementById('c-pass').value = c ? '' : DEFAULT_INITIAL_PASSWORD; document.getElementById('c-notes').value = c ? (c.notes || '') : ''; document.getElementById('client-modal').classList.add('open'); }
     function generatePassword() { document.getElementById('c-pass').value = Math.random().toString(36).slice(2, 10) + '!'; }
+
     async function saveClient() {
-      const name = document.getElementById('c-name').value.trim(), email = document.getElementById('c-email').value.trim(); if (!name || !email) return alert('Nombre y correo obligatorios.');
+      const name = document.getElementById('c-name').value.trim(), email = document.getElementById('c-email').value.trim();
+      if (!name || !email) return alert('Nombre y correo obligatorios.');
       const phone = document.getElementById('c-phone').value.trim(), notes = document.getElementById('c-notes').value.trim(), pass = document.getElementById('c-pass').value.trim();
-      const isNew = !editingClientId; let savedClient = null;
-      if (editingClientId) { const c = getClient(editingClientId); if (c) { c.name = name; c.email = email; c.phone = phone; c.notes = notes; savedClient = c; } }
-      else { savedClient = { id: 'c' + Date.now(), name, email, phone, notes, active: true, salt: 's3h', passHash: syncHash('s3h:' + (pass || DEFAULT_INITIAL_PASSWORD)) }; state.clients.push(savedClient); }
-      saveState(); closeModal('client-modal'); render();
-      if (isNew && savedClient && !isClientRole()) {
-        try { await pushToCloud(); await provisionClientAuth({ email: savedClient.email, clientId: savedClient.id, initialPassword: pass || DEFAULT_INITIAL_PASSWORD }); alert('Cliente guardado y acceso creado en Supabase Auth.'); }
-        catch (err) { showErrorBanner('Cliente guardado, pero falló alta en Auth: ' + (err.message || err)); }
+      const btn = document.getElementById('client-save-btn');
+      const isNewClient = !editingClientId;
+      let savedClient = null;
+
+      if (editingClientId) {
+        const c = getClient(editingClientId);
+        if (c) {
+          c.name = name;
+          c.email = email;
+          c.phone = phone;
+          c.notes = notes;
+          if (pass) { c.salt = 's3h'; c.passHash = syncHash('s3h:' + pass); }
+          savedClient = c;
+        }
+      } else {
+        savedClient = {
+          id: 'c' + Date.now(),
+          name,
+          email,
+          phone,
+          notes,
+          active: true,
+          salt: 's3h',
+          passHash: syncHash('s3h:' + (pass || DEFAULT_INITIAL_PASSWORD))
+        };
+        state.clients.push(savedClient);
+      }
+
+      saveState();
+      closeModal('client-modal');
+      render();
+
+      if (isNewClient && savedClient && !isClientRole()) {
+        if (btn) btn.disabled = true;
+        try {
+          await pushToCloud();
+          const authResult = await provisionClientAuth({
+            email: savedClient.email,
+            clientId: savedClient.id,
+            initialPassword: pass || DEFAULT_INITIAL_PASSWORD,
+          });
+          if (authResult.alreadyExists) {
+            showErrorBanner(`Cliente guardado. El correo ${savedClient.email} ya tenía cuenta en Auth; verifica su client_id en public.profiles.`);
+          } else {
+            hideErrorBanner();
+            alert(`Cliente guardado y acceso creado en Supabase Auth (clave inicial: ${pass || DEFAULT_INITIAL_PASSWORD}).`);
+          }
+        } catch (err) {
+          console.error('Error aprovisionando acceso de cliente:', err);
+          showErrorBanner(`Cliente guardado en app_state, pero falló el alta en Auth: ${err.message || err}`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       }
     }
-    function toggleClientActive(id) { const c = getClient(id); if (c) c.active = !c.active; saveState(); render(); }
-    function deleteClient(id) { if (!confirm('¿Eliminar cliente?')) return; state.clients = state.clients.filter(x => x.id !== id); saveState(); render(); }
 
-    function openValidateModal(id) {
-      validatingTaskId = id; const p = getActiveProject(), t = p.tasks.find(x => x.id === id), c = getClient(p.clientId);
-      document.getElementById('val-meta').textContent = `${p.name} — ${t.name} (${c ? c.name : '—'})`;
-      const v = t.validation; const st = (v && v.status === 'observations') ? 'observations' : 'approved';
-      document.querySelectorAll('input[name="v-status"]').forEach(r => r.checked = r.value === st);
-      document.getElementById('v-obs').value = v ? (v.obs || '') : ''; document.getElementById('v-due').value = v ? (v.due || '') : ''; document.getElementById('v-confirm').checked = !!v;
+    function toggleClientActive(id) { const c = getClient(id); if (c) c.active = !c.active; saveState(); render(); }
+    function deleteClient(id) {
+      const c = getClient(id);
+      if (!c) return;
+      const assignedProjects = state.projects.filter(p => p.clientId === id);
+      if (assignedProjects.length > 0) {
+        const names = assignedProjects.map(p => p.name).join(', ');
+        alert(`No se puede eliminar a "${c.name}" porque está asignado a: ${names}.\n\nSi quieres quitarle acceso, usa "Suspender" o desasígnalo primero de esas obras.`);
+        return;
+      }
+      if (!confirm(`¿Eliminar definitivamente al cliente "${c.name}"? Esta acción no se puede deshacer.`)) return;
+      state.clients = state.clients.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderValidationHistory(task) {
       const box = document.getElementById('val-history-list');
-      box.innerHTML = (t.validationHistory || []).map(h => `<div class="val-note">${valBadge(h)} <span>${escapeHtml(h.at || '')}</span><div>${escapeHtml(h.obs || '')}</div></div>`).join('') || '<p class="empty-msg">Sin registros.</p>';
+      const hist = task.validationHistory || [];
+      box.innerHTML = hist.length ? hist.map(h => `<div class="val-note"><div style="display:flex;justify-content:space-between;">${valBadge(h)}<span>${escapeHtml(h.at || '')}</span></div>${h.by ? `<div>Por: ${escapeHtml(h.by)}</div>` : ''}${h.obs ? `<div>${escapeHtml(h.obs)}</div>` : ''}</div>`).join('') : '<p class="empty-msg" style="margin:0;">Sin registros anteriores.</p>';
+    }
+    function openValidateModal(id) {
+      validatingTaskId = id;
+      const p = getActiveProject(), t = p.tasks.find(x => x.id === id), c = getClient(p.clientId);
+      document.getElementById('val-meta').textContent = `${p.name} — ${t.name} (${c ? c.name : '—'})`;
+      const v = t.validation;
+      const selectedStatus = (v && v.status === 'observations') ? 'observations' : 'approved';
+      document.querySelectorAll('input[name="v-status"]').forEach(r => r.checked = r.value === selectedStatus);
+      document.getElementById('v-obs').value = v ? (v.obs || '') : '';
+      document.getElementById('v-due').value = v ? (v.due || '') : '';
+      document.getElementById('v-confirm').checked = !!v;
+      renderValidationHistory(t);
       document.getElementById('validate-modal').classList.add('open');
     }
     function saveValidation() {
-      const status = document.querySelector('input[name="v-status"]:checked').value; const obs = document.getElementById('v-obs').value.trim(); const due = document.getElementById('v-due').value;
+      const status = document.querySelector('input[name="v-status"]:checked').value;
+      const obs = document.getElementById('v-obs').value.trim();
+      const due = document.getElementById('v-due').value;
       if (status !== 'approved' && !obs) return alert('Ingresa observaciones.');
-      if (!document.getElementById('v-confirm').checked) return alert('Marca conformidad.');
+      if (!document.getElementById('v-confirm').checked) return alert('Marca la casilla de conformidad.');
       const p = getActiveProject(), c = getClient(p.clientId), t = p.tasks.find(x => x.id === validatingTaskId);
       const entry = { id: 'vh_' + Date.now(), status, obs, due, by: c ? c.name : 'Portal Cliente', at: new Date().toLocaleString('es-CL') };
-      t.validationHistory = t.validationHistory || []; t.validationHistory.unshift(entry); t.validation = entry;
+      t.validationHistory = t.validationHistory || [];
+      t.validationHistory.unshift(entry);
+      t.validation = entry;
       saveState(); closeModal('validate-modal'); render();
     }
 
     function openAdvanceModal() {
-      const adv = getActiveProject().finance.advance;
-      document.getElementById('adv-enabled').checked = !!adv.enabled; document.getElementById('adv-input-mode').value = adv.inputMode || 'clp';
-      document.getElementById('adv-date').value = adv.date || ''; document.getElementById('adv-percent').value = adv.pct || 0; document.getElementById('adv-amount').value = adv.amountCLP || 0;
-      syncAdvanceInputs('mode'); document.getElementById('advance-modal').classList.add('open');
+      const proj = getActiveProject();
+      const adv = proj.finance.advance;
+      document.getElementById('adv-enabled').checked = !!adv.enabled;
+      document.getElementById('adv-input-mode').value = adv.inputMode || 'clp';
+      document.getElementById('adv-date').value = adv.date || '';
+      document.getElementById('adv-percent').value = adv.pct || 0;
+      document.getElementById('adv-amount').value = adv.amountCLP || 0;
+      syncAdvanceInputs('mode');
+      document.getElementById('advance-modal').classList.add('open');
     }
     function syncAdvanceInputs(source) {
-      const base = getAdvanceBaseCLP(getActiveProject()); const mode = document.getElementById('adv-input-mode').value;
-      const pctEl = document.getElementById('adv-percent'); const amtEl = document.getElementById('adv-amount');
+      const proj = getActiveProject();
+      const base = getAdvanceBaseCLP(proj);
+      const mode = document.getElementById('adv-input-mode').value;
+      const pctEl = document.getElementById('adv-percent');
+      const amtEl = document.getElementById('adv-amount');
       pctEl.readOnly = mode !== 'percent'; amtEl.readOnly = mode === 'percent';
       if (source === 'percent') amtEl.value = Math.round(base * (Math.max(0, Math.min(100, Number(pctEl.value) || 0)) / 100));
       else if (source === 'clp') pctEl.value = base > 0 ? Number(((Math.max(0, Number(amtEl.value) || 0) / base) * 100).toFixed(2)) : 0;
       document.getElementById('adv-base-note').innerHTML = `Presupuesto asignado: <strong>${formatCLP(base)}</strong> · Anticipo pactado: <strong>${formatCLP(amtEl.value || 0)}</strong>`;
     }
     function saveAdvanceConfig() {
-      const proj = getActiveProject(); const adv = proj.finance.advance;
-      adv.enabled = document.getElementById('adv-enabled').checked; adv.inputMode = document.getElementById('adv-input-mode').value;
-      adv.date = document.getElementById('adv-date').value || ''; adv.pct = Number(document.getElementById('adv-percent').value) || 0; adv.amountCLP = Math.max(0, Number(document.getElementById('adv-amount').value) || 0);
+      const proj = getActiveProject();
+      const adv = proj.finance.advance;
+      adv.enabled = document.getElementById('adv-enabled').checked;
+      adv.inputMode = document.getElementById('adv-input-mode').value;
+      adv.date = document.getElementById('adv-date').value || '';
+      adv.pct = Number(document.getElementById('adv-percent').value) || 0;
+      adv.amountCLP = Math.max(0, Number(document.getElementById('adv-amount').value) || 0);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
       saveState(); closeModal('advance-modal'); render();
     }
 
     function openInstallmentModal(id = null) {
-      editingInstallmentId = id; const it = id ? getActiveProject().finance.advance.installments.find(x => x.id === id) : null;
+      editingInstallmentId = id;
+      const proj = getActiveProject();
+      const it = id ? proj.finance.advance.installments.find(x => x.id === id) : null;
+      document.getElementById('installment-modal-title').textContent = it ? 'Editar abono de anticipo' : 'Registrar abono parcial de anticipo';
       document.getElementById('inst-date').value = it ? (it.date || '') : new Date().toISOString().slice(0, 10);
-      document.getElementById('inst-amount').value = it ? it.amountCLP : ''; document.getElementById('inst-ref').value = it ? (it.reference || '') : '';
-      document.getElementById('inst-notes').value = it ? (it.notes || '') : ''; document.getElementById('inst-pdf').value = '';
+      document.getElementById('inst-amount').value = it ? it.amountCLP : '';
+      document.getElementById('inst-ref').value = it ? (it.reference || '') : '';
+      document.getElementById('inst-notes').value = it ? (it.notes || '') : '';
+      document.getElementById('inst-pdf').value = '';
+      const box = document.getElementById('inst-existing-pdf');
+      if (it && it.pdf) { box.style.display = 'block'; box.innerHTML = `PDF actual: <strong>${escapeHtml(it.pdf.name)}</strong>`; }
+      else { box.style.display = 'none'; }
       document.getElementById('installment-modal').classList.add('open');
     }
+
     async function saveInstallmentModal() {
-      const proj = getActiveProject(); const amountCLP = Math.max(0, Number(document.getElementById('inst-amount').value) || 0);
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const date = document.getElementById('inst-date').value || new Date().toISOString().slice(0, 10);
+      const amountCLP = Math.max(0, Number(document.getElementById('inst-amount').value) || 0);
+      const reference = document.getElementById('inst-ref').value.trim();
+      const notes = document.getElementById('inst-notes').value.trim();
+      const file = (document.getElementById('inst-pdf').files || [])[0];
       if (amountCLP <= 0) return alert('Ingresa un monto mayor a 0.');
-      const recId = editingInstallmentId || ('inst_' + Date.now()); const file = (document.getElementById('inst-pdf').files || [])[0];
-      let pdf = editingInstallmentId ? (proj.finance.advance.installments.find(x => x.id === editingInstallmentId)?.pdf || null) : null;
-      if (file) pdf = await uploadPdfReceipt(file, 'anticipos', recId);
-      const entry = { id: recId, date: document.getElementById('inst-date').value || new Date().toISOString().slice(0, 10), amountCLP, reference: document.getElementById('inst-ref').value.trim(), notes: document.getElementById('inst-notes').value.trim(), pdf };
-      if (editingInstallmentId) { const idx = proj.finance.advance.installments.findIndex(x => x.id === editingInstallmentId); if (idx >= 0) proj.finance.advance.installments[idx] = entry; }
-      else proj.finance.advance.installments.push(entry);
-      proj.finance.advance.enabled = true; saveState(); closeModal('installment-modal'); render();
+
+      const btn = document.getElementById('inst-save-btn');
+      btn.disabled = true;
+      try {
+        const recId = editingInstallmentId || ('inst_' + Date.now());
+        let pdf = editingInstallmentId ? (proj.finance.advance.installments.find(x => x.id === editingInstallmentId)?.pdf || null) : null;
+        if (file) pdf = await uploadPdfReceipt(file, 'anticipos', recId);
+
+        const entry = { id: recId, date, amountCLP, reference, notes, pdf };
+        if (editingInstallmentId) {
+          const idx = proj.finance.advance.installments.findIndex(x => x.id === editingInstallmentId);
+          if (idx >= 0) proj.finance.advance.installments[idx] = entry;
+        } else {
+          proj.finance.advance.installments.push(entry);
+        }
+
+        proj.finance.advance.enabled = true;
+        const sumInst = proj.finance.advance.installments.reduce((a, b) => a + (Number(b.amountCLP) || 0), 0);
+        if (sumInst > (Number(proj.finance.advance.amountCLP) || 0)) proj.finance.advance.amountCLP = sumInst;
+
+        proj.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        closeModal('installment-modal');
+        render();
+      } catch (err) {
+        console.error('Error guardando abono de anticipo:', err);
+      } finally {
+        btn.disabled = false;
+      }
     }
-    function deleteInstallment(id) { if (!confirm('¿Eliminar abono?')) return; const p = getActiveProject(); p.finance.advance.installments = p.finance.advance.installments.filter(x => x.id !== id); saveState(); render(); }
+
+    function deleteInstallment(id) {
+      if (!confirm('¿Eliminar este abono parcial de anticipo?')) return;
+      const proj = getActiveProject();
+      proj.finance.advance.installments = proj.finance.advance.installments.filter(x => x.id !== id);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); render();
+    }
 
     function openEdpModal(id = null) {
-      editingEdpId = id; const proj = getActiveProject(); const edp = id ? proj.finance.paymentStates.find(x => x.id === id) : null;
-      document.getElementById('edp-code').value = edp ? edp.code : `EDP-${String(proj.finance.paymentStates.length + 1).padStart(2, '0')}`;
+      editingEdpId = id;
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const edp = id ? proj.finance.paymentStates.find(x => x.id === id) : null;
+      const nextNum = proj.finance.paymentStates.length + 1;
+      const base = getAdvanceBaseCLP(proj);
+
+      document.getElementById('edp-modal-title').textContent = edp ? `Editar ${edp.code}` : 'Nuevo Estado de Pago (EDP)';
+      document.getElementById('edp-code').value = edp ? edp.code : `EDP-${String(nextNum).padStart(2, '0')}`;
       document.getElementById('edp-date').value = edp ? (edp.date || '') : '';
+      const trigSelect = document.getElementById('edp-trigger-type');
+      const taskSelect = document.getElementById('edp-trigger-task');
+      const tasksList = Array.isArray(proj.tasks) ? proj.tasks : [];
+      taskSelect.innerHTML = '<option value="">Selecciona una partida...</option>' + tasksList.map(t => `<option value="${t.id}" ${edp && edp.triggerTaskId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (${Number(t.progress)||0}%)</option>`).join('');
+      trigSelect.value = edp ? (edp.triggerType || 'custom') : 'custom';
       document.getElementById('edp-milestone').value = edp ? edp.milestoneLabel : '';
+      syncEdpTriggerUI(false);
+      document.getElementById('edp-calc-mode').value = edp ? (edp.calcMode || 'clp') : 'clp';
       document.getElementById('edp-status').value = edp ? edp.status : 'draft';
-      document.getElementById('edp-gross').value = edp ? (edp.grossAmountCLP || 0) : '';
+      const grossVal = edp ? (edp.grossAmountCLP || 0) : '';
+      document.getElementById('edp-gross').value = grossVal;
+      document.getElementById('edp-percent').value = edp ? (edp.pct || (base > 0 ? Number(((Number(grossVal) / base) * 100).toFixed(2)) : 0)) : '';
       document.getElementById('edp-notes').value = edp ? (edp.notes || '') : '';
       document.getElementById('edp-pdf').value = '';
+      const box = document.getElementById('edp-existing-pdf');
+      if (edp && edp.receiptPdf) { box.style.display = 'block'; box.innerHTML = `PDF actual: <strong>${escapeHtml(edp.receiptPdf.name)}</strong>`; }
+      else { box.style.display = 'none'; }
+
+      syncEdpInputs('init');
       document.getElementById('edp-modal').classList.add('open');
     }
-    function syncEdpTriggerUI() {}
-    function syncEdpInputs() {}
-    async function saveEdpModal() {
-      const proj = getActiveProject(); const code = document.getElementById('edp-code').value.trim(); const milestoneLabel = document.getElementById('edp-milestone').value.trim();
-      const grossAmountCLP = Math.max(0, Number(document.getElementById('edp-gross').value) || 0);
-      if (!code || !milestoneLabel || grossAmountCLP <= 0) return alert('Completa los campos.');
-      const recId = editingEdpId || ('edp_' + Date.now()); const file = (document.getElementById('edp-pdf').files || [])[0];
-      let receiptPdf = editingEdpId ? (proj.finance.paymentStates.find(x => x.id === editingEdpId)?.receiptPdf || null) : null;
-      if (file) receiptPdf = await uploadPdfReceipt(file, 'edp', recId);
-      const payload = { id: recId, code, date: document.getElementById('edp-date').value, milestoneLabel, grossAmountCLP, netPayableCLP: grossAmountCLP, status: document.getElementById('edp-status').value, notes: document.getElementById('edp-notes').value.trim(), receiptPdf };
-      if (editingEdpId) { const idx = proj.finance.paymentStates.findIndex(x => x.id === editingEdpId); if (idx >= 0) proj.finance.paymentStates[idx] = { ...proj.finance.paymentStates[idx], ...payload }; }
-      else proj.finance.paymentStates.push(payload);
-      saveState(); closeModal('edp-modal'); render();
+
+    function syncEdpTriggerUI(autoFill = true) {
+      const trig = document.getElementById('edp-trigger-type').value;
+      const taskWrap = document.getElementById('edp-task-wrap');
+      const taskSel = document.getElementById('edp-trigger-task');
+      const mileEl = document.getElementById('edp-milestone');
+      const dateLabel = document.getElementById('edp-date-label');
+      taskWrap.style.display = trig === 'task' ? 'flex' : 'none';
+      if (dateLabel) dateLabel.textContent = trig === 'date' ? 'Fecha *' : 'Fecha (opcional)';
+      if (!autoFill) return;
+      if (trig === 'project_end') {
+        mileEl.value = 'Al término de obra (100%)';
+      } else if (trig === 'task' && taskSel.value) {
+        const proj = getActiveProject();
+        const t = (proj.tasks || []).find(x => x.id === taskSel.value);
+        if (t) mileEl.value = `Al término de partida: ${t.name}`;
+      }
     }
-    function setEdpStatus(id, status) { const edp = getActiveProject().finance.paymentStates.find(x => x.id === id); if (edp) { edp.status = status; saveState(); render(); } }
-    function deleteEdp(id) { if (!confirm('¿Eliminar EDP?')) return; const p = getActiveProject(); p.finance.paymentStates = p.finance.paymentStates.filter(x => x.id !== id); saveState(); render(); }
+
+    function syncEdpInputs(source) {
+      const proj = getActiveProject();
+      const base = getAdvanceBaseCLP(proj);
+      const modeEl = document.getElementById('edp-calc-mode');
+      const pctEl = document.getElementById('edp-percent');
+      const grossEl = document.getElementById('edp-gross');
+      const isPercent = modeEl.value === 'percent';
+      pctEl.readOnly = !isPercent; grossEl.readOnly = isPercent;
+      if (source === 'percent') grossEl.value = Math.round(base * (Math.max(0, Math.min(100, Number(pctEl.value) || 0)) / 100));
+      else if (source === 'clp') pctEl.value = base > 0 ? Number(((Math.max(0, Number(grossEl.value) || 0) / base) * 100).toFixed(2)) : 0;
+      else if (isPercent) grossEl.value = Math.round(base * (Math.max(0, Math.min(100, Number(pctEl.value) || 0)) / 100));
+      const gross = Math.max(0, Number(grossEl.value) || 0);
+      document.getElementById('edp-base-note').innerHTML = `Presupuesto inicial: <strong>${formatCLP(base)}</strong>`;
+      document.getElementById('edp-preview-box').innerHTML = `Líquido a pagar estimado: <strong>${formatCLP(gross)}</strong>`;
+    }
+
+    async function saveEdpModal() {
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const base = getAdvanceBaseCLP(proj);
+      const code = document.getElementById('edp-code').value.trim();
+      const triggerType = document.getElementById('edp-trigger-type').value || 'custom';
+      const triggerTaskId = triggerType === 'task' ? (document.getElementById('edp-trigger-task').value || null) : null;
+      if (triggerType === 'task' && !triggerTaskId) return alert('Selecciona la partida vinculada al Estado de Pago.');
+      const dateVal = document.getElementById('edp-date').value.trim();
+      if (triggerType === 'date' && !dateVal) return alert('Ingresa una fecha para este Estado de Pago fijado por fecha.');
+      const milestoneLabel = document.getElementById('edp-milestone').value.trim();
+      const calcMode = document.getElementById('edp-calc-mode').value || 'clp';
+      const pctInput = Math.max(0, Math.min(100, Number(document.getElementById('edp-percent').value) || 0));
+      const grossAmountCLP = calcMode === 'percent' ? Math.round(base * (pctInput / 100)) : Math.max(0, Number(document.getElementById('edp-gross').value) || 0);
+      const file = (document.getElementById('edp-pdf').files || [])[0];
+      if (!code || !milestoneLabel || grossAmountCLP <= 0) return alert('Completa el código, el hito y un monto mayor a 0.');
+
+      const btn = document.getElementById('edp-save-btn');
+      btn.disabled = true;
+      try {
+        const recId = editingEdpId || ('edp_' + Date.now());
+        let receiptPdf = editingEdpId ? (proj.finance.paymentStates.find(x => x.id === editingEdpId)?.receiptPdf || null) : null;
+        if (file) receiptPdf = await uploadPdfReceipt(file, 'edp', recId);
+
+        const payload = {
+          code, date: dateVal,
+          milestoneLabel, triggerType, triggerTaskId, calcMode, pct: base > 0 ? Number(((grossAmountCLP / base) * 100).toFixed(2)) : pctInput,
+          grossAmountCLP, advanceDeductionCLP: 0, retentionCLP: 0, netPayableCLP: grossAmountCLP,
+          status: document.getElementById('edp-status').value, notes: document.getElementById('edp-notes').value.trim(),
+          receiptPdf
+        };
+
+        if (editingEdpId) {
+          const idx = proj.finance.paymentStates.findIndex(x => x.id === editingEdpId);
+          if (idx >= 0) proj.finance.paymentStates[idx] = { ...proj.finance.paymentStates[idx], ...payload };
+        } else {
+          proj.finance.paymentStates.push({ id: recId, taskIds: [], ...payload });
+        }
+        proj.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        closeModal('edp-modal');
+        render();
+      } catch (err) {
+        console.error('Error guardando EDP:', err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function setEdpStatus(id, status) {
+      const proj = getActiveProject();
+      const edp = proj.finance.paymentStates.find(x => x.id === id);
+      if (!edp) return;
+      edp.status = status;
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); render();
+    }
+    function deleteEdp(id) {
+      if (!confirm('¿Eliminar este Estado de Pago?')) return;
+      const proj = getActiveProject();
+      proj.finance.paymentStates = proj.finance.paymentStates.filter(x => x.id !== id);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); render();
+    }
 
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.addEventListener('DOMContentLoaded', async () => {
       isRecoveryFlow = hasRecoveryParamsInUrl();
       const { data: { session } } = await sb.auth.getSession();
-      if (session) { if (isRecoveryFlow) { openRecoveryScreen(); return; } await initAuthenticatedApp(); }
-      else { document.getElementById('auth-screen').style.display = 'flex'; document.getElementById('app-shell').style.display = 'none'; }
+      if (session) {
+        if (isRecoveryFlow) {
+          openRecoveryScreen();
+          return;
+        }
+        await initAuthenticatedApp();
+      } else {
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('app-shell').style.display = 'none';
+      }
     });
   </script>
 </body>
