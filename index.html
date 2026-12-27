@@ -349,6 +349,54 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px;
     }
 
+    .h3-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .h3-banner--done {
+      border-left-color: var(--gold);
+      background: #fffdf7;
+      border-color: #e6d5a3;
+    }
+    .h3-banner__logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .h3-banner__tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .h3-banner__title {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      color: var(--navy);
+    }
+    .h3-banner__text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--gray-arch);
+    }
+    @media (max-width: 640px) {
+      .h3-banner { flex-direction: column; align-items: flex-start; }
+      .h3-banner__logo { height: 36px; }
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 37, 55, 0.58);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
@@ -430,7 +478,7 @@
     <div class="auth-card">
       <div class="auth-brand">
         <div class="auth-logo-wrap">
-          <img src="3H_logo_compacto_encabezado_excel.png" alt="3H" onerror="this.style.display='none'" />
+          <img src="3H_logo_encabezado_reducido.png" alt="3H" onerror="this.style.display='none'" />
         </div>
         <div>
           <div class="auth-title">3HTrack</div>
@@ -476,7 +524,7 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-logo-wrap">
-            <img id="brand-logo-img" src="3H_logo_compacto_encabezado_excel.png" alt="3H Ingeniería y Construcción" class="brand-logo" />
+            <img id="brand-logo-img" src="3H_logo_encabezado_reducido.png" alt="3H Ingeniería y Construcción" class="brand-logo" />
           </div>
           <div>
             <div class="brand-title">3HTrack</div>
@@ -531,7 +579,7 @@
         </div>
         <div class="form-row">
           <label>Mensaje listo para enviar</label>
-          <textarea id="w-preview" rows="8" readonly></textarea>
+          <textarea id="w-preview" rows="9" readonly></textarea>
         </div>
       </div>
       <div class="modal-actions">
@@ -828,7 +876,7 @@
       if (b) { b.style.display = 'block'; b.textContent = 'Error detectado: ' + msg + ' (línea ' + line + ')'; }
     };
 
-    const DEFAULT_LOGO_SRC = '3H_logo_compacto_encabezado_excel.png';
+    const DEFAULT_LOGO_SRC = '3H_logo_encabezado_reducido.png';
     const STORAGE_KEY = 'obratrack_3h_final_v14';
     let memFallback = null, saveTimer = null, currentProfile = null, isRecoveryFlow = false;
     let isPushing = false, pushPending = false, cloudPaused = false;
@@ -1143,12 +1191,16 @@
       const tempPass = (document.getElementById('w-temp-pass').value || DEFAULT_INITIAL_PASSWORD).trim();
       const passLine = `3. Usa tu clave inicial: *${tempPass}* (al ingresar por primera vez, el sistema te pedirá crear tu propia contraseña).`;
       const text = [
-        `Hola ${client.name}, te damos la bienvenida a *3HTrack* (3H Ingeniería y Construcción).`,
-        `Obra: *${proj.name}* (${proj.location || 'sin ubicación'}).`,
+        `Hola ${client.name}, ¡te damos la bienvenida a *3HTrack*!`,
+        `En *3H Ingeniería y Construcción* acercamos la tecnología a tu proyecto para que vivas tu obra de forma cercana, transparente y en tiempo real.`,
+        '',
+        `Desde tu portal podrás revisar avances, fotografías, hitos y documentos de tu obra: *${proj.name}* (${proj.location || 'sin ubicación'}).`,
         '',
         `1. Ingresa a: ${PRODUCTION_APP_URL}`,
         `2. Usa tu correo: ${client.email}`,
-        passLine
+        passLine,
+        '',
+        `¡Estamos contigo en cada etapa!`
       ].join('\n');
 
       document.getElementById('w-preview').value = text;
@@ -1723,8 +1775,38 @@
           ${waUrl ? `<div class="meta-wa-wrap no-print"><a class="btn btn-sm btn-gold" href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp</a></div>` : ''}
         </div>`;
 
+      const isProjectDone = m.total > 0 && m.overall >= 100;
+      const logoSrc = state.logoDataUrl || DEFAULT_LOGO_SRC;
+
+      const clientBannerHtml = isPortal ? (
+        isProjectDone ? `
+          <div class="h3-banner h3-banner--done">
+            <img src="${logoSrc}" alt="3H Ingeniería y Construcción" class="h3-banner__logo" onerror="this.style.display='none'" />
+            <div>
+              <span class="h3-banner__tag">Obra finalizada · 100%</span>
+              <h2 class="h3-banner__title">¡Gracias por confiar en 3H Ingeniería y Construcción!</h2>
+              <p class="h3-banner__text">
+                Tu obra <strong>${escapeHtml(proj.name)}</strong> ha concluido con éxito. Todo el historial, fotografías y respaldos quedan disponibles aquí para cuando los necesites. ¡Fue un gusto construir juntos!
+              </p>
+            </div>
+          </div>
+        ` : `
+          <div class="h3-banner">
+            <img src="${logoSrc}" alt="3H Ingeniería y Construcción" class="h3-banner__logo" onerror="this.style.display='none'" />
+            <div>
+              <span class="h3-banner__tag">Seguimiento digital en tiempo real</span>
+              <h2 class="h3-banner__title">Bienvenido${client ? `, ${escapeHtml(client.name)}` : ''} a tu espacio en 3HTrack</h2>
+              <p class="h3-banner__text">
+                En <strong>3H Ingeniería y Construcción</strong> unimos cercanía en terreno con vanguardia digital para que sigas cada avance, fotografía y respaldo de tu obra desde cualquier lugar, con total transparencia.
+              </p>
+            </div>
+          </div>
+        `
+      ) : '';
+
       return `
         ${isPortal ? `<div class="portal-banner"><div><strong>Portal Cliente</strong></div>${isClientRole() ? '' : `<button class="btn-outline-light btn-sm" onclick="switchTab('obras')">Volver a Obras</button>`}</div>` : ''}
+        ${clientBannerHtml}
         <section class="card">
           ${!isPortal ? `
             <div class="toolbar no-print" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
