@@ -88,6 +88,7 @@
       font-weight: 600;
     }
 
+    /* Barra superior reorganizada y limpia */
     header.topbar {
       background: var(--navy);
       color: #fff;
@@ -153,6 +154,7 @@
 
     .top-actions { display: flex; gap: 8px; align-items: center; }
 
+    /* Menú desplegable de la barra superior */
     .menu-wrap { position: relative; }
     .dropdown-menu {
       display: none;
@@ -426,61 +428,7 @@
       .h3-banner__logo { height: 36px; }
     }
 
-    /* ===== 3HTrack: Reporte Semanal Ejecutivo ===== */
-    .h3-report {
-      max-width: 820px;
-      margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .h3-report-header {
-      background: var(--navy);
-      color: #fff;
-      padding: 18px 22px;
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .h3-brand { font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold-light); font-weight: 700; margin-bottom: 4px; }
-    .h3-project-title { font-size: 19px; font-weight: 700; margin: 0 0 4px; }
-    .h3-cut-meta { font-size: 13px; color: #d6e0e8; }
-    .h3-status-badge {
-      font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14); border: 1px solid var(--gold); color: #fff; white-space: nowrap;
-    }
-    .h3-section { padding: 18px 22px; border-bottom: 1px solid var(--border); }
-    .h3-section:last-child { border-bottom: none; }
-    .h3-section-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 800; margin: 0 0 12px; }
-    .h3-progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .h3-progress-value { font-size: 28px; font-weight: 800; color: var(--navy); }
-    .h3-progress-delta { font-size: 13px; font-weight: 700; color: var(--ok); }
-    .h3-exec-summary { font-size: 14px; line-height: 1.55; color: var(--text); margin: 10px 0 0; }
-    .h3-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 640px) { .h3-two-col { grid-template-columns: 1fr; } }
-    .h3-list-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-    .h3-list-box h4 { font-size: 13px; color: var(--navy); margin: 0 0 8px; }
-    .h3-list-box ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.5; color: var(--gray-arch); }
-    .h3-list-box li { margin-bottom: 4px; }
-    .h3-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
-    .h3-photo-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fafbfc; margin: 0; }
-    .h3-photo-card img { width: 100%; height: 140px; object-fit: cover; display: block; background: #eef2f5; cursor: pointer; }
-    .h3-photo-caption { padding: 8px 10px; font-size: 12px; color: var(--gray-arch); }
-    .h3-finance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-    @media (max-width: 560px) { .h3-finance-grid { grid-template-columns: 1fr; } }
-    .h3-fin-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-    .h3-fin-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; }
-    .h3-fin-val { font-size: 15px; font-weight: 800; color: var(--navy); }
-    .h3-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fafbfc; }
-    .h3-picker-item { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: 6px; padding: 6px; background: #fff; font-size: 11px; cursor: pointer; }
-    .h3-picker-item.selected { border-color: var(--gold); background: #fffdf7; box-shadow: inset 0 0 0 1px var(--gold); }
-    .h3-picker-item img { width: 100%; height: 76px; object-fit: cover; border-radius: 4px; background: #eef2f5; }
-
+    /* Modales reorganizados con Header / Body / Footer fijos */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 37, 55, 0.58);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
@@ -600,7 +548,7 @@
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
       body { background: #fff !important; }
-      .card, .kpi, .meta-box, .subpanel, .h3-report { box-shadow: none !important; break-inside: avoid; }
+      .card, .kpi, .meta-box, .subpanel { box-shadow: none !important; break-inside: avoid; }
     }
   </style>
 </head>
@@ -703,68 +651,6 @@
   </div>
 
   <!-- Modales -->
-  <div class="modal-backdrop" id="report-modal" onclick="backdropClose(event, 'report-modal')">
-    <div class="modal modal-lg">
-      <div class="modal-header">
-        <h2 id="report-modal-title">Nuevo reporte semanal</h2>
-        <button type="button" class="modal-close" onclick="closeModal('report-modal')" aria-label="Cerrar">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-grid">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-            <div class="form-row"><label>Semana N° *</label><input type="number" id="rep-week" min="1" value="1" /></div>
-            <div class="form-row"><label>Fecha de corte *</label><input type="date" id="rep-date" /></div>
-            <div class="form-row">
-              <label>Estado de obra</label>
-              <select id="rep-status">
-                <option value="En plazo">En plazo</option>
-                <option value="Ajuste menor">Ajuste menor</option>
-                <option value="En pausa / acopio">En pausa / acopio</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-            <div class="form-row"><label>Avance ponderado (%)</label><input type="number" id="rep-pct" min="0" max="100" /></div>
-            <div class="form-row"><label>Variación semanal (ej. +8%)</label><input type="text" id="rep-delta" placeholder="+8% esta semana" /></div>
-            <div class="form-row">
-              <label>Publicación</label>
-              <select id="rep-published">
-                <option value="true">Publicado (visible al cliente)</option>
-                <option value="false">Borrador interno</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-row">
-            <label>Resumen ejecutivo (2–3 líneas) *</label>
-            <textarea id="rep-summary" rows="2" placeholder="Ej: Completamos estructura de cubierta y verificamos pasadas sanitarias antes de cerrar."></textarea>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="form-row">
-              <label>Ejecutado esta semana (1 ítem por línea)</label>
-              <textarea id="rep-done" rows="4" placeholder="Montaje de cerchas&#10;Prueba de presión sanitaria"></textarea>
-            </div>
-            <div class="form-row">
-              <label>Próxima semana (1 ítem por línea)</label>
-              <textarea id="rep-next" rows="4" placeholder="Revestimiento de cubierta&#10;Aislación térmica"></textarea>
-            </div>
-          </div>
-          <div class="form-row">
-            <label>Nota de extras / acuerdos del corte</label>
-            <input type="text" id="rep-extras" placeholder="Ej: Sin aumentos nuevos en este corte." />
-          </div>
-          <div class="form-row">
-            <label>Seleccionar evidencia fotográfica de la obra (opcional)</label>
-            <div id="rep-photo-picker" class="h3-picker-grid"></div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button onclick="closeModal('report-modal')">Cancelar</button>
-        <button class="btn-gold" onclick="saveWeeklyReport()">Guardar reporte</button>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="welcome-modal" onclick="backdropClose(event, 'welcome-modal')">
     <div class="modal">
       <div class="modal-header">
@@ -961,6 +847,7 @@
     </div>
   </div>
 
+  <!-- Modal Anticipo -->
   <div class="modal-backdrop" id="advance-modal" onclick="backdropClose(event, 'advance-modal')">
     <div class="modal modal-sm">
       <div class="modal-header">
@@ -996,6 +883,7 @@
     </div>
   </div>
 
+  <!-- Modal Abono Parcial de Anticipo con PDF -->
   <div class="modal-backdrop" id="installment-modal" onclick="backdropClose(event, 'installment-modal')">
     <div class="modal modal-sm">
       <div class="modal-header">
@@ -1021,6 +909,7 @@
     </div>
   </div>
 
+  <!-- Modal EDP (con PDF opcional) -->
   <div class="modal-backdrop" id="edp-modal" onclick="backdropClose(event, 'edp-modal')">
     <div class="modal">
       <div class="modal-header">
@@ -1085,6 +974,7 @@
     </div>
   </div>
 
+  <!-- Visor PDF -->
   <div class="modal-backdrop" id="pdf-modal" onclick="backdropClose(event, 'pdf-modal')">
     <div class="modal modal-lg">
       <div class="modal-header">
@@ -1101,6 +991,7 @@
     </div>
   </div>
 
+  <!-- Galería de Fotos de Partida -->
   <div class="modal-backdrop" id="photos-modal" onclick="backdropClose(event, 'photos-modal')">
     <div class="modal modal-lg">
       <div class="modal-header">
@@ -1117,6 +1008,7 @@
     </div>
   </div>
 
+  <!-- Lightbox -->
   <div class="modal-backdrop" id="lightbox-modal" onclick="backdropClose(event, 'lightbox-modal')">
     <div class="modal modal-lg">
       <div class="modal-header">
@@ -1153,6 +1045,7 @@
     let isPushing = false, pushPending = false, cloudPaused = false;
     const pdfRegistry = new Map();
 
+    // Control del menú desplegable de la barra superior
     function toggleTopMenu(e) {
       e.stopPropagation();
       document.getElementById('top-dropdown')?.classList.toggle('open');
@@ -1162,6 +1055,7 @@
     }
     document.addEventListener('click', closeTopMenu);
 
+    // Control de cierre de modales (fondo y tecla Escape)
     function backdropClose(e, id) {
       if (e.target.id === id) closeModal(id);
     }
@@ -1528,7 +1422,6 @@
       if (proj.tasksValued === undefined) proj.tasksValued = true;
       if (!Array.isArray(proj.budgetIncreases)) proj.budgetIncreases = [];
       if (!Array.isArray(proj.tasks)) proj.tasks = [];
-      if (!Array.isArray(proj.weeklyReports)) proj.weeklyReports = [];
       if (!proj.docs) proj.docs = { presupuesto: [], planos: [], tecnica: [] };
       ensureProjectSupervisor(proj);
       if (!proj.finance) {
@@ -1556,12 +1449,12 @@
 
     function defaultState() {
       return {
-        tab: 'obras', projectSubTab: 'partidas', activeReportId: null, filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
+        tab: 'obras', projectSubTab: 'partidas', filterStatus: 'all', sortMode: 'manual', activeProjectId: 'p1',
         portalShowValues: true, logoDataUrl: null,
         clients: [{ id: 'c1', name: 'Familia Soto Muñoz', email: 'cliente@familiasoto.cl', phone: '+56 9 8421 3309', salt: 'soto26', passHash: syncHash('soto26:Soto2026!'), active: true, notes: '' }],
         projects: [{
           id: 'p1', name: 'Ampliación Casa Familia Soto', location: 'Ancud, Región de Los Lagos, Chile',
-          assignedBudgetCLP: 12000000, tasksValued: true, budgetIncreases: [], weeklyReports: [], clientId: 'c1',
+          assignedBudgetCLP: 12000000, tasksValued: true, budgetIncreases: [], clientId: 'c1',
           supervisor: { name: '', email: '', phone: '' }, allowClientValues: true, updatedAt: '2026-12-23',
           docs: { presupuesto: [], planos: [], tecnica: [] },
           finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] },
@@ -1572,8 +1465,7 @@
 
     let state = safeReadStorage() || defaultState();
     let editingProjectId = null, editingTaskId = null, editingClientId = null, validatingTaskId = null;
-    let editingEdpId = null, editingIncreaseId = null, editingInstallmentId = null, editingReportId = null;
-    let selectedReportPhotoKeys = new Set();
+    let editingEdpId = null, editingIncreaseId = null, editingInstallmentId = null;
 
     function saveLocalOnly() { safeWriteStorage(state); }
 
@@ -1735,296 +1627,6 @@
         advanceTargetCLP, advancePaidCLP, advanceRemainingCLP,
         netCollected, edpPendingPay, totalReceivedCLP, netPayableBalance
       };
-    }
-
-    /* ===== Reporte Semanal: lógica y render ===== */
-    function getProjectPhotoPool(proj) {
-      const pool = [];
-      (proj.tasks || []).forEach(t => {
-        (t.photos || []).forEach((ph, idx) => {
-          const isObj = ph && typeof ph === 'object';
-          const key = isObj ? (ph.storagePath || ph.id || `${t.id}_${idx}`) : `${t.id}_str_${idx}`;
-          pool.push({
-            key,
-            taskName: t.name || 'Partida',
-            uploadedAt: isObj ? (ph.uploadedAt || '') : '',
-            name: isObj ? (ph.name || `Foto ${idx + 1}`) : `Foto ${idx + 1}`,
-            photo: ph
-          });
-        });
-      });
-      return pool;
-    }
-
-    function openWeeklyReportModal(reportId = null) {
-      editingReportId = reportId;
-      const proj = getActiveProject();
-      ensureProjectFinance(proj);
-      const m = calcProjectMetrics(proj);
-      const reports = proj.weeklyReports || [];
-      const rep = reportId ? reports.find(r => r.id === reportId) : null;
-      const nextWeek = reports.length ? Math.max(...reports.map(r => Number(r.weekNumber) || 0)) + 1 : 1;
-
-      document.getElementById('report-modal-title').textContent = rep ? `Editar Reporte Semana ${rep.weekNumber}` : 'Nuevo reporte semanal';
-      document.getElementById('rep-week').value = rep ? rep.weekNumber : nextWeek;
-      document.getElementById('rep-date').value = rep ? (rep.cutDate || '') : new Date().toISOString().slice(0, 10);
-      document.getElementById('rep-status').value = rep ? (rep.statusLabel || 'En plazo') : 'En plazo';
-      document.getElementById('rep-pct').value = rep ? rep.overallPct : m.overall;
-      document.getElementById('rep-delta').value = rep ? (rep.deltaLabel || '') : '';
-      document.getElementById('rep-published').value = rep ? String(rep.published !== false) : 'true';
-      document.getElementById('rep-summary').value = rep ? (rep.summary || '') : '';
-      document.getElementById('rep-done').value = rep ? (rep.doneItems || []).join('\n') : '';
-      document.getElementById('rep-next').value = rep ? (rep.nextItems || []).join('\n') : '';
-      document.getElementById('rep-extras').value = rep ? (rep.extrasNote || '') : 'Sin aumentos nuevos en este corte.';
-
-      selectedReportPhotoKeys = new Set(rep && Array.isArray(rep.photoKeys) ? rep.photoKeys : []);
-      renderReportPhotoPicker(proj);
-      document.getElementById('report-modal').classList.add('open');
-    }
-
-    function renderReportPhotoPicker(proj) {
-      const picker = document.getElementById('rep-photo-picker');
-      const pool = getProjectPhotoPool(proj);
-      if (!pool.length) {
-        picker.innerHTML = '<p class="empty-msg" style="margin:0;">Aún no hay fotos cargadas en las partidas de esta obra.</p>';
-        return;
-      }
-      picker.innerHTML = pool.map(item => {
-        const selected = selectedReportPhotoKeys.has(item.key);
-        const isObj = item.photo && typeof item.photo === 'object';
-        const imgAttr = isObj && item.photo.storagePath
-          ? `data-photo-bucket="${escapeAttr(item.photo.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(item.photo.storagePath)}"`
-          : `src="${item.photo}"`;
-        return `
-          <div class="h3-picker-item ${selected ? 'selected' : ''}" onclick="toggleReportPhotoKey('${escapeAttr(item.key)}')">
-            <img ${imgAttr} alt="${escapeAttr(item.name)}" />
-            <strong style="color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.taskName)}</strong>
-            <span style="color:var(--muted);">${escapeHtml(formatDateCL(item.uploadedAt) || 'Sin fecha')}</span>
-          </div>
-        `;
-      }).join('');
-      hydratePhotoThumbs();
-    }
-
-    function toggleReportPhotoKey(key) {
-      if (selectedReportPhotoKeys.has(key)) selectedReportPhotoKeys.delete(key);
-      else selectedReportPhotoKeys.add(key);
-      renderReportPhotoPicker(getActiveProject());
-    }
-
-    function saveWeeklyReport() {
-      const proj = getActiveProject();
-      ensureProjectFinance(proj);
-      const weekNumber = Math.max(1, Number(document.getElementById('rep-week').value) || 1);
-      const cutDate = document.getElementById('rep-date').value || new Date().toISOString().slice(0, 10);
-      const statusLabel = document.getElementById('rep-status').value || 'En plazo';
-      const overallPct = Math.max(0, Math.min(100, Number(document.getElementById('rep-pct').value) || 0));
-      const deltaLabel = document.getElementById('rep-delta').value.trim();
-      const published = document.getElementById('rep-published').value === 'true';
-      const summary = document.getElementById('rep-summary').value.trim();
-      if (!summary) return alert('Ingresa un resumen ejecutivo para el reporte semanal.');
-
-      const doneItems = document.getElementById('rep-done').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const nextItems = document.getElementById('rep-next').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const extrasNote = document.getElementById('rep-extras').value.trim();
-      const fin = calcProjectFinance(proj);
-
-      const snapshotFinance = {
-        budget: fin.budget,
-        totalReceivedCLP: fin.totalReceivedCLP,
-        netPayableBalance: fin.netPayableBalance
-      };
-
-      const existing = editingReportId ? proj.weeklyReports.find(r => r.id === editingReportId) : null;
-      const entry = {
-        id: existing ? existing.id : ('rep_' + Date.now()),
-        weekNumber,
-        cutDate,
-        statusLabel,
-        overallPct,
-        deltaLabel,
-        published,
-        summary,
-        doneItems,
-        nextItems,
-        extrasNote,
-        photoKeys: Array.from(selectedReportPhotoKeys),
-        financeSnapshot: existing && existing.published && existing.financeSnapshot ? existing.financeSnapshot : snapshotFinance,
-        ack: existing ? existing.ack : null,
-        updatedAt: new Date().toISOString().slice(0, 10)
-      };
-
-      if (existing) {
-        proj.weeklyReports = proj.weeklyReports.map(r => r.id === existing.id ? entry : r);
-      } else {
-        proj.weeklyReports.unshift(entry);
-      }
-      proj.weeklyReports.sort((a, b) => (Number(b.weekNumber) || 0) - (Number(a.weekNumber) || 0));
-      state.activeReportId = entry.id;
-      proj.updatedAt = new Date().toISOString().slice(0, 10);
-      saveState();
-      closeModal('report-modal');
-      render();
-    }
-
-    function deleteWeeklyReport(reportId) {
-      if (!confirm('¿Eliminar este reporte semanal?')) return;
-      const proj = getActiveProject();
-      proj.weeklyReports = (proj.weeklyReports || []).filter(r => r.id !== reportId);
-      if (state.activeReportId === reportId) state.activeReportId = null;
-      saveState();
-      render();
-    }
-
-    function ackWeeklyReport(reportId) {
-      const proj = getActiveProject();
-      const rep = (proj.weeklyReports || []).find(r => r.id === reportId);
-      if (!rep) return;
-      const client = getClient(proj.clientId);
-      rep.ack = {
-        by: currentProfile?.full_name || client?.name || 'Cliente',
-        at: new Date().toLocaleString('es-CL')
-      };
-      proj.updatedAt = new Date().toISOString().slice(0, 10);
-      saveState();
-      render();
-    }
-
-    function renderWeeklyReportSection(proj, isPortal) {
-      ensureProjectFinance(proj);
-      const allReports = [...(proj.weeklyReports || [])].sort((a, b) => (Number(b.weekNumber) || 0) - (Number(a.weekNumber) || 0));
-      const reports = isPortal ? allReports.filter(r => r.published !== false) : allReports;
-      const activeRep = reports.find(r => r.id === state.activeReportId) || reports[0] || null;
-      const pool = getProjectPhotoPool(proj);
-      const poolByKey = new Map(pool.map(x => [x.key, x]));
-
-      const selectorHtml = reports.length ? `
-        <div class="toolbar no-print" style="margin-bottom:14px;">
-          <div class="toolbar-group">
-            <label style="font-size:12px;font-weight:700;color:var(--navy);">Corte semanal:</label>
-            <select onchange="state.activeReportId=this.value;saveLocalOnly();render()">
-              ${reports.map(r => `<option value="${r.id}" ${activeRep && r.id === activeRep.id ? 'selected' : ''}>Semana ${String(r.weekNumber).padStart(2,'0')} · ${escapeHtml(formatDateCL(r.cutDate))} ${r.published === false ? '(Borrador)' : ''}</option>`).join('')}
-            </select>
-          </div>
-          ${!isPortal && activeRep ? `
-            <div class="toolbar-group">
-              <button class="btn-sm" onclick="openWeeklyReportModal('${activeRep.id}')">Editar corte</button>
-              <button class="btn-sm btn-danger" onclick="deleteWeeklyReport('${activeRep.id}')">Eliminar</button>
-            </div>
-          ` : ''}
-        </div>
-      ` : '';
-
-      const headerBar = `
-        <div class="toolbar no-print" style="margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0;font-size:17px;color:var(--navy);">Reporte semanal de avance</h2>
-            <div style="font-size:12.5px;color:var(--gray-arch);">Corte ejecutivo con respaldo visual y pulso financiero en CLP.</div>
-          </div>
-          ${!isPortal ? `<button class="btn-gold btn-sm" onclick="openWeeklyReportModal(null)">+ Nuevo corte semanal</button>` : ''}
-        </div>
-      `;
-
-      if (!activeRep) {
-        return `
-          <section class="card">
-            ${headerBar}
-            <p class="empty-msg" style="margin:0;">${isPortal ? 'Aún no hay reportes semanales publicados para esta obra.' : 'Aún no has creado un reporte semanal. Usa "+ Nuevo corte semanal" para publicar el primer cierre.'}</p>
-          </section>
-        `;
-      }
-
-      const fin = activeRep.financeSnapshot || calcProjectFinance(proj);
-      const selectedPhotos = (activeRep.photoKeys || []).map(k => poolByKey.get(k)).filter(Boolean);
-
-      return `
-        <section class="card">
-          ${headerBar}
-          ${selectorHtml}
-          <article class="h3-report">
-            <header class="h3-report-header">
-              <div>
-                <div class="h3-brand">3H Ingeniería y Construcción · 3HTrack</div>
-                <h3 class="h3-project-title">${escapeHtml(proj.name)}</h3>
-                <div class="h3-cut-meta">Semana ${String(activeRep.weekNumber).padStart(2,'0')} · Corte ${escapeHtml(formatDateCL(activeRep.cutDate))}${activeRep.published === false ? ' · Borrador interno' : ''}</div>
-              </div>
-              <span class="h3-status-badge">${escapeHtml(activeRep.statusLabel || 'En plazo')}</span>
-            </header>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Avance general ponderado</div>
-              <div class="h3-progress-row">
-                <span class="h3-progress-value">${activeRep.overallPct}%</span>
-                ${activeRep.deltaLabel ? `<span class="h3-progress-delta">${escapeHtml(activeRep.deltaLabel)}</span>` : ''}
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${activeRep.overallPct}%"></div></div>
-              <p class="h3-exec-summary">${escapeHtml(activeRep.summary)}</p>
-            </div>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Resumen de trabajo</div>
-              <div class="h3-two-col">
-                <div class="h3-list-box">
-                  <h4>Ejecutado esta semana</h4>
-                  ${(activeRep.doneItems || []).length ? `<ul>${activeRep.doneItems.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>` : '<p class="empty-msg" style="margin:0;">Sin ítems registrados.</p>'}
-                </div>
-                <div class="h3-list-box">
-                  <h4>Próxima semana</h4>
-                  ${(activeRep.nextItems || []).length ? `<ul>${activeRep.nextItems.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>` : '<p class="empty-msg" style="margin:0;">Sin ítems registrados.</p>'}
-                </div>
-              </div>
-            </div>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Respaldo visual del corte</div>
-              ${selectedPhotos.length ? `
-                <div class="h3-photo-grid">
-                  ${selectedPhotos.map(item => {
-                    const isObj = item.photo && typeof item.photo === 'object';
-                    const imgAttr = isObj && item.photo.storagePath
-                      ? `data-photo-bucket="${escapeAttr(item.photo.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(item.photo.storagePath)}"`
-                      : `src="${item.photo}"`;
-                    return `
-                      <figure class="h3-photo-card">
-                        <img ${imgAttr} alt="${escapeAttr(item.name)}" onclick="openLightbox(this.src, '${escapeAttr(item.taskName + (item.uploadedAt ? ' · ' + formatDateCL(item.uploadedAt) : ''))}')" />
-                        <figcaption class="h3-photo-caption">
-                          <strong style="color:var(--navy);display:block;">${escapeHtml(item.taskName)}</strong>
-                          <span>${escapeHtml(formatDateCL(item.uploadedAt) || 'Evidencia de obra')}</span>
-                        </figcaption>
-                      </figure>
-                    `;
-                  }).join('')}
-                </div>
-              ` : '<p class="empty-msg" style="margin:0;">Sin fotografías seleccionadas para este corte.</p>'}
-            </div>
-
-            <div class="h3-section">
-              <div class="h3-section-title">Pulso financiero (CLP)</div>
-              <div class="h3-finance-grid">
-                <div class="h3-fin-card"><div class="h3-fin-label">Presupuesto total</div><div class="h3-fin-val">${formatCLP(fin.budget)}</div></div>
-                <div class="h3-fin-card"><div class="h3-fin-label">Total recibido</div><div class="h3-fin-val">${formatCLP(fin.totalReceivedCLP)}</div></div>
-                <div class="h3-fin-card"><div class="h3-fin-label">Saldo por pagar</div><div class="h3-fin-val">${formatCLP(fin.netPayableBalance)}</div></div>
-              </div>
-              <p class="h3-exec-summary" style="font-size:12.5px;color:var(--gray-arch);margin:0;">${escapeHtml(activeRep.extrasNote || 'Sin aumentos nuevos en este corte.')}</p>
-            </div>
-
-            <div class="h3-section">
-              <p class="h3-exec-summary" style="margin:0 0 12px;">
-                Compartimos el cierre semanal de tu obra con el respaldo actualizado. Si tienes dudas sobre alguna partida o fotografía, puedes comentarlo en tu próximo corte.
-              </p>
-              ${activeRep.ack ? `
-                <div class="val-note" style="border-left-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700;">
-                  Recibido · Sin observaciones — Confirmado por ${escapeHtml(activeRep.ack.by)} (${escapeHtml(activeRep.ack.at)})
-                </div>
-              ` : (isPortal ? `
-                <button class="btn-primary no-print" style="width:100%;padding:11px 16px;" onclick="ackWeeklyReport('${activeRep.id}')">
-                  Recibido · Sin observaciones
-                </button>
-              ` : '<div class="val-note">Pendiente de confirmación de lectura por parte del cliente.</div>')}
-            </div>
-          </article>
-        </section>
-      `;
     }
 
     function registerPdfButton(pdfObj, title) {
@@ -2431,11 +2033,9 @@
           const sub = state.projectSubTab || 'partidas';
           const finCount = (proj.finance?.advance?.installments || []).length + (proj.finance?.paymentStates || []).length;
           const docCount = (proj.docs?.presupuesto?.length || 0) + (proj.docs?.planos?.length || 0) + (proj.docs?.tecnica?.length || 0);
-          const repCount = (proj.weeklyReports || []).length;
           return `
             <div class="subtabs" role="tablist" aria-label="Secciones de la obra">
               <button type="button" class="subtab-btn ${sub === 'partidas' ? 'active' : ''}" onclick="switchProjectSubTab('partidas')">Partidas (${tasks.length})</button>
-              <button type="button" class="subtab-btn ${sub === 'reporte' ? 'active' : ''}" onclick="switchProjectSubTab('reporte')">Reporte Semanal (${repCount})</button>
               <button type="button" class="subtab-btn ${sub === 'finanzas' ? 'active' : ''}" onclick="switchProjectSubTab('finanzas')">Anticipos y EDP (${finCount})</button>
               <button type="button" class="subtab-btn ${sub === 'documentos' ? 'active' : ''}" onclick="switchProjectSubTab('documentos')">Documentos PDF (${docCount})</button>
             </div>
@@ -2560,10 +2160,6 @@
               ${renderBudgetIncreasesSection(proj, m, isPortal)}
             </div>
 
-            <div class="print-panel" style="display:${sub === 'reporte' ? 'block' : 'none'};">
-              ${renderWeeklyReportSection(proj, isPortal)}
-            </div>
-
             <div class="print-panel" style="display:${sub === 'finanzas' ? 'block' : 'none'};">
               ${renderFinanceSection(proj, isPortal, true)}
             </div>
@@ -2620,7 +2216,7 @@
 
     function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveLocalOnly(); render(); }
     function switchProjectSubTab(sub) { state.projectSubTab = sub; saveLocalOnly(); render(); }
-    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; state.activeReportId = null; saveLocalOnly(); render(); }
+    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; saveLocalOnly(); render(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -2756,7 +2352,7 @@
         Object.assign(proj, { name, location, mapQuery, assignedBudgetCLP, tasksValued, clientId, supervisor, updatedAt: today });
       } else {
         const tasksValuedNew = document.getElementById('p-tasks-valued').checked;
-        const p = { id: 'p' + Date.now(), name, location, mapQuery, assignedBudgetCLP, tasksValued: tasksValuedNew, budgetIncreases: [], weeklyReports: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
+        const p = { id: 'p' + Date.now(), name, location, mapQuery, assignedBudgetCLP, tasksValued: tasksValuedNew, budgetIncreases: [], clientId, supervisor, allowClientValues: true, updatedAt: today, docs: { presupuesto: [], planos: [], tecnica: [] }, finance: { advance: { enabled: false, amountCLP: 0, pct: 0, inputMode: 'clp', date: '', installments: [] }, paymentStates: [] }, tasks: [] };
         state.projects.push(p); state.activeProjectId = p.id;
       }
       saveState(); closeModal('project-modal'); render();
@@ -2914,4 +2510,577 @@
       closeModal('task-modal');
       render();
     }
-    function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActive
+    function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
+    function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; saveState(); render(); }
+    function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const photoUrlCache = new Map();
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, b64] = dataUrl.split(',');
+      const mime = (header.match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function resolvePhotoSrc(photo) {
+      if (!photo) return '';
+      if (typeof photo === 'string') return photo;
+      if (photo.dataUrl) return photo.dataUrl;
+      if (photo.url) return photo.url;
+      if (photo.storagePath) {
+        const bucket = photo.bucket || DOCS_STORAGE_BUCKET;
+        const key = bucket + ':' + photo.storagePath;
+        if (photoUrlCache.has(key)) return photoUrlCache.get(key);
+        const { data, error } = await sb.storage.from(bucket).createSignedUrl(photo.storagePath, 3600);
+        if (!error && data && data.signedUrl) {
+          photoUrlCache.set(key, data.signedUrl);
+          return data.signedUrl;
+        }
+      }
+      return '';
+    }
+
+    async function hydratePhotoThumbs() {
+      const imgs = document.querySelectorAll('img[data-photo-path]');
+      for (const img of imgs) {
+        const path = img.getAttribute('data-photo-path');
+        const bucket = img.getAttribute('data-photo-bucket') || DOCS_STORAGE_BUCKET;
+        if (!path) continue;
+        const src = await resolvePhotoSrc({ storagePath: path, bucket });
+        if (src) img.src = src;
+      }
+    }
+
+    async function openPhotoLightbox(taskId, photoIdx = 0) {
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.photos) || !t.photos[photoIdx]) return;
+      const photo = t.photos[photoIdx];
+      const src = await resolvePhotoSrc(photo);
+      const dateStr = (photo && typeof photo === 'object' && photo.uploadedAt) ? ` · Subida el ${formatDateCL(photo.uploadedAt)}` : '';
+      if (src) openLightbox(src, `${t.name || 'Evidencia fotográfica'}${dateStr}`);
+    }
+
+    async function openPhotosModal(taskId, isPortal = false) {
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t) return;
+      const photos = Array.isArray(t.photos) ? t.photos : [];
+      document.getElementById('photos-modal-title').textContent = `Fotografías — ${t.name || 'Partida'}`;
+      document.getElementById('photos-modal-sub').textContent = `${photos.length} fotografía${photos.length === 1 ? '' : 's'} registrada${photos.length === 1 ? '' : 's'}. Haz clic en una imagen para ampliarla.`;
+      const grid = document.getElementById('photos-modal-grid');
+      if (!photos.length) {
+        grid.innerHTML = '<p class="empty-msg">No hay fotografías en esta partida.</p>';
+      } else {
+        grid.innerHTML = photos.map((ph, idx) => {
+          const isObj = ph && typeof ph === 'object';
+          const dateLabel = isObj && ph.uploadedAt ? formatDateCL(ph.uploadedAt) : 'Sin fecha';
+          const nameLabel = isObj && ph.name ? ph.name : `Foto ${idx + 1}`;
+          const pathAttr = isObj && ph.storagePath ? `data-photo-bucket="${escapeAttr(ph.bucket || DOCS_STORAGE_BUCKET)}" data-photo-path="${escapeAttr(ph.storagePath)}"` : `src="${ph}"`;
+          return `
+            <div class="photo-card">
+              <img ${pathAttr} onclick="openPhotoLightbox('${t.id}', ${idx})" alt="${escapeAttr(nameLabel)}" />
+              <div class="photo-card-meta">
+                <div class="photo-card-date">📅 ${escapeHtml(dateLabel)}</div>
+                <div class="photo-card-name" title="${escapeAttr(nameLabel)}">${escapeHtml(nameLabel)}</div>
+                ${!isPortal ? `<button type="button" class="btn-sm btn-danger" style="width:100%;" onclick="deletePhoto('${t.id}', ${idx})">Eliminar foto</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        hydratePhotoThumbs();
+      }
+      document.getElementById('photos-modal').classList.add('open');
+    }
+
+    async function deletePhoto(taskId, photoIdx) {
+      if (!confirm('¿Eliminar esta fotografía de la partida y de Supabase Storage?')) return;
+      const p = getActiveProject();
+      const t = (p.tasks || []).find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.photos) || !t.photos[photoIdx]) return;
+      const photo = t.photos[photoIdx];
+      if (photo && typeof photo === 'object' && photo.storagePath) {
+        const bucket = photo.bucket || DOCS_STORAGE_BUCKET;
+        try {
+          await sb.storage.from(bucket).remove([photo.storagePath]);
+          photoUrlCache.delete(bucket + ':' + photo.storagePath);
+        } catch (err) {
+          console.warn('No se pudo eliminar foto en Storage:', err);
+        }
+      }
+      t.photos.splice(photoIdx, 1);
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      render();
+      openPhotosModal(taskId, false);
+    }
+
+    async function uploadPhotos(id, e) {
+      const p = getActiveProject();
+      if (!Array.isArray(p.tasks)) p.tasks = [];
+      const t = p.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (!Array.isArray(t.photos)) t.photos = [];
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      setSyncStatus('warn', 'Subiendo fotos...');
+      try {
+        for (const f of files) {
+          const compressedDataUrl = await compressImageFile(f, 1280, 0.72);
+          const blob = dataUrlToBlob(compressedDataUrl);
+          const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '') + '.jpg';
+          const photoId = 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const storagePath = `${p.id}/fotos/${t.id}/${photoId}_${safeName}`;
+          const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, blob, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
+          if (error) throw error;
+          t.photos.push({
+            id: photoId,
+            name: f.name,
+            bucket: DOCS_STORAGE_BUCKET,
+            storagePath,
+            uploadedAt: new Date().toISOString().slice(0, 10)
+          });
+        }
+        p.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        render();
+        setSyncStatus('ok', 'Nube OK');
+      } catch (err) {
+        console.error('Error subiendo foto a Storage:', err);
+        setSyncStatus('err', 'Error foto');
+        alert('No se pudo subir la foto a Supabase Storage (project-docs): ' + (err.message || err));
+      } finally {
+        e.target.value = '';
+      }
+    }
+    async function uploadPDF(category, event) {
+      const file = (event.target.files || [])[0];
+      if (!file) return;
+      const p = getActiveProject();
+      if (!p.docs || typeof p.docs !== 'object') p.docs = { presupuesto: [], planos: [], tecnica: [] };
+      if (!Array.isArray(p.docs[category])) p.docs[category] = [];
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const docId = 'd' + Date.now();
+      const storagePath = `${p.id}/${category}/${docId}_${safeName}`;
+
+      setSyncStatus('warn', 'Subiendo PDF...');
+      try {
+        const { error } = await sb.storage.from(DOCS_STORAGE_BUCKET).upload(storagePath, file, {
+          contentType: file.type || 'application/pdf',
+          upsert: true
+        });
+        if (error) throw error;
+        p.docs[category].push({
+          id: docId,
+          name: file.name,
+          bucket: DOCS_STORAGE_BUCKET,
+          storagePath,
+          size: file.size,
+          uploadedAt: new Date().toISOString().slice(0, 10)
+        });
+        p.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        render();
+        setSyncStatus('ok', 'Nube OK');
+      } catch (err) {
+        console.error('Error subiendo PDF a Storage:', err);
+        setSyncStatus('err', 'Error subida');
+        alert('No se pudo subir el PDF a Supabase Storage (project-docs): ' + (err.message || err));
+      } finally {
+        event.target.value = '';
+      }
+    }
+    async function deletePDF(category, docId) {
+      const p = getActiveProject();
+      const list = (p.docs && p.docs[category]) || [];
+      const doc = list.find(d => d.id === docId);
+      if (doc && doc.storagePath) {
+        const bucket = doc.bucket || DOCS_STORAGE_BUCKET;
+        try {
+          await sb.storage.from(bucket).remove([doc.storagePath]);
+        } catch (err) {
+          console.warn('No se pudo eliminar archivo en Storage:', err);
+        }
+      }
+      p.docs[category] = list.filter(d => d.id !== docId);
+      p.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      render();
+    }
+
+    function openClientModal(id = null) { editingClientId = id; const c = id ? getClient(id) : null; document.getElementById('client-modal-title').textContent = c ? 'Editar cliente' : 'Nuevo cliente'; document.getElementById('c-name').value = c ? c.name : ''; document.getElementById('c-email').value = c ? c.email : ''; document.getElementById('c-phone').value = c ? (c.phone || '') : ''; document.getElementById('c-pass').value = c ? '' : DEFAULT_INITIAL_PASSWORD; document.getElementById('c-notes').value = c ? (c.notes || '') : ''; document.getElementById('client-modal').classList.add('open'); }
+    function generatePassword() { document.getElementById('c-pass').value = Math.random().toString(36).slice(2, 10) + '!'; }
+
+    async function saveClient() {
+      const name = document.getElementById('c-name').value.trim(), email = document.getElementById('c-email').value.trim();
+      if (!name || !email) return alert('Nombre y correo obligatorios.');
+      const phone = document.getElementById('c-phone').value.trim(), notes = document.getElementById('c-notes').value.trim(), pass = document.getElementById('c-pass').value.trim();
+      const btn = document.getElementById('client-save-btn');
+      const isNewClient = !editingClientId;
+      let savedClient = null;
+
+      if (editingClientId) {
+        const c = getClient(editingClientId);
+        if (c) {
+          c.name = name;
+          c.email = email;
+          c.phone = phone;
+          c.notes = notes;
+          if (pass) { c.salt = 's3h'; c.passHash = syncHash('s3h:' + pass); }
+          savedClient = c;
+        }
+      } else {
+        savedClient = {
+          id: 'c' + Date.now(),
+          name,
+          email,
+          phone,
+          notes,
+          active: true,
+          salt: 's3h',
+          passHash: syncHash('s3h:' + (pass || DEFAULT_INITIAL_PASSWORD))
+        };
+        state.clients.push(savedClient);
+      }
+
+      saveState();
+      closeModal('client-modal');
+      render();
+
+      if (isNewClient && savedClient && !isClientRole()) {
+        if (btn) btn.disabled = true;
+        try {
+          await pushToCloud();
+          const authResult = await provisionClientAuth({
+            email: savedClient.email,
+            clientId: savedClient.id,
+            initialPassword: pass || DEFAULT_INITIAL_PASSWORD,
+          });
+          if (authResult.alreadyExists) {
+            showErrorBanner(`Cliente guardado. El correo ${savedClient.email} ya tenía cuenta en Auth; verifica su client_id en public.profiles.`);
+          } else {
+            hideErrorBanner();
+            alert(`Cliente guardado y acceso creado en Supabase Auth (clave inicial: ${pass || DEFAULT_INITIAL_PASSWORD}).`);
+          }
+        } catch (err) {
+          console.error('Error aprovisionando acceso de cliente:', err);
+          showErrorBanner(`Cliente guardado en app_state, pero falló el alta en Auth: ${err.message || err}`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+    }
+
+    function toggleClientActive(id) { const c = getClient(id); if (c) c.active = !c.active; saveState(); render(); }
+    function deleteClient(id) {
+      const c = getClient(id);
+      if (!c) return;
+      const assignedProjects = state.projects.filter(p => p.clientId === id);
+      if (assignedProjects.length > 0) {
+        const names = assignedProjects.map(p => p.name).join(', ');
+        alert(`No se puede eliminar a "${c.name}" porque está asignado a: ${names}.\n\nSi quieres quitarle acceso, usa "Suspender" o desasígnalo primero de esas obras.`);
+        return;
+      }
+      if (!confirm(`¿Eliminar definitivamente al cliente "${c.name}"? Esta acción no se puede deshacer.`)) return;
+      state.clients = state.clients.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderValidationHistory(task) {
+      const box = document.getElementById('val-history-list');
+      const hist = task.validationHistory || [];
+      box.innerHTML = hist.length ? hist.map(h => `<div class="val-note"><div style="display:flex;justify-content:space-between;">${valBadge(h)}<span>${escapeHtml(h.at || '')}</span></div>${h.by ? `<div>Por: ${escapeHtml(h.by)}</div>` : ''}${h.obs ? `<div>${escapeHtml(h.obs)}</div>` : ''}</div>`).join('') : '<p class="empty-msg" style="margin:0;">Sin registros anteriores.</p>';
+    }
+    function openValidateModal(id) {
+      validatingTaskId = id;
+      const p = getActiveProject(), t = p.tasks.find(x => x.id === id), c = getClient(p.clientId);
+      document.getElementById('val-meta').textContent = `${p.name} — ${t.name} (${c ? c.name : '—'})`;
+      const v = t.validation;
+      const selectedStatus = (v && v.status === 'observations') ? 'observations' : 'approved';
+      document.querySelectorAll('input[name="v-status"]').forEach(r => r.checked = r.value === selectedStatus);
+      document.getElementById('v-obs').value = v ? (v.obs || '') : '';
+      document.getElementById('v-due').value = v ? (v.due || '') : '';
+      document.getElementById('v-confirm').checked = !!v;
+      renderValidationHistory(t);
+      document.getElementById('validate-modal').classList.add('open');
+    }
+    function saveValidation() {
+      const status = document.querySelector('input[name="v-status"]:checked').value;
+      const obs = document.getElementById('v-obs').value.trim();
+      const due = document.getElementById('v-due').value;
+      if (status !== 'approved' && !obs) return alert('Ingresa observaciones.');
+      if (!document.getElementById('v-confirm').checked) return alert('Marca la casilla de conformidad.');
+      const p = getActiveProject(), c = getClient(p.clientId), t = p.tasks.find(x => x.id === validatingTaskId);
+      const entry = { id: 'vh_' + Date.now(), status, obs, due, by: c ? c.name : 'Portal Cliente', at: new Date().toLocaleString('es-CL') };
+      t.validationHistory = t.validationHistory || [];
+      t.validationHistory.unshift(entry);
+      t.validation = entry;
+      saveState(); closeModal('validate-modal'); render();
+    }
+
+    function openAdvanceModal() {
+      const proj = getActiveProject();
+      const adv = proj.finance.advance;
+      document.getElementById('adv-enabled').checked = !!adv.enabled;
+      document.getElementById('adv-input-mode').value = adv.inputMode || 'clp';
+      document.getElementById('adv-date').value = adv.date || '';
+      document.getElementById('adv-percent').value = adv.pct || 0;
+      document.getElementById('adv-amount').value = adv.amountCLP || 0;
+      syncAdvanceInputs('mode');
+      document.getElementById('advance-modal').classList.add('open');
+    }
+    function syncAdvanceInputs(source) {
+      const proj = getActiveProject();
+      const base = getAdvanceBaseCLP(proj);
+      const mode = document.getElementById('adv-input-mode').value;
+      const pctEl = document.getElementById('adv-percent');
+      const amtEl = document.getElementById('adv-amount');
+      pctEl.readOnly = mode !== 'percent'; amtEl.readOnly = mode === 'percent';
+      if (source === 'percent') amtEl.value = Math.round(base * (Math.max(0, Math.min(100, Number(pctEl.value) || 0)) / 100));
+      else if (source === 'clp') pctEl.value = base > 0 ? Number(((Math.max(0, Number(amtEl.value) || 0) / base) * 100).toFixed(2)) : 0;
+      document.getElementById('adv-base-note').innerHTML = `Presupuesto asignado: <strong>${formatCLP(base)}</strong> · Anticipo pactado: <strong>${formatCLP(amtEl.value || 0)}</strong>`;
+    }
+    function saveAdvanceConfig() {
+      const proj = getActiveProject();
+      const adv = proj.finance.advance;
+      adv.enabled = document.getElementById('adv-enabled').checked;
+      adv.inputMode = document.getElementById('adv-input-mode').value;
+      adv.date = document.getElementById('adv-date').value || '';
+      adv.pct = Number(document.getElementById('adv-percent').value) || 0;
+      adv.amountCLP = Math.max(0, Number(document.getElementById('adv-amount').value) || 0);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); closeModal('advance-modal'); render();
+    }
+
+    function openInstallmentModal(id = null) {
+      editingInstallmentId = id;
+      const proj = getActiveProject();
+      const it = id ? proj.finance.advance.installments.find(x => x.id === id) : null;
+      document.getElementById('installment-modal-title').textContent = it ? 'Editar abono de anticipo' : 'Registrar abono parcial de anticipo';
+      document.getElementById('inst-date').value = it ? (it.date || '') : new Date().toISOString().slice(0, 10);
+      document.getElementById('inst-amount').value = it ? it.amountCLP : '';
+      document.getElementById('inst-ref').value = it ? (it.reference || '') : '';
+      document.getElementById('inst-notes').value = it ? (it.notes || '') : '';
+      document.getElementById('inst-pdf').value = '';
+      const box = document.getElementById('inst-existing-pdf');
+      if (it && it.pdf) { box.style.display = 'block'; box.innerHTML = `PDF actual: <strong>${escapeHtml(it.pdf.name)}</strong>`; }
+      else { box.style.display = 'none'; }
+      document.getElementById('installment-modal').classList.add('open');
+    }
+
+    async function saveInstallmentModal() {
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const date = document.getElementById('inst-date').value || new Date().toISOString().slice(0, 10);
+      const amountCLP = Math.max(0, Number(document.getElementById('inst-amount').value) || 0);
+      const reference = document.getElementById('inst-ref').value.trim();
+      const notes = document.getElementById('inst-notes').value.trim();
+      const file = (document.getElementById('inst-pdf').files || [])[0];
+      if (amountCLP <= 0) return alert('Ingresa un monto mayor a 0.');
+
+      const btn = document.getElementById('inst-save-btn');
+      btn.disabled = true;
+      const recId = editingInstallmentId || ('inst_' + Date.now());
+      let pdf = editingInstallmentId ? (proj.finance.advance.installments.find(x => x.id === editingInstallmentId)?.pdf || null) : null;
+      if (file) pdf = await uploadPdfReceipt(file, 'anticipos', recId);
+
+      const entry = { id: recId, date, amountCLP, reference, notes, pdf };
+      if (editingInstallmentId) {
+        const idx = proj.finance.advance.installments.findIndex(x => x.id === editingInstallmentId);
+        if (idx >= 0) proj.finance.advance.installments[idx] = entry;
+      } else {
+        proj.finance.advance.installments.push(entry);
+      }
+
+      proj.finance.advance.enabled = true;
+      const sumInst = proj.finance.advance.installments.reduce((a, b) => a + (Number(b.amountCLP) || 0), 0);
+      if (sumInst > (Number(proj.finance.advance.amountCLP) || 0)) proj.finance.advance.amountCLP = sumInst;
+
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      btn.disabled = false;
+      closeModal('installment-modal');
+      render();
+    }
+
+    function deleteInstallment(id) {
+      if (!confirm('¿Eliminar este abono parcial de anticipo?')) return;
+      const proj = getActiveProject();
+      proj.finance.advance.installments = proj.finance.advance.installments.filter(x => x.id !== id);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); render();
+    }
+
+    function openEdpModal(id = null) {
+      editingEdpId = id;
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const edp = id ? proj.finance.paymentStates.find(x => x.id === id) : null;
+      const nextNum = proj.finance.paymentStates.length + 1;
+      const base = getAdvanceBaseCLP(proj);
+
+      document.getElementById('edp-modal-title').textContent = edp ? `Editar ${edp.code}` : 'Nuevo Estado de Pago (EDP)';
+      document.getElementById('edp-code').value = edp ? edp.code : `EDP-${String(nextNum).padStart(2, '0')}`;
+      document.getElementById('edp-date').value = edp ? (edp.date || '') : '';
+      const trigSelect = document.getElementById('edp-trigger-type');
+      const taskSelect = document.getElementById('edp-trigger-task');
+      const tasksList = Array.isArray(proj.tasks) ? proj.tasks : [];
+      taskSelect.innerHTML = '<option value="">Selecciona una partida...</option>' + tasksList.map(t => `<option value="${t.id}" ${edp && edp.triggerTaskId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (${Number(t.progress)||0}%)</option>`).join('');
+      trigSelect.value = edp ? (edp.triggerType || 'custom') : 'custom';
+      document.getElementById('edp-milestone').value = edp ? edp.milestoneLabel : '';
+      syncEdpTriggerUI(false);
+      document.getElementById('edp-calc-mode').value = edp ? (edp.calcMode || 'clp') : 'clp';
+      document.getElementById('edp-status').value = edp ? edp.status : 'draft';
+      const grossVal = edp ? (edp.grossAmountCLP || 0) : '';
+      document.getElementById('edp-gross').value = grossVal;
+      document.getElementById('edp-percent').value = edp ? (edp.pct || (base > 0 ? Number(((Number(grossVal) / base) * 100).toFixed(2)) : 0)) : '';
+      document.getElementById('edp-notes').value = edp ? (edp.notes || '') : '';
+      document.getElementById('edp-pdf').value = '';
+      const box = document.getElementById('edp-existing-pdf');
+      if (edp && edp.receiptPdf) { box.style.display = 'block'; box.innerHTML = `PDF actual: <strong>${escapeHtml(edp.receiptPdf.name)}</strong>`; }
+      else { box.style.display = 'none'; }
+
+      syncEdpInputs('init');
+      document.getElementById('edp-modal').classList.add('open');
+    }
+
+    function syncEdpTriggerUI(autoFill = true) {
+      const trig = document.getElementById('edp-trigger-type').value;
+      const taskWrap = document.getElementById('edp-task-wrap');
+      const taskSel = document.getElementById('edp-trigger-task');
+      const mileEl = document.getElementById('edp-milestone');
+      const dateLabel = document.getElementById('edp-date-label');
+      taskWrap.style.display = trig === 'task' ? 'flex' : 'none';
+      if (dateLabel) dateLabel.textContent = trig === 'date' ? 'Fecha *' : 'Fecha (opcional)';
+      if (!autoFill) return;
+      if (trig === 'project_end') {
+        mileEl.value = 'Al término de obra (100%)';
+      } else if (trig === 'task' && taskSel.value) {
+        const proj = getActiveProject();
+        const t = (proj.tasks || []).find(x => x.id === taskSel.value);
+        if (t) mileEl.value = `Al término de partida: ${t.name}`;
+      }
+    }
+
+    function syncEdpInputs(source) {
+      const proj = getActiveProject();
+      const base = getAdvanceBaseCLP(proj);
+      const modeEl = document.getElementById('edp-calc-mode');
+      const pctEl = document.getElementById('edp-percent');
+      const grossEl = document.getElementById('edp-gross');
+      const isPercent = modeEl.value === 'percent';
+      pctEl.readOnly = !isPercent; grossEl.readOnly = isPercent;
+      if (source === 'percent') grossEl.value = Math.round(base * (Math.max(0, Math.min(100, Number(pctEl.value) || 0)) / 100));
+      else if (source === 'clp') pctEl.value = base > 0 ? Number(((Math.max(0, Number(grossEl.value) || 0) / base) * 100).toFixed(2)) : 0;
+      else if (isPercent) grossEl.value = Math.round(base * (Math.max(0, Math.min(100, Number(pctEl.value) || 0)) / 100));
+      const gross = Math.max(0, Number(grossEl.value) || 0);
+      document.getElementById('edp-base-note').innerHTML = `Presupuesto inicial: <strong>${formatCLP(base)}</strong>`;
+      document.getElementById('edp-preview-box').innerHTML = `Líquido a pagar estimado: <strong>${formatCLP(gross)}</strong>`;
+    }
+
+    async function saveEdpModal() {
+      const proj = getActiveProject();
+      ensureProjectFinance(proj);
+      const base = getAdvanceBaseCLP(proj);
+      const code = document.getElementById('edp-code').value.trim();
+      const triggerType = document.getElementById('edp-trigger-type').value || 'custom';
+      const triggerTaskId = triggerType === 'task' ? (document.getElementById('edp-trigger-task').value || null) : null;
+      if (triggerType === 'task' && !triggerTaskId) return alert('Selecciona la partida vinculada al Estado de Pago.');
+      const dateVal = document.getElementById('edp-date').value.trim();
+      if (triggerType === 'date' && !dateVal) return alert('Ingresa una fecha para este Estado de Pago fijado por fecha.');
+      const milestoneLabel = document.getElementById('edp-milestone').value.trim();
+      const calcMode = document.getElementById('edp-calc-mode').value || 'clp';
+      const pctInput = Math.max(0, Math.min(100, Number(document.getElementById('edp-percent').value) || 0));
+      const grossAmountCLP = calcMode === 'percent' ? Math.round(base * (pctInput / 100)) : Math.max(0, Number(document.getElementById('edp-gross').value) || 0);
+      const file = (document.getElementById('edp-pdf').files || [])[0];
+      if (!code || !milestoneLabel || grossAmountCLP <= 0) return alert('Completa el código, el hito y un monto mayor a 0.');
+
+      const btn = document.getElementById('edp-save-btn');
+      btn.disabled = true;
+      const recId = editingEdpId || ('edp_' + Date.now());
+      let receiptPdf = editingEdpId ? (proj.finance.paymentStates.find(x => x.id === editingEdpId)?.receiptPdf || null) : null;
+      if (file) receiptPdf = await uploadPdfReceipt(file, 'edp', recId);
+
+      const payload = {
+        code, date: dateVal,
+        milestoneLabel, triggerType, triggerTaskId, calcMode, pct: base > 0 ? Number(((grossAmountCLP / base) * 100).toFixed(2)) : pctInput,
+        grossAmountCLP, advanceDeductionCLP: 0, retentionCLP: 0, netPayableCLP: grossAmountCLP,
+        status: document.getElementById('edp-status').value, notes: document.getElementById('edp-notes').value.trim(),
+        receiptPdf
+      };
+
+      if (editingEdpId) {
+        const idx = proj.finance.paymentStates.findIndex(x => x.id === editingEdpId);
+        if (idx >= 0) proj.finance.paymentStates[idx] = { ...proj.finance.paymentStates[idx], ...payload };
+      } else {
+        proj.finance.paymentStates.push({ id: recId, taskIds: [], ...payload });
+      }
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      btn.disabled = false;
+      closeModal('edp-modal');
+      render();
+    }
+
+    function setEdpStatus(id, status) {
+      const proj = getActiveProject();
+      const edp = proj.finance.paymentStates.find(x => x.id === id);
+      if (!edp) return;
+      edp.status = status;
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); render();
+    }
+    function deleteEdp(id) {
+      if (!confirm('¿Eliminar este Estado de Pago?')) return;
+      const proj = getActiveProject();
+      proj.finance.paymentStates = proj.finance.paymentStates.filter(x => x.id !== id);
+      proj.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState(); render();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.addEventListener('DOMContentLoaded', async () => {
+      isRecoveryFlow = hasRecoveryParamsInUrl();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        if (isRecoveryFlow) {
+          openRecoveryScreen();
+          return;
+        }
+        await initAuthenticatedApp();
+      } else {
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('app-shell').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
