@@ -88,6 +88,7 @@
       font-weight: 600;
     }
 
+    /* Barra superior reorganizada y limpia */
     header.topbar {
       background: var(--navy);
       color: #fff;
@@ -100,12 +101,13 @@
     .topbar-inner {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      min-height: 64px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo-wrap {
@@ -118,8 +120,8 @@
       height: 44px;
     }
     .brand-logo { height: 100%; width: auto; display: block; object-fit: contain; }
-    .brand-title { font-size: 17px; font-weight: 700; }
-    .brand-sub { font-size: 11px; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1px; }
+    .brand-title { font-size: 17px; font-weight: 700; line-height: 1.15; }
+    .brand-sub { font-size: 10.5px; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1px; }
 
     .sync-pill {
       display: inline-flex;
@@ -150,7 +152,46 @@
     .tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .tab-btn.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
 
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Menú desplegable de la barra superior */
+    .menu-wrap { position: relative; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 220px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 37, 55, 0.22);
+      padding: 6px;
+      z-index: 60;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .dropdown-item:hover { background: #f3f5f7; color: var(--navy); }
+    .dropdown-item.danger { color: var(--bad); }
+    .dropdown-item.danger:hover { background: var(--bad-bg); }
+    .dropdown-sep { height: 1px; background: var(--border); margin: 5px 4px; }
 
     button, .btn {
       font-family: inherit;
@@ -170,7 +211,7 @@
     .btn-gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
     .btn-gold:hover { background: var(--gold-light); }
     .btn-danger { color: var(--bad); border-color: #ebcaca; background: var(--bad-bg); }
-    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.35); }
     .btn-outline-light:hover { border-color: var(--gold-light); color: var(--gold-light); }
 
@@ -311,7 +352,6 @@
     .b-warn { background: var(--warn-bg); color: var(--warn); border-color: #ebd094; }
     .b-bad { background: var(--bad-bg); color: var(--bad); border-color: #e6b8b8; }
 
-    .row-advance td { background: #faf7ef; }
     .row-increase td { background: #fffbf0; border-bottom-color: #ebd9a7; }
     .row-increase td:first-child { border-left: 3px solid var(--gold); }
     .subpanel {
@@ -381,36 +421,78 @@
       color: var(--gold);
       margin-bottom: 2px;
     }
-    .h3-banner__title {
-      margin: 0 0 4px;
-      font-size: 16.5px;
-      color: var(--navy);
-    }
-    .h3-banner__text {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--gray-arch);
-    }
+    .h3-banner__title { margin: 0 0 4px; font-size: 16.5px; color: var(--navy); }
+    .h3-banner__text { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--gray-arch); }
     @media (max-width: 640px) {
       .h3-banner { flex-direction: column; align-items: flex-start; }
       .h3-banner__logo { height: 36px; }
     }
 
+    /* Modales reorganizados con Header / Body / Footer fijos */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 37, 55, 0.58);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 12px; max-width: 640px; width: 100%; max-height: 90vh;
-      overflow-y: auto; padding: 20px; box-shadow: 0 12px 32px rgba(15, 37, 55, 0.25); border-top: 4px solid var(--gold);
+      background: #fff; border-radius: 12px; max-width: 620px; width: 100%; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 18px 42px rgba(15, 37, 55, 0.30); border-top: 4px solid var(--gold);
     }
-    .modal h2 { margin: 0 0 12px; font-size: 18px; color: var(--navy); }
+    .modal.modal-sm { max-width: 440px; }
+    .modal.modal-lg { max-width: 860px; }
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .modal-header h2 { margin: 0; font-size: 17px; color: var(--navy); }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: #f3f5f7; color: var(--navy); }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .modal-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin: 10px 0 4px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #eef2f5;
+    }
+    .modal-section-title:first-child { margin-top: 0; }
+
     .form-grid { display: grid; gap: 10px; }
     .form-row { display: flex; flex-direction: column; gap: 4px; }
     .form-row label { font-size: 12px; font-weight: 700; color: var(--gray-arch); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
     .status-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .status-choice label {
@@ -419,7 +501,7 @@
     }
 
     .val-note { font-size: 12px; background: #f6f8fa; border-left: 3px solid var(--gray-arch); padding: 7px 9px; border-radius: 4px; color: var(--text); }
-    .lightbox-img { max-width: 100%; max-height: 75vh; border-radius: 8px; display: block; margin: 0 auto; }
+    .lightbox-img { max-width: 100%; max-height: 70vh; border-radius: 8px; display: block; margin: 0 auto; }
     .photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-top: 12px; }
     .photo-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fafbfc; display: flex; flex-direction: column; }
     .photo-card img { width: 100%; height: 125px; object-fit: cover; cursor: pointer; display: block; background: #eef2f5; }
@@ -540,20 +622,28 @@
         </nav>
 
         <div class="top-actions no-print">
-          <label class="btn btn-outline-light btn-sm" style="display:inline-flex;align-items:center;">
-            Cambiar logo
-            <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="uploadBrandLogo(event)" style="display:none;" />
-          </label>
-          <button class="btn-outline-light btn-sm" id="reset-logo-btn" style="display:none;" onclick="resetBrandLogo()">Restaurar logo</button>
-          <button class="btn-outline-light btn-sm" onclick="reloadFromCloud()">Actualizar</button>
-          <button class="btn-outline-light btn-sm" data-export-btn="light" onclick="exportJSON()">Exportar JSON</button>
-          <button class="btn-outline-light btn-sm" data-export-btn="full" onclick="exportJSONFull()">JSON completo</button>
-          <label class="btn btn-outline-light btn-sm" style="display:inline-flex;align-items:center;">
-            Importar JSON
-            <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
-          </label>
           <button class="btn-gold btn-sm" onclick="window.print()">Informe / PDF</button>
-          <button class="btn-outline-light btn-sm" onclick="handleLogout()">Salir</button>
+          <div class="menu-wrap">
+            <button class="btn-outline-light btn-sm" onclick="toggleTopMenu(event)">⚙ Opciones ▾</button>
+            <div id="top-dropdown" class="dropdown-menu">
+              <button class="dropdown-item" onclick="reloadFromCloud(); closeTopMenu()">Actualizar nube</button>
+              <div class="dropdown-sep admin-only-menu"></div>
+              <label class="dropdown-item admin-only-menu" style="margin:0;">
+                Cambiar logo
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="uploadBrandLogo(event); closeTopMenu()" style="display:none;" />
+              </label>
+              <button class="dropdown-item admin-only-menu" id="reset-logo-btn" style="display:none;" onclick="resetBrandLogo(); closeTopMenu()">Restaurar logo</button>
+              <div class="dropdown-sep admin-only-menu"></div>
+              <button class="dropdown-item admin-only-menu" data-export-btn="light" onclick="exportJSON(); closeTopMenu()">Exportar JSON ligero</button>
+              <button class="dropdown-item admin-only-menu" data-export-btn="full" onclick="exportJSONFull(); closeTopMenu()">Exportar JSON completo</button>
+              <label class="dropdown-item admin-only-menu" style="margin:0;">
+                Importar JSON
+                <input type="file" accept=".json" onchange="importJSON(event); closeTopMenu()" style="display:none;" />
+              </label>
+              <div class="dropdown-sep"></div>
+              <button class="dropdown-item danger" onclick="handleLogout()">Cerrar sesión</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -561,28 +651,33 @@
   </div>
 
   <!-- Modales -->
-  <div class="modal-backdrop" id="welcome-modal">
+  <div class="modal-backdrop" id="welcome-modal" onclick="backdropClose(event, 'welcome-modal')">
     <div class="modal">
-      <h2>Mensaje de bienvenida para cliente</h2>
-      <div class="form-grid">
-        <div class="form-row">
-          <label>Cliente</label>
-          <select id="w-client" onchange="refreshWelcomePreview()"></select>
-        </div>
-        <div class="form-row">
-          <label>Obra</label>
-          <select id="w-project" onchange="refreshWelcomePreview()"></select>
-        </div>
-        <div class="form-row">
-          <label>Contraseña inicial</label>
-          <input type="text" id="w-temp-pass" value="3hobra" oninput="refreshWelcomePreview()" />
-        </div>
-        <div class="form-row">
-          <label>Mensaje listo para enviar</label>
-          <textarea id="w-preview" rows="9" readonly></textarea>
+      <div class="modal-header">
+        <h2>Mensaje de bienvenida para cliente</h2>
+        <button type="button" class="modal-close" onclick="closeModal('welcome-modal')" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Cliente</label>
+            <select id="w-client" onchange="refreshWelcomePreview()"></select>
+          </div>
+          <div class="form-row">
+            <label>Obra</label>
+            <select id="w-project" onchange="refreshWelcomePreview()"></select>
+          </div>
+          <div class="form-row">
+            <label>Contraseña inicial</label>
+            <input type="text" id="w-temp-pass" value="3hobra" oninput="refreshWelcomePreview()" />
+          </div>
+          <div class="form-row">
+            <label>Mensaje listo para enviar</label>
+            <textarea id="w-preview" rows="9" readonly></textarea>
+          </div>
         </div>
       </div>
-      <div class="modal-actions">
+      <div class="modal-footer">
         <button onclick="copyWelcomeText()">Copiar texto</button>
         <a id="w-wa-link" class="btn btn-gold" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp</a>
         <a id="w-mail-link" class="btn btn-primary" style="text-decoration:none;">Correo</a>
@@ -591,157 +686,197 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="project-modal">
+  <div class="modal-backdrop" id="project-modal" onclick="backdropClose(event, 'project-modal')">
     <div class="modal">
-      <h2 id="project-modal-title">Nueva obra</h2>
-      <div class="form-grid">
-        <div class="form-row"><label>Nombre de la obra *</label><input type="text" id="p-name" /></div>
-        <div class="form-row"><label>Ubicación / Referencia visible *</label><input type="text" id="p-location" placeholder="Ej: Sector Rural Pullao, Ancud" /></div>
-        <div class="form-row"><label>Coordenadas GPS o consulta para mapa (opcional)</label><input type="text" id="p-map-query" placeholder="Ej: -41.8697, -73.8258 (si se deja vacío, usa la ubicación)" /></div>
-        <div class="form-row"><label>Presupuesto asignado (CLP)</label><input type="number" id="p-assigned-budget" min="0" /></div>
-        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;">
-          <input type="checkbox" id="p-tasks-valued" checked /> Partidas valorizadas (comparar sumatoria de partidas contra el presupuesto)
-        </label>
-        <div class="form-row"><label>Cliente asignado</label><select id="p-client"></select></div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-          <div class="form-row"><label>Encargado</label><input type="text" id="p-supervisor-name" /></div>
-          <div class="form-row"><label>Correo encargado</label><input type="email" id="p-supervisor-email" /></div>
-          <div class="form-row"><label>Celular encargado</label><input type="tel" id="p-supervisor-phone" /></div>
+      <div class="modal-header">
+        <h2 id="project-modal-title">Nueva obra</h2>
+        <button type="button" class="modal-close" onclick="closeModal('project-modal')" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="modal-section-title">1. Datos generales</div>
+          <div class="form-row"><label>Nombre de la obra *</label><input type="text" id="p-name" /></div>
+          <div class="form-row"><label>Ubicación / Referencia visible *</label><input type="text" id="p-location" placeholder="Ej: Sector Rural Pullao, Ancud" /></div>
+          <div class="form-row"><label>Coordenadas GPS o consulta para mapa (opcional)</label><input type="text" id="p-map-query" placeholder="Ej: -41.8697, -73.8258 (si se deja vacío, usa la ubicación)" /></div>
+          <div class="form-row"><label>Cliente asignado</label><select id="p-client"></select></div>
+
+          <div class="modal-section-title">2. Presupuesto</div>
+          <div class="form-row"><label>Presupuesto asignado (CLP)</label><input type="number" id="p-assigned-budget" min="0" /></div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;">
+            <input type="checkbox" id="p-tasks-valued" checked /> Partidas valorizadas (comparar sumatoria de partidas contra el presupuesto)
+          </label>
+
+          <div class="modal-section-title">3. Encargado 3H</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div class="form-row"><label>Encargado</label><input type="text" id="p-supervisor-name" /></div>
+            <div class="form-row"><label>Correo encargado</label><input type="email" id="p-supervisor-email" /></div>
+            <div class="form-row"><label>Celular encargado</label><input type="tel" id="p-supervisor-phone" /></div>
+          </div>
         </div>
       </div>
-      <div class="modal-actions">
+      <div class="modal-footer">
         <button onclick="closeModal('project-modal')">Cancelar</button>
         <button class="btn-primary" onclick="saveProject()">Guardar obra</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="increase-modal">
+  <div class="modal-backdrop" id="increase-modal" onclick="backdropClose(event, 'increase-modal')">
     <div class="modal">
-      <h2 id="increase-modal-title">Nuevo aumento de obra</h2>
-      <div class="form-grid">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row"><label>Código *</label><input type="text" id="inc-code" /></div>
-          <div class="form-row"><label>Fecha *</label><input type="date" id="inc-date" /></div>
-        </div>
-        <div class="form-row"><label>Descripción / Motivo *</label><input type="text" id="inc-desc" /></div>
-        <div class="form-row"><label>Monto (CLP) *</label><input type="number" id="inc-amount" min="1" oninput="updateIncreasePreview()" /></div>
-        <div class="val-note" id="inc-preview-box">Presupuesto Total resultante: <strong>$0</strong></div>
+      <div class="modal-header">
+        <h2 id="increase-modal-title">Nuevo aumento de obra</h2>
+        <button type="button" class="modal-close" onclick="closeModal('increase-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row"><label>Código *</label><input type="text" id="inc-code" /></div>
+            <div class="form-row"><label>Fecha *</label><input type="date" id="inc-date" /></div>
+          </div>
+          <div class="form-row"><label>Descripción / Motivo *</label><input type="text" id="inc-desc" /></div>
+          <div class="form-row"><label>Monto (CLP) *</label><input type="number" id="inc-amount" min="1" oninput="updateIncreasePreview()" /></div>
+          <div class="val-note" id="inc-preview-box">Presupuesto Total resultante: <strong>$0</strong></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('increase-modal')">Cancelar</button>
         <button class="btn-gold" onclick="saveIncreaseModal()">Guardar aumento</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="task-modal">
+  <div class="modal-backdrop" id="task-modal" onclick="backdropClose(event, 'task-modal')">
     <div class="modal">
-      <h2 id="task-modal-title">Nueva partida</h2>
-      <div class="form-grid">
-        <div class="form-row"><label>Nombre *</label><input type="text" id="t-name" /></div>
-        <div class="form-row"><label>Valorización (CLP)</label><input type="number" id="t-cost" min="0" /></div>
-        <div class="form-row"><label>Avance (%)</label><input type="number" id="t-progress" min="0" max="100" value="0" /></div>
-        <div class="form-row"><label>Notas técnicas</label><textarea id="t-notes" rows="2"></textarea></div>
+      <div class="modal-header">
+        <h2 id="task-modal-title">Nueva partida</h2>
+        <button type="button" class="modal-close" onclick="closeModal('task-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-row"><label>Nombre *</label><input type="text" id="t-name" /></div>
+          <div class="form-row"><label>Valorización (CLP)</label><input type="number" id="t-cost" min="0" /></div>
+          <div class="form-row"><label>Avance (%)</label><input type="number" id="t-progress" min="0" max="100" value="0" /></div>
+          <div class="form-row"><label>Notas técnicas</label><textarea id="t-notes" rows="2"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('task-modal')">Cancelar</button>
         <button class="btn-primary" onclick="saveTask()">Guardar partida</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="location-modal">
-    <div class="modal">
-      <h2>Ubicación de la obra</h2>
-      <div class="form-grid">
-        <div class="form-row"><label>Ubicación / Referencia visible *</label><input type="text" id="loc-input" placeholder="Ej: Sector Rural Pullao, Ancud" /></div>
-        <div class="form-row"><label>Coordenadas GPS o consulta para mapa (opcional)</label><input type="text" id="loc-map-query" placeholder="Ej: -41.8697, -73.8258 (si se deja vacío, usa la ubicación)" /></div>
+  <div class="modal-backdrop" id="location-modal" onclick="backdropClose(event, 'location-modal')">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Ubicación de la obra</h2>
+        <button type="button" class="modal-close" onclick="closeModal('location-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-row"><label>Ubicación / Referencia visible *</label><input type="text" id="loc-input" placeholder="Ej: Sector Rural Pullao, Ancud" /></div>
+          <div class="form-row"><label>Coordenadas GPS o consulta para mapa (opcional)</label><input type="text" id="loc-map-query" placeholder="Ej: -41.8697, -73.8258 (si se deja vacío, usa la ubicación)" /></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('location-modal')">Cancelar</button>
         <button class="btn-primary" onclick="saveLocation()">Guardar dirección</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="client-modal">
+  <div class="modal-backdrop" id="client-modal" onclick="backdropClose(event, 'client-modal')">
     <div class="modal">
-      <h2 id="client-modal-title">Nuevo cliente</h2>
-      <div class="form-grid">
-        <div class="form-row"><label>Nombre completo *</label><input type="text" id="c-name" /></div>
-        <div class="form-row"><label>Correo electrónico *</label><input type="email" id="c-email" /></div>
-        <div class="form-row"><label>Celular</label><input type="tel" id="c-phone" /></div>
-        <div class="form-row">
-          <label>Contraseña referencial</label>
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="c-pass" style="flex:1;" />
-            <button type="button" onclick="generatePassword()">Generar</button>
-          </div>
-        </div>
-        <div class="form-row"><label>Notas internas</label><textarea id="c-notes" rows="2"></textarea></div>
+      <div class="modal-header">
+        <h2 id="client-modal-title">Nuevo cliente</h2>
+        <button type="button" class="modal-close" onclick="closeModal('client-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-row"><label>Nombre completo *</label><input type="text" id="c-name" /></div>
+          <div class="form-row"><label>Correo electrónico *</label><input type="email" id="c-email" /></div>
+          <div class="form-row"><label>Celular</label><input type="tel" id="c-phone" /></div>
+          <div class="form-row">
+            <label>Contraseña referencial</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="c-pass" style="flex:1;" />
+              <button type="button" onclick="generatePassword()">Generar</button>
+            </div>
+          </div>
+          <div class="form-row"><label>Notas internas</label><textarea id="c-notes" rows="2"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('client-modal')">Cancelar</button>
         <button class="btn-primary" id="client-save-btn" onclick="saveClient()">Guardar cliente</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="validate-modal">
+  <div class="modal-backdrop" id="validate-modal" onclick="backdropClose(event, 'validate-modal')">
     <div class="modal">
-      <h2>Validar partida</h2>
-      <div id="val-meta" class="val-note" style="margin-bottom:12px;"></div>
-      <div class="form-grid">
-        <div class="form-row">
-          <label>Estado de validación *</label>
-          <div class="status-choice" style="grid-template-columns:repeat(2, 1fr);">
-            <label><input type="radio" name="v-status" value="approved" checked /> Aprobada</label>
-            <label><input type="radio" name="v-status" value="observations" /> Con obs.</label>
-          </div>
-        </div>
-        <div class="form-row"><label>Observaciones</label><textarea id="v-obs" rows="2"></textarea></div>
-        <div class="form-row"><label>Plazo corrección</label><input type="date" id="v-due" /></div>
-        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;">
-          <input type="checkbox" id="v-confirm" /> Declaro haber revisado el avance y documentación de esta partida.
-        </label>
+      <div class="modal-header">
+        <h2>Validar partida</h2>
+        <button type="button" class="modal-close" onclick="closeModal('validate-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div id="val-meta" class="val-note" style="margin-bottom:12px;"></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Estado de validación *</label>
+            <div class="status-choice" style="grid-template-columns:repeat(2, 1fr);">
+              <label><input type="radio" name="v-status" value="approved" checked /> Aprobada</label>
+              <label><input type="radio" name="v-status" value="observations" /> Con obs.</label>
+            </div>
+          </div>
+          <div class="form-row"><label>Observaciones</label><textarea id="v-obs" rows="2"></textarea></div>
+          <div class="form-row"><label>Plazo corrección</label><input type="date" id="v-due" /></div>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;">
+            <input type="checkbox" id="v-confirm" /> Declaro haber revisado el avance y documentación de esta partida.
+          </label>
+        </div>
+        <div id="val-history-box" style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+          <h3 style="margin:0 0 8px;font-size:13px;color:var(--navy);">Historial de validaciones</h3>
+          <div id="val-history-list" style="display:grid;gap:6px;max-height:190px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('validate-modal')">Cancelar</button>
         <button class="btn-gold" onclick="saveValidation()">Confirmar validación</button>
-      </div>
-      <div id="val-history-box" style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
-        <h3 style="margin:0 0 8px;font-size:13px;color:var(--navy);">Historial de validaciones</h3>
-        <div id="val-history-list" style="display:grid;gap:6px;max-height:190px;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
 
   <!-- Modal Anticipo -->
-  <div class="modal-backdrop" id="advance-modal">
-    <div class="modal">
-      <h2>Configurar anticipo de obra</h2>
-      <div class="form-grid">
-        <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--navy);">
-          <input type="checkbox" id="adv-enabled" onchange="syncAdvanceInputs('mode')" /> Esta obra cuenta con anticipo pactado
-        </label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row">
-            <label>Definir anticipo por</label>
-            <select id="adv-input-mode" onchange="syncAdvanceInputs('mode')">
-              <option value="clp">Monto fijo (CLP)</option>
-              <option value="percent">% del presupuesto asignado</option>
-            </select>
-          </div>
-          <div class="form-row"><label>Fecha de pacto / inicio</label><input type="date" id="adv-date" /></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row"><label>Porcentaje (%)</label><input type="number" id="adv-percent" min="0" max="100" step="0.5" oninput="syncAdvanceInputs('percent')" /></div>
-          <div class="form-row"><label>Monto pactado (CLP)</label><input type="number" id="adv-amount" min="0" oninput="syncAdvanceInputs('clp')" /></div>
-        </div>
-        <div class="val-note" id="adv-base-note">Presupuesto asignado: <strong>$0</strong></div>
+  <div class="modal-backdrop" id="advance-modal" onclick="backdropClose(event, 'advance-modal')">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Configurar anticipo de obra</h2>
+        <button type="button" class="modal-close" onclick="closeModal('advance-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--navy);">
+            <input type="checkbox" id="adv-enabled" onchange="syncAdvanceInputs('mode')" /> Esta obra cuenta con anticipo pactado
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row">
+              <label>Definir anticipo por</label>
+              <select id="adv-input-mode" onchange="syncAdvanceInputs('mode')">
+                <option value="clp">Monto fijo (CLP)</option>
+                <option value="percent">% del presupuesto asignado</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Fecha de pacto / inicio</label><input type="date" id="adv-date" /></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row"><label>Porcentaje (%)</label><input type="number" id="adv-percent" min="0" max="100" step="0.5" oninput="syncAdvanceInputs('percent')" /></div>
+            <div class="form-row"><label>Monto pactado (CLP)</label><input type="number" id="adv-amount" min="0" oninput="syncAdvanceInputs('clp')" /></div>
+          </div>
+          <div class="val-note" id="adv-base-note">Presupuesto asignado: <strong>$0</strong></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('advance-modal')">Cancelar</button>
         <button class="btn-primary" onclick="saveAdvanceConfig()">Guardar anticipo</button>
       </div>
@@ -749,20 +884,25 @@
   </div>
 
   <!-- Modal Abono Parcial de Anticipo con PDF -->
-  <div class="modal-backdrop" id="installment-modal">
-    <div class="modal">
-      <h2 id="installment-modal-title">Registrar abono parcial de anticipo</h2>
-      <div class="form-grid">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row"><label>Fecha del depósito *</label><input type="date" id="inst-date" /></div>
-          <div class="form-row"><label>Monto recibido (CLP) *</label><input type="number" id="inst-amount" min="1" /></div>
-        </div>
-        <div class="form-row"><label>N° transferencia / referencia</label><input type="text" id="inst-ref" placeholder="Ej: Transferencia BancoEstado #482910" /></div>
-        <div class="form-row"><label>Respaldo PDF del depósito</label><input type="file" id="inst-pdf" accept="application/pdf" /></div>
-        <div id="inst-existing-pdf" class="val-note" style="display:none;"></div>
-        <div class="form-row"><label>Observaciones</label><textarea id="inst-notes" rows="2"></textarea></div>
+  <div class="modal-backdrop" id="installment-modal" onclick="backdropClose(event, 'installment-modal')">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="installment-modal-title">Registrar abono parcial de anticipo</h2>
+        <button type="button" class="modal-close" onclick="closeModal('installment-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row"><label>Fecha del depósito *</label><input type="date" id="inst-date" /></div>
+            <div class="form-row"><label>Monto recibido (CLP) *</label><input type="number" id="inst-amount" min="1" /></div>
+          </div>
+          <div class="form-row"><label>N° transferencia / referencia</label><input type="text" id="inst-ref" placeholder="Ej: Transferencia BancoEstado #482910" /></div>
+          <div class="form-row"><label>Respaldo PDF del depósito</label><input type="file" id="inst-pdf" accept="application/pdf" /></div>
+          <div id="inst-existing-pdf" class="val-note" style="display:none;"></div>
+          <div class="form-row"><label>Observaciones</label><textarea id="inst-notes" rows="2"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('installment-modal')">Cancelar</button>
         <button class="btn-gold" id="inst-save-btn" onclick="saveInstallmentModal()">Guardar abono</button>
       </div>
@@ -770,59 +910,64 @@
   </div>
 
   <!-- Modal EDP (con PDF opcional) -->
-  <div class="modal-backdrop" id="edp-modal">
+  <div class="modal-backdrop" id="edp-modal" onclick="backdropClose(event, 'edp-modal')">
     <div class="modal">
-      <h2 id="edp-modal-title">Nuevo Estado de Pago (EDP)</h2>
-      <div class="form-grid">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row"><label>Código *</label><input type="text" id="edp-code" /></div>
-          <div class="form-row"><label id="edp-date-label">Fecha (opcional)</label><input type="date" id="edp-date" /></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row">
-            <label>Cuándo se genera / vence</label>
-            <select id="edp-trigger-type" onchange="syncEdpTriggerUI()">
-              <option value="custom">Hito libre / personalizado</option>
-              <option value="date">Por fecha fijada</option>
-              <option value="task">Al término de una partida</option>
-              <option value="project_end">Al término de obra (100%)</option>
-            </select>
-          </div>
-          <div class="form-row" id="edp-task-wrap" style="display:none;">
-            <label>Partida vinculada</label>
-            <select id="edp-trigger-task" onchange="syncEdpTriggerUI(true)"></select>
-          </div>
-        </div>
-        <div class="form-row"><label>Hito / Descripción del EDP *</label><input type="text" id="edp-milestone" /></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row">
-            <label>Calcular bruto por</label>
-            <select id="edp-calc-mode" onchange="syncEdpInputs('mode')">
-              <option value="clp">Monto fijo (CLP)</option>
-              <option value="percent">% del presupuesto inicial</option>
-            </select>
-          </div>
-          <div class="form-row">
-            <label>Estado</label>
-            <select id="edp-status">
-              <option value="draft">Borrador</option>
-              <option value="submitted">Enviado</option>
-              <option value="approved">Aprobado</option>
-              <option value="paid">Pagado</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-row"><label>Porcentaje (%)</label><input type="number" id="edp-percent" min="0" max="100" step="0.5" oninput="syncEdpInputs('percent')" /></div>
-          <div class="form-row"><label>Monto bruto (CLP) *</label><input type="number" id="edp-gross" min="0" oninput="syncEdpInputs('clp')" /></div>
-        </div>
-        <div class="form-row"><label>Respaldo PDF del depósito (opcional)</label><input type="file" id="edp-pdf" accept="application/pdf" /></div>
-        <div id="edp-existing-pdf" class="val-note" style="display:none;"></div>
-        <div class="val-note" id="edp-base-note">Presupuesto inicial: <strong>$0</strong></div>
-        <div class="val-note" id="edp-preview-box">Líquido a pagar estimado: <strong>$0</strong></div>
-        <div class="form-row"><label>Notas / Observaciones</label><textarea id="edp-notes" rows="2"></textarea></div>
+      <div class="modal-header">
+        <h2 id="edp-modal-title">Nuevo Estado de Pago (EDP)</h2>
+        <button type="button" class="modal-close" onclick="closeModal('edp-modal')" aria-label="Cerrar">✕</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row"><label>Código *</label><input type="text" id="edp-code" /></div>
+            <div class="form-row"><label id="edp-date-label">Fecha (opcional)</label><input type="date" id="edp-date" /></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row">
+              <label>Cuándo se genera / vence</label>
+              <select id="edp-trigger-type" onchange="syncEdpTriggerUI()">
+                <option value="custom">Hito libre / personalizado</option>
+                <option value="date">Por fecha fijada</option>
+                <option value="task">Al término de una partida</option>
+                <option value="project_end">Al término de obra (100%)</option>
+              </select>
+            </div>
+            <div class="form-row" id="edp-task-wrap" style="display:none;">
+              <label>Partida vinculada</label>
+              <select id="edp-trigger-task" onchange="syncEdpTriggerUI(true)"></select>
+            </div>
+          </div>
+          <div class="form-row"><label>Hito / Descripción del EDP *</label><input type="text" id="edp-milestone" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row">
+              <label>Calcular bruto por</label>
+              <select id="edp-calc-mode" onchange="syncEdpInputs('mode')">
+                <option value="clp">Monto fijo (CLP)</option>
+                <option value="percent">% del presupuesto inicial</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Estado</label>
+              <select id="edp-status">
+                <option value="draft">Borrador</option>
+                <option value="submitted">Enviado</option>
+                <option value="approved">Aprobado</option>
+                <option value="paid">Pagado</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-row"><label>Porcentaje (%)</label><input type="number" id="edp-percent" min="0" max="100" step="0.5" oninput="syncEdpInputs('percent')" /></div>
+            <div class="form-row"><label>Monto bruto (CLP) *</label><input type="number" id="edp-gross" min="0" oninput="syncEdpInputs('clp')" /></div>
+          </div>
+          <div class="form-row"><label>Respaldo PDF del depósito (opcional)</label><input type="file" id="edp-pdf" accept="application/pdf" /></div>
+          <div id="edp-existing-pdf" class="val-note" style="display:none;"></div>
+          <div class="val-note" id="edp-base-note">Presupuesto inicial: <strong>$0</strong></div>
+          <div class="val-note" id="edp-preview-box">Líquido a pagar estimado: <strong>$0</strong></div>
+          <div class="form-row"><label>Notas / Observaciones</label><textarea id="edp-notes" rows="2"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('edp-modal')">Cancelar</button>
         <button class="btn-gold" id="edp-save-btn" onclick="saveEdpModal()">Guardar EDP</button>
       </div>
@@ -830,11 +975,16 @@
   </div>
 
   <!-- Visor PDF -->
-  <div class="modal-backdrop" id="pdf-modal" onclick="closeModal('pdf-modal')">
-    <div class="modal" style="max-width:860px;" onclick="event.stopPropagation()">
-      <h2 id="pdf-modal-title">Comprobante PDF</h2>
-      <iframe id="pdf-frame" style="width:100%;height:68vh;border:1px solid var(--border);border-radius:8px;"></iframe>
-      <div class="modal-actions">
+  <div class="modal-backdrop" id="pdf-modal" onclick="backdropClose(event, 'pdf-modal')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="pdf-modal-title">Comprobante PDF</h2>
+        <button type="button" class="modal-close" onclick="closeModal('pdf-modal')" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <iframe id="pdf-frame" style="width:100%;height:68vh;border:1px solid var(--border);border-radius:8px;"></iframe>
+      </div>
+      <div class="modal-footer">
         <a id="pdf-download-link" class="btn btn-primary" style="text-decoration:none;" download>Descargar PDF</a>
         <button onclick="closeModal('pdf-modal')">Cerrar</button>
       </div>
@@ -842,23 +992,36 @@
   </div>
 
   <!-- Galería de Fotos de Partida -->
-  <div class="modal-backdrop" id="photos-modal" onclick="closeModal('photos-modal')">
-    <div class="modal" style="max-width:780px;" onclick="event.stopPropagation()">
-      <h2 id="photos-modal-title">Fotografías de la partida</h2>
-      <div id="photos-modal-sub" style="font-size:12.5px;color:var(--muted);margin-top:-6px;"></div>
-      <div id="photos-modal-grid" class="photos-grid"></div>
-      <div class="modal-actions">
+  <div class="modal-backdrop" id="photos-modal" onclick="backdropClose(event, 'photos-modal')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="photos-modal-title">Fotografías de la partida</h2>
+        <button type="button" class="modal-close" onclick="closeModal('photos-modal')" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="photos-modal-sub" style="font-size:12.5px;color:var(--muted);margin-bottom:6px;"></div>
+        <div id="photos-modal-grid" class="photos-grid"></div>
+      </div>
+      <div class="modal-footer">
         <button onclick="closeModal('photos-modal')">Cerrar</button>
       </div>
     </div>
   </div>
 
   <!-- Lightbox -->
-  <div class="modal-backdrop" id="lightbox-modal" onclick="closeModal('lightbox-modal')">
-    <div class="modal" style="max-width:780px;text-align:center;" onclick="event.stopPropagation()">
-      <img id="lb-img" class="lightbox-img" alt="Evidencia fotográfica" />
-      <p id="lb-caption" style="font-size:13px;color:var(--gray-arch);margin:10px 0 0;"></p>
-      <div class="modal-actions" style="justify-content:center;"><button onclick="closeModal('lightbox-modal')">Cerrar</button></div>
+  <div class="modal-backdrop" id="lightbox-modal" onclick="backdropClose(event, 'lightbox-modal')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>Evidencia fotográfica</h2>
+        <button type="button" class="modal-close" onclick="closeModal('lightbox-modal')" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="lb-img" class="lightbox-img" alt="Evidencia fotográfica" />
+        <p id="lb-caption" style="font-size:13px;color:var(--gray-arch);margin:10px 0 0;"></p>
+      </div>
+      <div class="modal-footer" style="justify-content:center;">
+        <button onclick="closeModal('lightbox-modal')">Cerrar</button>
+      </div>
     </div>
   </div>
 
@@ -881,6 +1044,27 @@
     let memFallback = null, saveTimer = null, currentProfile = null, isRecoveryFlow = false;
     let isPushing = false, pushPending = false, cloudPaused = false;
     const pdfRegistry = new Map();
+
+    // Control del menú desplegable de la barra superior
+    function toggleTopMenu(e) {
+      e.stopPropagation();
+      document.getElementById('top-dropdown')?.classList.toggle('open');
+    }
+    function closeTopMenu() {
+      document.getElementById('top-dropdown')?.classList.remove('open');
+    }
+    document.addEventListener('click', closeTopMenu);
+
+    // Control de cierre de modales (fondo y tecla Escape)
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeTopMenu();
+        document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+      }
+    });
 
     function setSyncStatus(mode, text) {
       const el = document.getElementById('sync-status');
@@ -1098,15 +1282,9 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === 'obras' || btn.dataset.tab === 'clientes') btn.style.display = clientMode ? 'none' : '';
       });
-      document.querySelectorAll('.top-actions > label, .top-actions #reset-logo-btn').forEach(el => {
+      document.querySelectorAll('.admin-only-menu').forEach(el => {
         if (clientMode) el.style.display = 'none';
       });
-      const importBtn = document.querySelector('.top-actions input[accept=".json"]');
-      if (importBtn && importBtn.parentElement && clientMode) importBtn.parentElement.style.display = 'none';
-      document.querySelectorAll('[data-export-btn]').forEach(b => {
-        b.style.display = clientMode ? 'none' : '';
-      });
-
       if (clientMode) {
         state.tab = 'portal';
         if (currentProfile.client_id) {
@@ -1309,7 +1487,7 @@
       const img = document.getElementById('brand-logo-img');
       const resetBtn = document.getElementById('reset-logo-btn');
       if (img) img.src = state.logoDataUrl || DEFAULT_LOGO_SRC;
-      if (resetBtn) resetBtn.style.display = state.logoDataUrl ? 'inline-flex' : 'none';
+      if (resetBtn) resetBtn.style.display = (state.logoDataUrl && !isClientRole()) ? 'flex' : 'none';
     }
 
     function uploadBrandLogo(event) {
