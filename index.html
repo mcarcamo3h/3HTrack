@@ -2418,23 +2418,35 @@
       const proj = getActiveProject();
       const rep = (proj.weeklyReports || []).find(r => r.id === reportId);
       if (!rep) return;
-      const client = getClient(proj.clientId);
-      const actor = currentProfile?.full_name || client?.name || 'Cliente';
       try {
         setSyncStatus('warn', 'Confirmando...');
-        const { data, error } = await sb.rpc('ack_weekly_report', { p_report_id: reportId });
-        if (error) throw error;
+        const { error: rpcError } = await sb.rpc('ack_weekly_report', { p_report_id: reportId });
+        if (rpcError) throw rpcError;
+
+        // Releer la fila real desde Supabase para confirmar que el RPC persistió ack_by/ack_at
+        const { data: freshRow, error: verifyError } = await sb
+          .from('weekly_reports')
+          .select('id, ack_by, ack_at')
+          .eq('id', reportId)
+          .maybeSingle();
+        if (verifyError) throw verifyError;
+
+        if (!freshRow || (!freshRow.ack_by && !freshRow.ack_at)) {
+          throw new Error(`El servidor respondió sin error, pero la fila "${reportId}" sigue pendiente en weekly_reports. Revisa que el reporte esté publicado y vinculado a tu usuario.`);
+        }
+
         rep.ack = {
-          by: data?.ack_by || actor,
-          at: data?.ack_at || new Date().toLocaleString('es-CL')
+          by: freshRow.ack_by || currentProfile?.full_name || 'Cliente',
+          at: freshRow.ack_at || new Date().toLocaleString('es-CL')
         };
         proj.updatedAt = new Date().toISOString().slice(0, 10);
         logActivity(proj, `Cliente (${rep.ack.by}) confirmó recepción del reporte S${String(rep.weekNumber).padStart(2,'0')}.`, 'ok');
         saveLocalOnly();
         if (!isClientRole()) saveState();
+        hideErrorBanner();
         setSyncStatus('ok', 'Nube OK');
         render();
-        showToast('Recepción del reporte confirmada.', 'ok');
+        showToast('Recepción del reporte confirmada y guardada en la nube.', 'ok');
       } catch (err) {
         console.error('Error en ack_weekly_report:', err);
         setSyncStatus('err', 'Error RPC');
