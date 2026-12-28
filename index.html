@@ -1980,6 +1980,13 @@
 
     function isClientRole() { return currentProfile && currentProfile.role === 'client'; }
 
+    function getClientPortalProjects() {
+      if (isClientRole() && currentProfile?.client_id) {
+        return (state.projects || []).filter(p => p.clientId === currentProfile.client_id);
+      }
+      return state.projects || [];
+    }
+
     function applyRoleRestrictions() {
       const clientMode = isClientRole();
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1988,12 +1995,19 @@
       document.querySelectorAll('.admin-only-menu').forEach(el => {
         if (clientMode) el.style.display = 'none';
       });
+      const urlObra = new URLSearchParams(window.location.search).get('obra');
       if (clientMode) {
         state.tab = 'portal';
         if (currentProfile.client_id) {
-          const assigned = state.projects.find(p => p.clientId === currentProfile.client_id);
-          if (assigned) state.activeProjectId = assigned.id;
+          const assignedList = state.projects.filter(p => p.clientId === currentProfile.client_id);
+          if (assignedList.length) {
+            const matchUrl = urlObra && assignedList.find(p => p.id === urlObra);
+            const matchCurrent = assignedList.find(p => p.id === state.activeProjectId);
+            state.activeProjectId = (matchUrl || matchCurrent || assignedList[0]).id;
+          }
         }
+      } else if (urlObra && state.projects.some(p => p.id === urlObra)) {
+        state.activeProjectId = urlObra;
       }
     }
 
@@ -2829,8 +2843,20 @@
       const docCount = (proj.docs?.presupuesto?.length || 0) + (proj.docs?.planos?.length || 0) + (proj.docs?.tecnica?.length || 0);
       const repCount = (proj.weeklyReports || []).length;
 
+      const portalProjects = isPortal ? getClientPortalProjects() : [];
+      const portalSelectorHtml = (isPortal && portalProjects.length > 1) ? `
+        <div class="toolbar-group no-print" style="gap:8px;align-items:center;">
+          <label for="portal-project-select" style="font-size:12px;font-weight:700;color:var(--gold-light);margin:0;">Obra:</label>
+          <select id="portal-project-select" onchange="switchProject(this.value)" style="background:rgba(255,255,255,0.96);color:var(--navy);border-color:var(--gold);font-weight:700;">
+            ${portalProjects.map(p => {
+              const pm = calcProjectMetrics(p);
+              return `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${escapeHtml(p.name)} (${pm.overall}%)</option>`;
+            }).join('')}
+          </select>
+        </div>` : '';
+
       return `
-        ${isPortal ? `<div class="portal-banner"><div><strong>Portal Cliente</strong></div>${isClientRole() ? '' : `<button class="btn-outline-light btn-sm" onclick="switchTab('obras')">Volver a Obras</button>`}</div>` : ''}
+        ${isPortal ? `<div class="portal-banner"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><strong>Portal Cliente</strong>${portalSelectorHtml}</div>${isClientRole() ? '' : `<button class="btn-outline-light btn-sm" onclick="switchTab('obras')">Volver a Obras</button>`}</div>` : ''}
         ${clientBannerHtml}
         <section class="card">
           ${!isPortal ? `<div class="toolbar no-print" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);"><div class="toolbar-group"><label style="font-size:12px;font-weight:700;color:var(--navy);">Obra activa:</label><select onchange="switchProject(this.value)">${state.projects.map(p => `<option value="${p.id}" ${p.id===proj.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select></div><div class="toolbar-group"><button class="btn-sm" onclick="openWelcomeModal('${proj.clientId || ''}')">Bienvenida cliente</button><button class="btn-sm" onclick="openProjectModal('${proj.id}')">Editar obra</button>${state.projects.length > 1 ? `<button class="btn-danger btn-sm" onclick="deleteProject('${proj.id}')">Eliminar obra</button>` : ''}<button class="btn-gold btn-sm" onclick="openProjectModal(null)">+ Nueva obra</button></div></div>` : ''}
@@ -2924,7 +2950,18 @@
 
     function switchTab(tab) { if (isClientRole() && tab !== 'portal') return; state.tab = tab; saveLocalOnly(); render(); }
     function switchProjectSubTab(sub) { state.projectSubTab = sub; saveLocalOnly(); render(); }
-    function switchProject(id) { state.activeProjectId = id; state.filterStatus = 'all'; state.activeReportId = null; saveLocalOnly(); render(); }
+    function switchProject(id) {
+      state.activeProjectId = id;
+      state.filterStatus = 'all';
+      state.activeReportId = null;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('obra', id);
+        window.history.replaceState(null, '', url.toString());
+      } catch (e) {}
+      saveLocalOnly();
+      render();
+    }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openLightbox(src, caption) { document.getElementById('lb-img').src = src; document.getElementById('lb-caption').textContent = caption; document.getElementById('lightbox-modal').classList.add('open'); }
     window.addEventListener('online', () => {
