@@ -1750,6 +1750,18 @@
       if (err) throw err;
     }
 
+    async function deleteRelationalRow(table, id) {
+      if (isClientRole() || cloudPaused || !id) return;
+      try {
+        const { error } = await sb.from(table).delete().eq('id', id);
+        if (error) throw error;
+      } catch (err) {
+        console.warn(`No se pudo borrar en ${table} (${id}):`, err);
+        setSyncStatus('warn', 'Sync pendiente');
+      }
+    }
+
+
     async function pushToCloud() {
       if (isClientRole() || cloudPaused) return;
       if (isPushing) { pushPending = true; return; }
@@ -2420,12 +2432,14 @@
       saveState(); closeModal('report-modal'); render();
     }
 
-    function deleteWeeklyReport(reportId) {
+    async function deleteWeeklyReport(reportId) {
       if (!confirm('¿Eliminar este reporte semanal?')) return;
       const proj = getActiveProject();
       proj.weeklyReports = (proj.weeklyReports || []).filter(r => r.id !== reportId);
       if (state.activeReportId === reportId) state.activeReportId = null;
-      saveState(); render();
+      saveState();
+      render();
+      await deleteRelationalRow('weekly_reports', reportId);
     }
 
     async function ackWeeklyReport(reportId) {
@@ -3143,10 +3157,22 @@
       logActivity(proj, `Aumento de obra ${code}: +${formatCLP(amountCLP)} (${description}).`, 'warn');
       saveState(); closeModal('increase-modal'); render();
     }
-    function deleteIncrease(id) {
+    async function deleteIncrease(id) {
       if (!confirm('¿Eliminar este aumento?')) return;
-      const proj = getActiveProject(); proj.budgetIncreases = proj.budgetIncreases.filter(x => x.id !== id); proj.tasks = (proj.tasks || []).filter(t => t.increaseId !== id);
-      saveState(); render();
+      const proj = getActiveProject();
+      const linkedTaskIds = (proj.tasks || [])
+        .filter(t => t.increaseId === id)
+        .map(t => t.id);
+
+      proj.budgetIncreases = (proj.budgetIncreases || []).filter(x => x.id !== id);
+      proj.tasks = (proj.tasks || []).filter(t => t.increaseId !== id);
+      saveState();
+      render();
+
+      await deleteRelationalRow('budget_increases', id);
+      for (const taskId of linkedTaskIds) {
+        await deleteRelationalRow('project_tasks', taskId);
+      }
     }
 
     function openIncreaseDetailModal(increaseId) {
@@ -3233,7 +3259,14 @@
       closeModal('task-modal');
       render();
     }
-    function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
+    async function deleteTask(id) {
+      if (!confirm('¿Eliminar partida?')) return;
+      const p = getActiveProject();
+      p.tasks = (p.tasks || []).filter(x => x.id !== id);
+      saveState();
+      render();
+      await deleteRelationalRow('project_tasks', id);
+    }
     function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; logActivity(p, `Avance de "${t.name}" actualizado a ${t.progress}%.`, 'info'); saveState(); render(); }
 
     function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
@@ -3444,11 +3477,13 @@
       }
     }
 
-    function deleteInstallment(id) {
+    async function deleteInstallment(id) {
       if (!confirm('¿Eliminar este abono de anticipo?')) return;
       const proj = getActiveProject();
       proj.finance.advance.installments = (proj.finance.advance.installments || []).filter(x => x.id !== id);
-      saveState(); render();
+      saveState();
+      render();
+      await deleteRelationalRow('finance_installments', id);
     }
 
     function openEdpModal(id = null) {
@@ -3560,11 +3595,13 @@
       if (e) { e.status = status; proj.updatedAt = new Date().toISOString().slice(0, 10); logActivity(proj, `${e.code} marcado como ${status === 'paid' ? 'Pagado' : status}.`, 'ok'); saveState(); render(); }
     }
 
-    function deleteEdp(id) {
+    async function deleteEdp(id) {
       if (!confirm('¿Eliminar este Estado de Pago?')) return;
       const proj = getActiveProject();
       proj.finance.paymentStates = (proj.finance.paymentStates || []).filter(x => x.id !== id);
-      saveState(); render();
+      saveState();
+      render();
+      await deleteRelationalRow('payment_states', id);
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
