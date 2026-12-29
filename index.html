@@ -2904,9 +2904,10 @@
                   ${tasks.map(t => {
                     const st = taskStatus(t); const histCount = (t.validationHistory || []).length; const photos = t.photos || [];
                     const isValuedProject = proj.tasksValued !== false;
+                    const incInfo = t.isIncrease && t.increaseId ? (proj.budgetIncreases || []).find(x => x.id === t.increaseId) : null;
                     return `<tr class="${t.isIncrease ? 'row-increase' : ''}">
                       ${!isPortal && state.sortMode === 'manual' ? `<td style="white-space:nowrap;"><button class="btn-sm" onclick="moveTask('${t.id}', -1)">↑</button><button class="btn-sm" onclick="moveTask('${t.id}', 1)">↓</button></td>` : ''}
-                      <td>${t.isIncrease ? `<div style="margin-bottom:3px;"><span class="badge b-warn">Aumento de obra</span></div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
+                      <td>${t.isIncrease ? `<div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="badge b-warn">Aumento${incInfo ? ` · ${escapeHtml(incInfo.code)}` : ' de obra'}</span>${incInfo ? `<button type="button" class="btn-sm" style="padding:1px 6px;font-size:11px;" onclick="openIncreaseDetailModal('${incInfo.id}')">Ver detalle</button>` : ''}</div>` : ''}<strong>${escapeHtml(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.notes)}</div>` : ''}</td>
                       <td><span class="badge ${st.cls}">${st.label}</span></td>
                       <td style="white-space:nowrap;">${valBadge(t.validation)} <button class="btn-sm" onclick="openValidateModal('${t.id}')">Historial (${histCount})</button></td>
                       <td>${(!isValuedProject && !t.isIncrease) ? '' : formatCLP(t.cost)}</td>
@@ -3131,6 +3132,21 @@
       saveState(); render();
     }
 
+    function openIncreaseDetailModal(increaseId) {
+      const proj = getActiveProject();
+      const inc = (proj.budgetIncreases || []).find(x => x.id === increaseId);
+      if (!inc) return;
+      document.getElementById('inc-det-title').textContent = `Aumento ${inc.code || ''}`;
+      document.getElementById('inc-det-body').innerHTML = `
+        <div class="form-grid">
+          <div class="val-note"><strong>Fecha:</strong> ${escapeHtml(formatDateCL(inc.date) || '—')}</div>
+          <div class="val-note"><strong>Monto aprobado:</strong> +${formatCLP(inc.amountCLP)}</div>
+          <div class="val-note"><strong>Motivo / Descripción:</strong><br/>${escapeHtml(inc.description || 'Sin descripción')}</div>
+        </div>
+      `;
+      document.getElementById('increase-detail-modal').classList.add('open');
+    }
+
     function openLocationModal() { const p = getActiveProject(); document.getElementById('loc-input').value = p.location || ''; document.getElementById('loc-map-query').value = p.mapQuery || ''; document.getElementById('location-modal').classList.add('open'); }
     function saveLocation() { const p = getActiveProject(); p.location = document.getElementById('loc-input').value.trim(); p.mapQuery = document.getElementById('loc-map-query').value.trim(); saveState(); closeModal('location-modal'); render(); }
 
@@ -3143,14 +3159,62 @@
     }
     function openTaskModal(id = null) { editingTaskId = id; const t = id ? getActiveProject().tasks.find(x => x.id === id) : null; document.getElementById('task-modal-title').textContent = t ? 'Editar partida' : 'Nueva partida'; document.getElementById('t-name').value = t ? t.name : ''; document.getElementById('t-cost').value = t && t.cost !== null ? t.cost : ''; document.getElementById('t-progress').value = t ? t.progress : 0; document.getElementById('t-notes').value = t ? (t.notes || '') : ''; document.getElementById('task-modal').classList.add('open'); }
     function saveTask() {
-      const p = getActiveProject(); const name = document.getElementById('t-name').value.trim(); if (!name) return alert('Ingresa un nombre.');
-      const costRaw = document.getElementById('t-cost').value.trim(); const cost = costRaw === '' ? null : Math.max(0, Number(costRaw) || 0);
-      const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0)); const notes = document.getElementById('t-notes').value.trim();
-      if (editingTaskId) { const target = p.tasks.find(x => x.id === editingTaskId); if (target) Object.assign(target, { name, cost, progress, notes }); }
-      else p.tasks.push({ id: 't' + Date.now(), order: p.tasks.length + 1, name, cost, progress, notes, photos: [], validation: null, validationHistory: [] });
+      const p = getActiveProject();
+      const name = document.getElementById('t-name').value.trim();
+      if (!name) return alert('Ingresa un nombre.');
+
+      const costRaw = document.getElementById('t-cost').value.trim();
+      const cost = costRaw === '' ? null : Math.max(0, Number(costRaw) || 0);
+      const progress = Math.max(0, Math.min(100, Number(document.getElementById('t-progress').value) || 0));
+      const notes = document.getElementById('t-notes').value.trim();
+
+      const target = editingTaskId ? p.tasks.find(x => x.id === editingTaskId) : null;
+      const isBaseTask = !target?.isIncrease;
+
+      // Regla: la suma de las partidas base no puede superar el presupuesto asignado
+      if (isBaseTask && p.tasksValued !== false && p.assignedBudgetCLP !== null && cost !== null) {
+        const otherBaseSum = (p.tasks || [])
+          .filter(t => t.id !== editingTaskId && !t.isIncrease)
+          .reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
+
+        const nextBaseSum = otherBaseSum + cost;
+        const assigned = Number(p.assignedBudgetCLP) || 0;
+
+        if (nextBaseSum > assigned) {
+          const excess = nextBaseSum - assigned;
+          const goIncrease = confirm(
+            `La suma de las partidas (${formatCLP(nextBaseSum)}) supera el presupuesto asignado (${formatCLP(assigned)}) por ${formatCLP(excess)}.\n\n` +
+            `Debe solicitar un aumento de obra.\n\n¿Deseas abrir ahora el formulario de "Nuevo aumento de obra"?`
+          );
+          if (goIncrease) {
+            closeModal('task-modal');
+            openIncreaseModal(null);
+          }
+          return;
+        }
+      }
+
+      if (target) {
+        Object.assign(target, { name, cost, progress, notes });
+      } else {
+        p.tasks.push({
+          id: 't' + Date.now(),
+          order: p.tasks.length + 1,
+          name,
+          cost,
+          progress,
+          notes,
+          photos: [],
+          validation: null,
+          validationHistory: []
+        });
+      }
+
       p.updatedAt = new Date().toISOString().slice(0, 10);
       logActivity(p, `${editingTaskId ? 'Editó' : 'Agregó'} partida "${name}" (${progress}%).`, 'info');
-      saveState(); closeModal('task-modal'); render();
+      saveState();
+      closeModal('task-modal');
+      render();
     }
     function deleteTask(id) { if (!confirm('¿Eliminar partida?')) return; const p = getActiveProject(); p.tasks = p.tasks.filter(x => x.id !== id); saveState(); render(); }
     function handleProgressChange(id, el) { const p = getActiveProject(), t = p.tasks.find(x => x.id === id); if (!t) return; t.progress = Number(el.value) || 0; logActivity(p, `Avance de "${t.name}" actualizado a ${t.progress}%.`, 'info'); saveState(); render(); }
@@ -3500,5 +3564,17 @@
     })();
   </script>
   <div id="h3-toast-container" aria-live="polite" role="status"></div>
+  <div class="modal-backdrop" id="increase-detail-modal" onclick="backdropClose(event, 'increase-detail-modal')">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="inc-det-title">Detalle de aumento</h2>
+        <button type="button" class="modal-close" onclick="closeModal('increase-detail-modal')" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="inc-det-body"></div>
+      <div class="modal-footer">
+        <button onclick="closeModal('increase-detail-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
