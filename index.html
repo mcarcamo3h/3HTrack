@@ -2508,7 +2508,24 @@
       }
 
       const fin = activeRep.financeSnapshot || calcProjectFinance(proj);
-      const selectedPhotos = (activeRep.photoKeys || []).map(k => poolByKey.get(k)).filter(Boolean);
+     const selectedPhotos = (activeRep.photoKeys || []).map(k => {
+        const fromPool = poolByKey.get(k);
+        if (fromPool) return fromPool;
+
+        const keyStr = typeof k === 'string' ? k : (k?.storagePath || k?.path || k?.key || '');
+        if (!keyStr) return null;
+
+        return {
+          key: keyStr,
+          name: keyStr.split('/').pop() || 'Evidencia de obra',
+          taskName: 'Evidencia de obra',
+          uploadedAt: activeRep.cutDate || '',
+          photo: {
+            bucket: typeof DOCS_STORAGE_BUCKET !== 'undefined' ? DOCS_STORAGE_BUCKET : 'project-docs',
+            storagePath: keyStr
+          }
+        };
+      }).filter(Boolean);
 
       return `
         <section class="card">
